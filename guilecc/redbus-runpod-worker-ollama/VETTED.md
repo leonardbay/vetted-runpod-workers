@@ -1,6 +1,6 @@
 # guilecc/redbus-runpod-worker-ollama: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start; Docker Hub API down
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing Redbus RunPod Worker Ollama (`cmm577hre000007jrha1d4g5l`), release v1.0.0 = [c3d7886](https://github.com/guilecc/redbus-runpod-worker-ollama/commit/c3d7886458413edb49b65441dd2eef6187876e46) of 2026-02-27T17:56:00Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -29,7 +29,7 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | Python packages | requirements.lock: 110 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v1.0.0 with only the base image and apt pinned, 2026-12-11 15:24:45 ET |
 | Python | 3.11.18 (/usr/bin/python3.11) | the image |
 | build time | SOURCE_DATE_EPOCH 1772214960 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/guilecc/redbus-runpod-worker-ollama:c3d7886` `sha256:eed09363e0bc842e1bc80a2237ecaf97d4c187bd521cfa17df142080bfb1214f`: 2.7 GB as zstd layers, 6.06GB unpacked with its layers | tools/vet |
+| image | `vetted/guilecc/redbus-runpod-worker-ollama:c3d7886` `sha256:abd2c7879d9d207c81d5de4db1d6889ae18068501ca5682d05db6dc3966e284e`: 2.7 GB as zstd layers, 6.06GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -37,11 +37,11 @@ Endpoint: pool AMPERE_16, 20 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| execute_a_prompt | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 84.2 s | 4.7 s | 4.2 GB | [{"id": "cmpl-929", "created": 1797021591, "model": "phi3", "object": "text_completion", "system_fingerprint": "fp_ollama", "choices": [{"finish_reason": "stop", "index": 0, "text": "Hallo Welt! Ich bin ein künstlicher Assistent, bereit zur Unterrichtung und Hilfe. Wie kann ich Ihnen heute weiterhelfen?"}], "usage": {"completion_tokens": 34, "prompt_tokens": 16, "total_tokens": 50}}] |
+| execute_a_prompt | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 75.6 s | 4.4 s | 4.2 GB | [{"id": "cmpl-299", "created": 1797022699, "model": "phi3", "object": "text_completion", "system_fingerprint": "fp_ollama", "choices": [{"finish_reason": "stop", "index": 0, "text": "```plaintextstatic text Hey there, world! This is just an attempt to greet the universal community. As we engage with this vast digital landscape every day on platforms like SeekFeed and through socia… (443 chars)"}], "usage": {"completion_tokens": 86, "prompt_tokens": 16, "total_tokens": 102}}] |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start; Docker Hub API down
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
@@ -54,4 +54,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - the tag v1.0.0 has moved since RunPod built it; this folder is the commit RunPod built, and lanGPU's Hub Get builds it only with this folder set as the listing's source (lanGPU: the tag v1.0.0 now points at 84af2e03e216469528723c9a491ecef756e2e4fe, which doesn't start with c3d788645, the commit RunPod built; lanGPU doesn't build a moved tag)
 
-<!-- vet-row: | [Redbus RunPod Worker Ollama](https://console.runpod.io/hub/guilecc/redbus-runpod-worker-ollama) | [guilecc/redbus-runpod-worker-ollama](guilecc/redbus-runpod-worker-ollama/VETTED.md) | v1.0.0 (`c3d7886`) | local OK, RunPod pending: it downloads its model at start; Docker Hub API down | COMPLETED 1/1 | pending: it downloads its model at start; Docker Hub API down | 2026-12-11 | -->
+<!-- vet-row: | [Redbus RunPod Worker Ollama](https://console.runpod.io/hub/guilecc/redbus-runpod-worker-ollama) | [guilecc/redbus-runpod-worker-ollama](guilecc/redbus-runpod-worker-ollama/VETTED.md) | v1.0.0 (`c3d7886`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
