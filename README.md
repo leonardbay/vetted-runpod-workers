@@ -106,7 +106,9 @@ built.
 
 A worker that still doesn't work as released after that isn't included: its folder is removed and a line in
 `not-included.tsv` (repository, listing, release, the commit of our last attempt, the reason) puts it in "Workers not
-included" above. To evaluate it again, run `tools/vet <listing-id>`; when it passes, remove its line.
+included" above: `tools/vet <listing-id> --not-included "<reason>"` does this when the run ends broken, and
+`tools/not-included <folder> "<reason>"` does it for a folder whose last attempt is committed. To evaluate it again,
+run `tools/vet <listing-id>`; a run that doesn't end broken removes its line.
 
 Other tools:
 
@@ -118,6 +120,8 @@ Other tools:
 - `tools/update-from-upstream <folder> <tag>`: `git subtree pull --squash`es a newer release; then `tools/vet` again.
 - `tools/status`: rebuilds the status table and the list of workers without a licence from every `VETTED.md` and
   `UPSTREAM`.
+- `tools/not-included <folder> <reason>`: removes a worker that doesn't work as released and lists it in
+  `not-included.tsv` with the reason and the commit of our last attempt.
 
 Nothing runs on the host but git, docker and curl: Python, uv and jq run in throwaway containers with pinned images.
 Several people or agents can vet at once, each in its own `git worktree` and branch; they share the BuildKit builder
