@@ -16,6 +16,8 @@ from runpod.serverless.utils import rp_cuda
 from faster_whisper import WhisperModel
 from faster_whisper.utils import format_timestamp
 
+from model_pins import model_path
+
 # Define available models (for validation)
 AVAILABLE_MODELS = {
     "tiny",
@@ -97,7 +99,7 @@ class Predictor:
                 print(f"Loading model: {model_name}...")
                 try:
                     loaded_model = WhisperModel(
-                        model_name,
+                        model_path(model_name),
                         device="cuda" if rp_cuda.is_available() else "cpu",
                         compute_type="float16" if rp_cuda.is_available() else "int8",
                     )
