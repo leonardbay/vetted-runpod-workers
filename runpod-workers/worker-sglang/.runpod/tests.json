@@ -28,6 +28,6 @@
         "value": "31b70e2e869a7173562077fd711b654946d38674"
       }
     ],
-    "allowedCudaVersions": ["13.0", "12.9"]
+    "minCudaVersion": "12.9"
   }
 }
