@@ -1,0 +1,27 @@
+{
+  "tests": [
+    {
+      "name": "ocr_text_recognition",
+      "input": {
+        "image": "https://www.w3.org/WAI/WCAG21/Techniques/pdf/img/table-word.jpg",
+        "prompt": "Text Recognition:",
+        "max_tokens": 100,
+        "smart_crop": false
+      },
+      "timeout": 120000
+    }
+  ],
+  "config": {
+    "gpuTypeIds": [
+      "NVIDIA GeForce RTX 4090",
+      "NVIDIA RTX A5000",
+      "NVIDIA RTX A4000",
+      "NVIDIA L4",
+      "NVIDIA L40S",
+      "NVIDIA RTX A6000",
+      "NVIDIA A40"
+    ],
+    "gpuCount": 1,
+    "minCudaVersion": "12.8"
+  }
+}

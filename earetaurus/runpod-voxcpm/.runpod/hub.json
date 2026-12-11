@@ -1,0 +1,24 @@
+{
+  "title": "voxcpm Runpod",
+  "description": "voxcpm for serverless",
+  "type": "serverless",
+  "category": "audio",
+  "iconUrl": "https://avatars.githubusercontent.com/u/121991246",
+  "config": {
+    "minCudaVersion": "12.8",
+    "runsOn": "GPU",
+    "containerDiskInGb": 40,
+    "gpuIds": "AMPERE_16",
+    "presets":[
+          {
+        "name": "vc",
+        "defaults": {
+          "text": "Hello World",
+          "prompt_text": "the text spoken in the wav",
+          "prompt_wav_url": "link to wav file use copy party"
+        }
+      }
+    ],
+    "env": []
+  }
+}
