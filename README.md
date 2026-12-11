@@ -32,7 +32,8 @@ A worker folder is vetted when all of this holds and its `VETTED.md` says so:
   Byte-identical images also need every step to leave nothing time-dependent behind: in a no-cache rebuild of the
   infinity worker, 11 of its 14 layers came out identical; the three made by `apt-get` and `pip` differed only in
   caches those tools wrote during the build (ldconfig's `aux-cache`, pip's HTTP cache under `/root/.cache/pip`), so
-  clearing those in the same steps is what is left to do.
+  clearing those in the same steps is what is left to do. BuildKit also hashes file modes, so a checkout made with
+  another umask (644 against 664 files) builds other layers.
 - **It runs.** The worker's own `.runpod/tests.json` inputs complete on a local GPU through lanGPU
   (`policy.cloud: never`), and only then on RunPod through lanGPU (Make available, then `policy.cloud: force`).
 
@@ -103,11 +104,31 @@ Other tools:
   with a local version (`+cu128`) are hashed from the PyTorch index, the rest from PyPI; a pin without a hash fails.
 - `tools/bump <folder> <name>==<version> …`: changes pins in `requirements.lock.in` (e.g. a deliberate PyTorch) and relocks.
 - `tools/update-from-upstream <folder> <tag>`: `git subtree pull --squash`es a newer release; then `tools/vet` again.
-- `tools/status`: rebuilds the table below from every `VETTED.md`.
+- `tools/status`: rebuilds the status table and the list of workers without a licence from every `VETTED.md` and
+  `UPSTREAM`.
 
 Nothing runs on the host but git, docker and curl: Python, uv and jq run in throwaway containers with pinned images.
 Several people or agents can vet at once, each in its own `git worktree` and branch; they share the BuildKit builder
-and its CPU cap. Merging branches conflicts only in the table below: take either side and run `tools/status`.
+and its CPU cap. Merging branches conflicts only in the generated lists below: take either side and run `tools/status`.
+
+## Licence
+
+Our own additions are under the MIT licence in [LICENSE](LICENSE): the tools, the `UPSTREAM` and `VETTED.md` files,
+the pins, the lock files and our patches. Each worker folder keeps its upstream's licence: its licence files
+(`LICENSE`, `LICENCE`, `COPYING`, `NOTICE`) stay exactly as brought in, and `UPSTREAM` names the licence (`license=`,
+the SPDX id GitHub reports for the listed commit, else read from the licence file, or `none`). In Apache-2.0 folders,
+every file we changed says so at its top and points to the folder's `VETTED.md`; files that can't hold a comment, such
+as JSON, are listed there. Each `VETTED.md` lists the files changed from upstream and the files we added.
+
+## Workers without a licence
+
+These workers have no licence file upstream. They were added because they are publicly available to us as GitHub
+users and RunPod customers, and we are prepared to swiftly remove any of them upon request: open an issue on this
+repository.
+
+<!-- nolicense:begin -->
+None.
+<!-- nolicense:end -->
 
 ## Status
 
