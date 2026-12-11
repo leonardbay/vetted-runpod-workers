@@ -32,7 +32,8 @@ A worker folder is vetted when all of this holds and its `VETTED.md` says so:
   Byte-identical images also need every step to leave nothing time-dependent behind: in a no-cache rebuild of the
   infinity worker, 11 of its 14 layers came out identical; the three made by `apt-get` and `pip` differed only in
   caches those tools wrote during the build (ldconfig's `aux-cache`, pip's HTTP cache under `/root/.cache/pip`), so
-  clearing those in the same steps is what is left to do.
+  clearing those in the same steps is what is left to do. BuildKit also hashes file modes, so a checkout made with
+  another umask (644 against 664 files) builds other layers.
 - **It runs.** The worker's own `.runpod/tests.json` inputs complete on a local GPU through lanGPU
   (`policy.cloud: never`), and only then on RunPod through lanGPU (Make available, then `policy.cloud: force`).
 
