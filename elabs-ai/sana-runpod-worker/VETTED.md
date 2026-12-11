@@ -1,6 +1,6 @@
 # ELABS-AI/sana-runpod-worker: vetted
 
-Status: local OK, RunPod pending: Docker Hub API down
+Status: fixed
 
 RunPod Hub listing Sana 0.6B Text-to-Image (`cmpx62t5i000007kz6s8tbdu8`), release v1.0.3 = [15a568d](https://github.com/ELABS-AI/sana-runpod-worker/commit/15a568db0db7387d592d111ebfd1a6561a5d2644) of 2026-06-02T23:26:17Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -30,7 +30,7 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.4) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1780442777 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/elabs-ai/sana-runpod-worker:15a568d` `sha256:03272e6dc6cac93e2546d7c43fbc415e85be128c520e6a62ecf6200cc3e87fb9`: 21.1 GB as zstd layers, 46GB unpacked with its layers | tools/vet |
+| image | `vetted/elabs-ai/sana-runpod-worker:15a568d` `sha256:92f42bd84745d11cf4190ad48cd32ddb699e64297d1c8084f2aa6752e35d35ac`: 21.1 GB as zstd layers, 46GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -38,12 +38,17 @@ Endpoint: pool ADA_24, 40 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| text_to_image_default | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 7.1 s | 3.5 s | 9.2 GB | {"prompt": "a neon cyberpunk cat on a rooftop at night, cinematic", "seed": 374969113, "wall_time_s": 0.9, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1501 KB>"} |
-| text_to_image_fast | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 9.7 s | 0.5 s | 9.2 GB | {"prompt": "a golden retriever puppy in a meadow, soft light, bokeh", "seed": 42, "wall_time_s": 0.2, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1395 KB>"} |
+| text_to_image_default | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 12.4 s | 0.9 s | 9.2 GB | {"prompt": "a neon cyberpunk cat on a rooftop at night, cinematic", "seed": 374969113, "wall_time_s": 0.6, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1501 KB>"} |
+| text_to_image_fast | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 6.8 s | 3.8 s | 9.2 GB | {"prompt": "a golden retriever puppy in a meadow, soft light, bokeh", "seed": 42, "wall_time_s": 0.6, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1395 KB>"} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: Docker Hub API down
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| text_to_image_default | COMPLETED | RunPod ADA_24 | 0 s | 546 s |  | {"height": 1024, "prompt": "a neon cyberpunk cat on a rooftop at night, cinematic", "seed": 374969113, "wall_time_s": 1.4, "width": 1024, "image_b64": "<png 1024x1024, 1500 KB>"} |
+| text_to_image_fast | COMPLETED | RunPod ADA_24 | 0 s | 32.5 s |  | {"height": 1024, "prompt": "a golden retriever puppy in a meadow, soft light, bokeh", "seed": 42, "wall_time_s": 0.9, "width": 1024, "image_b64": "<png 1024x1024, 1395 KB>"} |
 
 ## Files changed from upstream
 
@@ -59,4 +64,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [Sana 0.6B Text-to-Image](https://console.runpod.io/hub/ELABS-AI/sana-runpod-worker) | [elabs-ai/sana-runpod-worker](elabs-ai/sana-runpod-worker/VETTED.md) | v1.0.3 (`15a568d`) | local OK, RunPod pending: Docker Hub API down | COMPLETED 2/2 | pending: Docker Hub API down | 2026-12-11 | -->
+<!-- vet-row: | [Sana 0.6B Text-to-Image](https://console.runpod.io/hub/ELABS-AI/sana-runpod-worker) | [elabs-ai/sana-runpod-worker](elabs-ai/sana-runpod-worker/VETTED.md) | v1.0.3 (`15a568d`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 | -->
