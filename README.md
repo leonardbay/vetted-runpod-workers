@@ -88,11 +88,12 @@ tools/vet <listing-id>
    one at a time with `policy.cloud: force` (`--no-runpod` skips this), so only the first carries the reserve for
    RunPod's first start of the image. When lanGPU refuses for its RunPod daily or monthly cap,
    the worker is marked "local OK, RunPod pending: cap" and every later `tools/vet` skips RunPod until
-   `$VET_STATE/runpod-capped` is removed;
-7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool) and the worker's row below, the run record
-   to `VET_RUNS`, and commits;
+   `$VET_STATE/runpod-capped` is removed. `--runpod-pending <why>` skips this step on purpose (e.g. while Docker
+   Hub is down) and marks the worker "local OK, RunPod pending: <why>";
+7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool; URLs, registry addresses and cost figures
+   in quoted errors and logs replaced) and the worker's row below, the run record to `VET_RUNS`, and commits;
 8. deletes the endpoint (with its RunPod twin), the registry tag and the local image, unless the folder is in
-   `VET_KEEP`.
+   `VET_KEEP` or its RunPod step is pending on purpose: then only the local image goes.
 
 When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
 folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet keeps that section), and run

@@ -10,6 +10,7 @@ Vets one RunPod Hub listing end to end: brings in the listed commit, pins it, bu
 editing the folder: it continues from what is already there.
 
   --no-runpod            skip the RunPod step
+  --runpod-pending WHY   skip Make available and the RunPod jobs for now, keep the endpoint and mark "RunPod pending: WHY"
   --freeze-from IMAGE    lock the Python versions this image holds, instead of a probe build of the release
   --apt-snapshot TS      Ubuntu snapshot for apt (YYYYMMDDTHHMMSSZ); default: --freeze-from's build time, else now
   --pool POOL            the GPU pool when the listing names none (default ADA_24)
@@ -22,10 +23,11 @@ EOF
 
 [ $# -ge 1 ] || usage
 listing=$1; shift
-no_runpod= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only=
+no_runpod= runpod_pending= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only=
 while [ $# -gt 0 ]; do
   case $1 in
     --no-runpod) no_runpod=1 ;;
+    --runpod-pending) runpod_pending=$2; shift ;;
     --pins-only) pins_only=1 ;;
     --freeze-from) freeze_from=$2; shift ;;
     --apt-snapshot) snapshot=$2; shift ;;
@@ -52,7 +54,7 @@ py() {
     -v "$TOOLS/lib:/vet:ro" -v "$ROOT:/r" -v "$VET_RUNS:/runs" -w /r "$UV_IMAGE" python3 -I "/vet/$script" "$@"
 }
 
-public() { sed -E "s#https?://[^ \"')]+#<url>#g; s#${REGISTRY_PUSH//./\\.}#<registry>#g; s#${REGISTRY_PULL//./\\.}#<registry>#g"; }
+public() { sed -E "s#https?://[^ \"')]+#<url>#g; s#[$][0-9]+([.][0-9]+)?#<cost>#g; s#${REGISTRY_PUSH//./\\.}#<registry>#g; s#${REGISTRY_PULL//./\\.}#<registry>#g"; }
 
 capped_marker=$VET_STATE/runpod-capped
 stop() { [ "$stop_after" = "$1" ] && { log "stopping after $1 as asked"; exit 0; } || true; }
@@ -340,7 +342,7 @@ job_rows() {
     gpu=$(awk -F'\t' -v w="$(jqc -r '.workerId // ""' < "$f")" '$1 == w { g = $2 } END { print g }' "$run_dir/gpus.tsv")
     gpu=${gpu:-"a GPU of pool $pool"}
   fi
-  jqc -r --arg n "$name" --arg s "$summary" --arg g "$gpu" '"| \($n) | \(.status) | \($g) | \((.delayTime // 0) / 1000 | . * 10 | round / 10) s | \((.executionTime // 0) / 1000 | . * 10 | round / 10) s | \(if .vramMiB then "\(.vramMiB / 1024 | . * 10 | round / 10) GB" else "" end) | \(if .status == "COMPLETED" then ($s | gsub("\\|"; "\\|")) else ((.error // .output.error // "") | tostring | .[0:300] | gsub("\\|"; "\\|") | gsub("\n"; " ")) end) |"' < "$f"
+  jqc -r --arg n "$name" --arg s "$summary" --arg g "$gpu" '"| \($n) | \(.status) | \($g) | \((.delayTime // 0) / 1000 | . * 10 | round / 10) s | \((.executionTime // 0) / 1000 | . * 10 | round / 10) s | \(if .vramMiB then "\(.vramMiB / 1024 | . * 10 | round / 10) GB" else "" end) | \(if .status == "COMPLETED" then ($s | gsub("\\|"; "\\|")) else ((.error // .output.error // "") | tostring | .[0:300] | gsub("\\|"; "\\|") | gsub("\n"; " ")) end) |"' < "$f" | public
   jqc -r --arg n "$name" --arg g "$gpu" '"| \($n) | `\(.id)` | `\(.workerId // "")` | \($g) | \(.status) | \((.delayTime // 0) / 1000) s | \((.executionTime // 0) / 1000) s | \(if .cloudCostUsd then "$\(.cloudCostUsd)" else "" end) |"' < "$f" >> "$run_dir/record-rows.md"
 }
 
@@ -396,6 +398,8 @@ runpod_state= runpod_detail= runpod_rows=() runpod_pool=$pool
 if [ -n "$local_ok" ] || { [ -n "$too_big" ] && [ -n "$endpoint_id" ]; }; then
   if [ -n "$no_runpod" ]; then
     runpod_state="skipped (--no-runpod)"
+  elif [ -n "$runpod_pending" ]; then
+    runpod_state="pending: $runpod_pending"
   elif [ -f "$capped_marker" ]; then
     runpod_state="pending: cap" runpod_detail="lanGPU refused an earlier job of this batch for its RunPod cap"
   else
@@ -480,7 +484,7 @@ elif [ -n "$not_local" ]; then
   status="not runnable locally: $not_local (built and pinned)"
 elif [ -n "$local_ok" ]; then
   status=$([ -n "$changed_other" ] && echo fixed || echo "works as-is")
-  case $runpod_state in "pending: cap"*) status="local OK, RunPod pending: cap" ;; esac
+  case $runpod_state in "pending: "*) status="local OK, RunPod ${runpod_state}" ;; esac
 else
   status="broken: the local run of tests.json failed"
 fi
@@ -554,7 +558,7 @@ cp "$run_dir/VETTED.md" "$vetted"
 "$TOOLS/status" >/dev/null
 
 # --- clean up a worker not in VET_KEEP
-if [ -n "$too_big" ] && [ -z "$no_cleanup" ]; then
+if { [ -n "$too_big" ] || { [ -n "$runpod_pending" ] && [ -n "$local_ok" ]; }; } && [ -z "$no_cleanup" ]; then
   docker image rm -f "$push_ref" "$pull_ref" >/dev/null 2>&1 || true
 elif ! kept "$folder" && [ -z "$no_cleanup" ]; then
   if [ -n "$endpoint_id" ]; then
