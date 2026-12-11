@@ -1,0 +1,114 @@
+# vetted-runpod-workers
+
+RunPod Hub serverless workers, vetted for lanGPU: each one brought in from the exact commit RunPod's Hub lists for it,
+pinned, fixed where it doesn't work, built, and run on local GPUs through lanGPU and then on RunPod through lanGPU
+before it is called vetted.
+
+## What "vetted" means here
+
+A worker folder is vetted when all of this holds and its `VETTED.md` says so:
+
+- **Exact upstream.** The folder is the listed release, brought in with `git subtree add --squash` at the full commit
+  RunPod's Hub lists (resolved by lanGPU's `GET /library/hub/commit?listing=<id>`). `UPSTREAM` records repository,
+  listing, tag, commit, the commit's time and the day it came in. A newer release is one `git subtree pull`, so our
+  changes stay mergeable.
+- **Every reference pinned.**
+  - Base images by digest (`FROM image:tag@sha256:…`), the tag kept for reading.
+  - apt on Ubuntu reads `snapshot.ubuntu.com` at one moment, so `apt-get install`/`upgrade` resolve the same on every
+    build.
+  - Every Python package the build installs, transitive ones included, is in `requirements.lock` with sha256 hashes and
+    installed with `pip install --require-hashes --no-deps` before the worker's own install lines. Those lines stay as
+    upstream wrote them; `PIP_CONSTRAINT`/`UV_CONSTRAINT` hold them to the locked versions, and the built image is
+    checked against the lock afterwards. Packages the base image brings are pinned by its digest.
+  - PyTorch at a deliberate version and CUDA build, recorded with the reason (Blackwell GPUs, sm_120, need a CUDA 12.8+
+    build).
+  - Model downloads at a fixed revision wherever the worker's code allows one.
+  - One Python in the image.
+- **CUDA as a floor.** `.runpod/hub.json` and `.runpod/tests.json` carry `minCudaVersion` (the highest of the image's
+  `NVIDIA_REQUIRE_CUDA` and PyTorch's CUDA build) instead of an `allowedCudaVersions` list: RunPod matches a list
+  exactly, and an old list matches no host today.
+- **Reproducible build time.** Builds set `SOURCE_DATE_EPOCH` to the upstream commit's time (`committed=` in
+  `UPSTREAM`) and rewrite every layer timestamp to it, so the image date and file times don't change between rebuilds
+  (Python also writes hash-based `.pyc` files when it is set). Steps that fetch moving targets at build time still can.
+- **It runs.** The worker's own `.runpod/tests.json` inputs complete on a local GPU through lanGPU
+  (`policy.cloud: never`), and only then on RunPod through lanGPU (Make available, then `policy.cloud: force`).
+
+## How lanGPU uses it
+
+lanGPU's Hub Gets build a listing from its own repository and tag unless an admin sets a source for the listing:
+a repository, a folder in it and a commit (`PUT /library/hub/sources` with
+`{"listing": "<id>", "url": "<this repository's GitHub URL>", "folder": "<owner>/<repo>", "commit": "<40 hex>"}`).
+The Get then reads `.runpod/hub.json`, `.runpod/tests.json` and the Dockerfile in that folder and builds with the folder
+as its context, as `tools/vet` does. Folder names are the upstream `<owner>/<repo>` in lower case (lanGPU's folder
+rule), which keeps two listings of the same repository name apart.
+
+## Configuration
+
+The tools take everything about your lanGPU from the environment and write none of it into the repository:
+
+| Variable | Needed | What |
+|---|---|---|
+| `LANGPU_URL` | yes | lanGPU's API, e.g. `http://<coordinator>:8100` |
+| `LANGPU_ADMIN_KEY` | yes | an admin key of that lanGPU (read from the environment only, never printed) |
+| `LANGPU_REGISTRY_USER` | yes | the key's name, the user for lanGPU's registry |
+| `REGISTRY_PUSH` | yes | lanGPU's registry as this machine reaches it for pushes, e.g. `<coordinator>:5000` |
+| `REGISTRY_PULL` | no | the same registry as lanGPU's workers reach it (default: `REGISTRY_PUSH`) |
+| `VET_KEEP` | no | folders whose endpoint, twin and images stay after vetting, space-separated |
+| `VET_RUNS` | no | where run records go: logs, job outputs, ids, costs (default `$VET_STATE/runs`) |
+| `VET_STATE` | no | builder settings, the registry login and the RunPod cap marker (default `~/.local/state/vetted-runpod-workers`) |
+| `VET_BUILD_CPUS`, `VET_CPUS` | no | CPUs for the BuildKit builder (8) and for helper containers (4) |
+| `VET_BUILD_CACHE_GB`, `VET_MAX_BUILD_GB` | no | BuildKit cache kept (300), largest container disk still built (400) |
+| `VET_RUN_DEADLINE_MIN`, `VET_PREPARE_DEADLINE_MIN` | no | how long jobs (120) and Make available (300) may take |
+
+Run records hold this install's endpoint ids, job ids and RunPod costs; they stay outside the repository.
+
+## Adding a worker
+
+```sh
+tools/vet <listing-id>
+```
+
+`tools/vet` takes the listing ids lanGPU lists (`GET /library/hub/listings`) and:
+
+1. resolves the listed commit through lanGPU and `git subtree add --squash`es it into `<owner>/<repo>/`, writing
+   `UPSTREAM`;
+2. pins the base images by digest and apt by snapshot;
+3. builds the release once as it stands (a probe), or takes `--freeze-from <image>`, reads the Python packages
+   installed in it, and writes `requirements.lock.in` and `requirements.lock` (`tools/lock`);
+4. adds the locked install to the Dockerfile, builds with a CPU-capped BuildKit and `SOURCE_DATE_EPOCH`, pushes
+   `vetted/<owner>/<repo>:<upstream short commit>` to lanGPU's registry and checks the image: installed versions
+   against the lock, the number of Pythons, PyTorch's CUDA build, the CUDA floor, model downloads without a revision;
+5. creates the lanGPU endpoint `vetted-<owner>-<repo>` (pool, disk and env from hub.json and tests.json, the CUDA
+   floor, workers 0 to 1, idle 5 s) and sends every `tests.json` input with `policy.cloud: never`;
+6. when all of them completed: Make available on RunPod (`POST /v2/serverless/<id>/runpod/prepare`) and the same inputs
+   with `policy.cloud: force` (`--no-runpod` skips this). When lanGPU refuses for its RunPod daily or monthly cap,
+   the worker is marked "local OK, RunPod pending: cap" and every later `tools/vet` skips RunPod until
+   `$VET_STATE/runpod-capped` is removed;
+7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool) and the worker's row below, the run record
+   to `VET_RUNS`, and commits;
+8. deletes the endpoint (with its RunPod twin), the registry tag and the local image, unless the folder is in
+   `VET_KEEP`.
+
+When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
+folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet keeps that section), and run
+`tools/vet <listing-id>` again: it continues from what is there. Workers that need more GPU or disk than the local
+GPUs have are built and pinned only, and marked "not runnable locally".
+
+Other tools:
+
+- `tools/lock <folder>`: regenerates `requirements.lock` from `requirements.lock.in` in a throwaway container: pins
+  with a local version (`+cu128`) are hashed from the PyTorch index, the rest from PyPI; a pin without a hash fails.
+- `tools/bump <folder> <name>==<version> …`: changes pins in `requirements.lock.in` (e.g. a deliberate PyTorch) and relocks.
+- `tools/update-from-upstream <folder> <tag>`: `git subtree pull --squash`es a newer release; then `tools/vet` again.
+- `tools/status`: rebuilds the table below from every `VETTED.md`.
+
+Nothing runs on the host but git, docker and curl: Python, uv and jq run in throwaway containers with pinned images.
+Several people or agents can vet at once, each in its own `git worktree` and branch; they share the BuildKit builder
+and its CPU cap. Merging branches conflicts only in the table below: take either side and run `tools/status`.
+
+## Status
+
+<!-- status:begin -->
+| Listing | Folder | Release | Status | Local run | RunPod run | Vetted |
+|---|---|---|---|---|---|---|
+<!-- status:end -->

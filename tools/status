@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/lib/common.sh"
+
+readme=$ROOT/README.md
+grep -q '^<!-- status:begin -->$' "$readme" || die "README.md has no <!-- status:begin --> line"
+rows=$(cd "$ROOT" && for f in */*/VETTED.md; do [ -f "$f" ] && sed -n 's/^<!-- vet-row: \(.*\) -->$/\1/p' "$f"; done | sort -t'|' -k3,3)
+{
+  sed '/^<!-- status:begin -->$/q' "$readme"
+  printf '| Listing | Folder | Release | Status | Local run | RunPod run | Vetted |\n|---|---|---|---|---|---|---|\n'
+  [ -z "$rows" ] || printf '%s\n' "$rows"
+  sed -n '/^<!-- status:end -->$/,$p' "$readme"
+} > "$readme.new"
+mv "$readme.new" "$readme"
+echo "$(printf '%s' "$rows" | grep -c '^|') workers in the status table"

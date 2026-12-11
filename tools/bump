@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/lib/common.sh"
+
+if [ $# -lt 2 ]; then
+  cat >&2 <<'USAGE'
+Usage: tools/bump <folder> <name>==<version> [<name>==<version> ...]
+Sets these pins in <folder>/requirements.lock.in (adding the PyTorch index a +cuXXX version needs) and relocks.
+Change the Dockerfile lines that ask for other versions yourself, then rerun tools/vet.
+USAGE
+  exit 2
+fi
+folder=${1%/}; shift
+in=$ROOT/$folder/requirements.lock.in
+[ -f "$in" ] || die "$folder has no requirements.lock.in"
+for pin in "$@"; do
+  [[ $pin =~ ^([A-Za-z0-9_.-]+)==([A-Za-z0-9_.+!-]+)$ ]] || die "$pin isn't <name>==<version>"
+  name=${BASH_REMATCH[1]} version=${BASH_REMATCH[2]}
+  re=$(printf %s "$name" | sed 's/[-_.]/[-_.]/g')
+  if grep -qiE "^${re}(==| @ )" "$in"; then
+    sed -i -E "s#^${re}(==| @ ).*#${name}==${version}#I" "$in"
+  else
+    printf '%s==%s\n' "$name" "$version" >> "$in"
+  fi
+  if [[ $version =~ \+(cu[0-9]+|cpu)$ ]]; then
+    idx="--extra-index-url https://download.pytorch.org/whl/${BASH_REMATCH[1]}"
+    grep -qxF -- "$idx" "$in" || sed -i "0,/^[^#]/s##${idx}\n&#" "$in"
+  fi
+  log "$folder: $name==$version"
+done
+"$TOOLS/lock" "$folder"

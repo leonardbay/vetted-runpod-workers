@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/lib/common.sh"
+
+[ $# -eq 2 ] || { echo "Usage: tools/update-from-upstream <folder> <tag>   pulls the upstream release into <folder> (git subtree pull --squash)" >&2; exit 2; }
+folder=${1%/} tag=$2
+[ -f "$ROOT/$folder/UPSTREAM" ] || die "$folder has no UPSTREAM file"
+url=$(upstream_get "$folder" repo)
+cd "$ROOT"
+[ -z "$(git status --porcelain)" ] || die "the working tree has changes; commit them first"
+commit=$(git ls-remote "$url.git" "refs/tags/$tag" "refs/tags/$tag^{}" | awk -v t="refs/tags/$tag" '$2 == t "^{}" { p = $1 } $2 == t { l = $1 } END { print (p ? p : l) }')
+[[ $commit =~ ^[0-9a-f]{40}$ ]] || die "$url has no tag $tag"
+git subtree pull --prefix "$folder" "$url.git" "$commit" --squash -m "Update $folder to $tag (${commit:0:7})" >&2 ||
+  die "the pull has conflicts: resolve them, commit, then rerun tools/vet"
+sed -i -E "s#^tag=.*#tag=$tag#; s#^commit=.*#commit=$commit#; s#^added=.*#added=$(TZ=America/New_York date +%F)#; /^committed=/d" "$folder/UPSTREAM"
+rm -f "$folder/requirements.lock" "$folder/requirements.lock.in"
+git commit -q -am "$folder: upstream $tag" && log "now: tools/vet $(upstream_get "$folder" listing) (the lock is regenerated from the new release)"
