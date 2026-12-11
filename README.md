@@ -64,6 +64,7 @@ The tools take everything about your lanGPU from the environment and write none 
 | `VET_BUILD_CPUS`, `VET_CPUS` | no | CPUs for the BuildKit builder (8) and for helper containers (4) |
 | `VET_BUILD_CACHE_GB`, `VET_MAX_BUILD_GB` | no | BuildKit cache kept (300), largest container disk still built (400) |
 | `VET_RUN_DEADLINE_MIN`, `VET_PREPARE_DEADLINE_MIN` | no | how long jobs (120) and Make available (300) may take |
+| `VET_APT_SNAPSHOT` | no | the moment (`YYYYMMDDTHHMMSSZ`) apt reads the Ubuntu or Debian snapshot archive at, for workers not pinned yet (default: the build time of `--freeze-from`, else now). People vetting at once should share one: the archives answer slowly for a file nobody fetched at that moment yet |
 
 Run records hold this install's endpoint ids, job ids and RunPod costs; they stay outside the repository.
 

@@ -12,7 +12,8 @@ editing the folder: it continues from what is already there.
   --no-runpod            skip the RunPod step
   --runpod-pending WHY   skip the RunPod step for now: status "local OK, RunPod pending: WHY", endpoint and registry tag kept
   --freeze-from IMAGE    lock the Python versions this image holds, instead of a probe build of the release
-  --apt-snapshot TS      Ubuntu snapshot for apt (YYYYMMDDTHHMMSSZ); default: --freeze-from's build time, else now
+  --apt-snapshot TS      the moment apt reads its snapshot archive at (YYYYMMDDTHHMMSSZ); default: VET_APT_SNAPSHOT,
+                         else --freeze-from's build time, else now
   --pool POOL            the GPU pool when the listing names none (default ADA_24)
   --no-cleanup           keep the endpoint and images of a worker not in VET_KEEP
   --pins-only            the code changes in the folder only pin things (status "works as-is", not "fixed")
@@ -128,6 +129,8 @@ done < <(jqc -r '.[] | select(.internal|not) | select(.pinned|not) | select(.unr
 printf %s "$digests" | py rewrite.py pin "$dockerfile" > "$run_dir/pinned.json"
 while read -r u; do notes+=("FROM $u: a build argument without a default, not pinned"); done < <(jqc -r '.[] | select(.unresolved|length>0) | .raw' < "$run_dir/refs.json")
 
+[ -n "$snapshot" ] || snapshot=${VET_APT_SNAPSHOT:-}
+[ -z "$snapshot" ] || [[ $snapshot =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || die "an apt snapshot moment looks like 20261211T161600Z, not $snapshot"
 if [ -z "$snapshot" ] && [ -n "$freeze_from" ]; then
   created=$(docker image inspect "$freeze_from" --format '{{.Created}}' 2>/dev/null) || created=
   [ -z "$created" ] || snapshot=$(date -u -d "$created" +%Y%m%dT%H%M00Z 2>/dev/null) || snapshot=
