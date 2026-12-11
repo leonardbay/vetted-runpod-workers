@@ -111,4 +111,5 @@ and its CPU cap. Merging branches conflicts only in the table below: take either
 <!-- status:begin -->
 | Listing | Folder | Release | Status | Local run | RunPod run | Vetted |
 |---|---|---|---|---|---|---|
+| [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 <!-- status:end -->
