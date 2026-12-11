@@ -128,6 +128,7 @@ users and RunPod customers, and we are prepared to swiftly remove any of them up
 repository.
 
 <!-- nolicense:begin -->
+- [abhishek02git/qwen-image-edit-runpod](https://github.com/abhishek02git/qwen-image-edit-runpod) (`abhishek02git/qwen-image-edit-runpod`)
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
 <!-- nolicense:end -->
 
@@ -136,6 +137,7 @@ repository.
 <!-- status:begin -->
 | Listing | Folder | Release | Status | Local run | RunPod run | Vetted |
 |---|---|---|---|---|---|---|
+| [Qwen Image Edit](https://console.runpod.io/hub/abhishek02git/qwen-image-edit-runpod) | [abhishek02git/qwen-image-edit-runpod](abhishek02git/qwen-image-edit-runpod/VETTED.md) | v1.0.5 (`d14f43b`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Qwen-Image-2.1](https://console.runpod.io/hub/kodxana/qwen-image-2.1-worker) | [kodxana/qwen-image-2.1-worker](kodxana/qwen-image-2.1-worker/VETTED.md) | v.0.0.1 (`164c9cd`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Faster Whisper](https://console.runpod.io/hub/runpod-workers/worker-faster_whisper) | [runpod-workers/worker-faster_whisper](runpod-workers/worker-faster_whisper/VETTED.md) | 1.0.10 (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |

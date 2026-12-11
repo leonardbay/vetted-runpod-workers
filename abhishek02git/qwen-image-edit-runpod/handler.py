@@ -8,7 +8,7 @@ from PIL import Image
 
 # Load model on startup
 pipe = DiffusionPipeline.from_pretrained(
-    "Qwen/Qwen-Image-Edit-2509", torch_dtype=torch.float16
+    "Qwen/Qwen-Image-Edit-2509", revision="d3968ef930e841f4c73640fb8afa3b306a78167e", torch_dtype=torch.bfloat16
 ).to("cuda")
 
 def handler(event):
