@@ -1,6 +1,6 @@
 # Eximius-Labs/tremor: vetted
 
-Status: fixed
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing Tremor — motion embedding (`cms5mm510000502l10o5ie959`), release v0.1.0 = [fb7249f](https://github.com/Eximius-Labs/tremor/commit/fb7249fcdc40875c103a53f0b2c1326589756df8) of 2026-07-29T03:26:31Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -25,13 +25,13 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | What | Pinned to | From |
 |---|---|---|
 | base image | `python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34` | the tag the release names, resolved to its digest |
-| apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
+| apt (Debian) | snapshot.debian.org 20261211T161600Z | the archive as it was then |
 | Python packages | requirements.lock: 136 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v0.1.0 with only the base image and apt pinned, 2026-12-11 14:15:09 ET |
 | Python | 3.11.18 (/usr/local/bin/python3.11) | the image |
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1785295591 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/eximius-labs/tremor:fb7249f` `sha256:bf1ee104e32a264c10a505fa4d87ddf7edd6b2905561c4856462abfeccc1a5d5`: 3.5 GB as zstd layers, 11GB unpacked with its layers | tools/vet |
+| image | `vetted/eximius-labs/tremor:fb7249f` `sha256:34d9c3022924cad55d0f30b77ed81a8d8b5696dea9a68889d87b61efe2702832`: 3.5 GB as zstd layers, 11GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -39,17 +39,12 @@ Endpoint: pool ADA_24, 30 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| text_embedding_smoke | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 3 s | 46 s | 4.7 GB | {"object": "list", "model": "EximiusLabs/fusion-embedding-2-tremor", "dim": 2048, "data": [{"object": "embedding", "index": 0, "embedding": "<list of 2048 float>"}]} |
-| motion_embedding_3x32 | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 48.2 s | 0.2 s |  | {"object": "list", "model": "EximiusLabs/fusion-embedding-2-tremor", "dim": 2048, "data": [{"object": "embedding", "index": 0, "embedding": "<list of 2048 float>"}]} |
+| text_embedding_smoke | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 2.9 s | 57.4 s | 4.7 GB | {"object": "list", "model": "EximiusLabs/fusion-embedding-2-tremor", "dim": 2048, "data": [{"object": "embedding", "index": 0, "embedding": "<list of 2048 float>"}]} |
+| motion_embedding_3x32 | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 59.3 s | 0.2 s | 4.7 GB | {"object": "list", "model": "EximiusLabs/fusion-embedding-2-tremor", "dim": 2048, "data": [{"object": "embedding", "index": 0, "embedding": "<list of 2048 float>"}]} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
-
-| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
-|---|---|---|---|---|---|---|
-| text_embedding_smoke | COMPLETED | RunPod ADA_24 | 0 s | 299.6 s |  | {"dim": 2048, "model": "EximiusLabs/fusion-embedding-2-tremor", "object": "list", "data": [{"index": 0, "object": "embedding", "embedding": "<list of 2048 float>"}]} |
-| motion_embedding_3x32 | COMPLETED | RunPod ADA_24 | 0 s | 32.3 s |  | {"dim": 2048, "model": "EximiusLabs/fusion-embedding-2-tremor", "object": "list", "data": [{"index": 0, "object": "embedding", "embedding": "<list of 2048 float>"}]} |
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
@@ -62,4 +57,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - model downloads without a revision (pin them where the code allows): inference.py:90 hf_hub_download()
 
-<!-- vet-row: | [Tremor — motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor) | [eximius-labs/tremor](eximius-labs/tremor/VETTED.md) | v0.1.0 (`fb7249f`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 | -->
+<!-- vet-row: | [Tremor — motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor) | [eximius-labs/tremor](eximius-labs/tremor/VETTED.md) | v0.1.0 (`fb7249f`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 | -->
