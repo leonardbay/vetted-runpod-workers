@@ -277,7 +277,7 @@ if [ -z "$build_failed" ]; then
 fi
 
 # --- local run through lanGPU
-endpoint_id= local_ok= local_failed= local_output_bad= local_rows=() record_rows=()
+endpoint_id= local_ok= local_failed= local_output_bad= crash_loop= CRASH_WORKER= run_started= local_rows=() record_rows=()
 ep_name="vetted-${folder//\//-}"
 pool=$pool_override
 [ -n "$pool" ] || pool=$(jqc -r '.marks.pool // (if .marks.kind == "runpod" then .config.gpuIds[0] else null end) // "ADA_24"' < "$run_dir/listing.json")
@@ -293,11 +293,25 @@ note_gpus() {
 }
 
 wait_jobs() {
-  local label=$1 deadline=$(( $(date +%s) + $2 * 60 )) pending id st
+  local label=$1 deadline=$(( $(date +%s) + $2 * 60 )) pending id st quick
   shift 2
   while :; do
     pending=0
-    [ "$label" = local ] && note_gpus
+    if [ "$label" = local ]; then
+      note_gpus
+      quick=$(jqc --arg t "$run_started" '[.recentlyExited[]? | select((.startedAt // "") >= $t and (.uptimeSeconds // 999) < 120 and ((.stopping // "") | test("exited with code")))] | length' < "$API_BODY" 2>/dev/null) || quick=0
+      if [ "${quick:-0}" -ge 5 ]; then
+        CRASH_WORKER=$(jqc -r --arg t "$run_started" '[.recentlyExited[]? | select((.startedAt // "") >= $t and ((.stopping // "") | test("exited with code")))] | sort_by(.startedAt) | last | .id // ""' < "$API_BODY")
+        log "crash loop: $quick workers exited within 2 min of starting; cancelling the jobs"
+        for id in "$@"; do
+          [ -f "$run_dir/job-$id.json" ] && continue
+          api POST "/v2/$endpoint_id/cancel/$id"
+          api GET "/v2/$endpoint_id/status/$id"
+          cp "$API_BODY" "$run_dir/job-$id.json"
+        done
+        return 1
+      fi
+    fi
     for id in "$@"; do
       [ -f "$run_dir/job-$id.json" ] && continue
       api GET "/v2/$endpoint_id/status/$id"
@@ -406,6 +420,7 @@ fi
 if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
 
   printf '\n### Local\n\n| Test | Job | Worker | GPU | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
+  run_started=$(date -u +%Y-%m-%dT%H:%M:%SZ) CRASH_WORKER=
   run_tests never local || true
   local_ok=1
   for i in "${!JOB_IDS[@]}"; do
@@ -427,6 +442,12 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
       fi
     fi
   done
+  if [ -n "$CRASH_WORKER" ]; then
+    crash_loop=1 local_ok=
+    api GET "/v2/serverless/$endpoint_id/workers/$CRASH_WORKER/logs?tail=3000"
+    cp "$API_BODY" "$run_dir/worker-$CRASH_WORKER.log"
+    notes+=("the worker kept exiting within 2 min of starting; the last one's log ends: $(grep -aiE 'error|exception|traceback' "$run_dir/worker-$CRASH_WORKER.log" | tail -3 | tr '\n' ' ' | public | cut -c1-400)")
+  fi
   [ "${#JOB_IDS[@]}" -gt 0 ] || { local_ok=; notes+=("no test was sent: $(printf %s "${SUBMIT_ERROR:-tests.json has no tests}" | public)"); }
 fi
 stop local
@@ -531,6 +552,8 @@ elif [ -n "$local_ok" ]; then
     "pending: "*) status="local OK, RunPod $runpod_state" ;;
     "made available"*) status="local OK, RunPod pending: $no_jobs (made available)" ;;
   esac
+elif [ -n "$crash_loop" ]; then
+  status="broken: the worker keeps exiting at start (5 exits within 2 min of starting)"
 elif [ -n "$local_output_bad" ] && [ -z "$local_failed" ]; then
   status="broken: the local run completed, but its output fails the output check"
 else
