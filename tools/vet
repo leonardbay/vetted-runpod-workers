@@ -344,11 +344,13 @@ job_rows() {
   jqc -r --arg n "$name" --arg g "$gpu" '"| \($n) | `\(.id)` | `\(.workerId // "")` | \($g) | \(.status) | \((.delayTime // 0) / 1000) s | \((.executionTime // 0) / 1000) s | \(if .cloudCostUsd then "$\(.cloudCostUsd)" else "" end) |"' < "$f" >> "$run_dir/record-rows.md"
 }
 
-if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
+ENDPOINT_ERROR=
+ensure_endpoint() {
   api GET /v2/serverless
   endpoint_id=$(jqc -r --arg n "$ep_name" '[(if type == "array" then . else (.endpoints // .data // []) end)[] | select(.name == $n) | .id] | first // ""' < "$API_BODY")
   env_json=$(cat "$hub" | jqc -c '[.config.env[]? | {key, v: (if has("value") then .value elif .input then (if .input.type == "boolean" then (if .input.default == true then (.input.trueValue // "true") elif .input.default == false then (.input.falseValue // "false") else null end) else .input.default end) else null end)} | select(.v != null and .v != "") | {(.key): (.v | tostring)}] | add // {}')
-  test_env=$(cat "$tests" | jqc -c '[.config.env[]? | select(.value != null and .value != "") | {(.key): (.value | tostring)}] | add // {}')
+  test_env='{}'
+  [ ! -f "$tests" ] || test_env=$(cat "$tests" | jqc -c '[.config.env[]? | select(.value != null and .value != "") | {(.key): (.value | tostring)}] | add // {}')
   jqc -n -c --arg name "$ep_name" --arg image "$pull_ref" --argjson disk "$disk" --argjson env "$env_json" --argjson tenv "$test_env" \
     --arg pool "$pool" --argjson count "$count" --argjson excl "$excluded" --arg floor "$floor" \
     '{name: $name, image: $image, disk: $disk, env: ($env + $tenv),
@@ -361,8 +363,45 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
     endpoint_id=$(jqc -r '.id // ""' < "$API_BODY")
   fi
   cp "$API_BODY" "$run_dir/endpoint.json"
-  [ -n "$endpoint_id" ] && [[ $API_CODE =~ ^20 ]] || die "creating endpoint $ep_name: HTTP $API_CODE $(head -c 300 "$API_BODY")"
+  if [ -z "$endpoint_id" ] || ! [[ $API_CODE =~ ^20 ]]; then
+    ENDPOINT_ERROR="HTTP $API_CODE $(head -c 300 "$API_BODY")"
+    return 1
+  fi
   log "endpoint $ep_name = $endpoint_id ($pool, disk $disk GB, CUDA floor ${floor:-none})"
+}
+
+PREPARE_STATE= PREPARE_ERROR=
+make_available() {
+  local deadline
+  PREPARE_STATE= PREPARE_ERROR=
+  api POST "/v2/serverless/$endpoint_id/runpod/prepare"
+  cp "$API_BODY" "$run_dir/prepare-start.json"
+  if ! [[ $API_CODE =~ ^20 ]] && [ "$API_CODE" != 409 ]; then
+    PREPARE_STATE=refused
+    PREPARE_ERROR="HTTP $API_CODE: $(jqc -r '.detail // .error // .title // .' < "$API_BODY" 2>/dev/null | head -c 300 || head -c 300 "$API_BODY")"
+    return 1
+  fi
+  deadline=$(( $(date +%s) + ${VET_PREPARE_DEADLINE_MIN:-300} * 60 ))
+  while :; do
+    api GET "/v2/serverless/$endpoint_id/runpod/prepare"
+    PREPARE_STATE=$(jqc -r 'if .task == null then "lost" else .task.state // "" end' < "$API_BODY" 2>/dev/null) || PREPARE_STATE=
+    printf '%s %s\n' "$(TZ=America/New_York date +%H:%M:%S)" "$(jqc -c '{state: .task.state, steps: [.task.steps[]? | "\(.id)=\(.state)"] | join(" "), error: .task.error}' < "$API_BODY" 2>/dev/null)" >> "$run_dir/prepare-progress.log"
+    case $PREPARE_STATE in done|failed|cancelled|lost) break ;; esac
+    [ "$(date +%s)" -lt "$deadline" ] || { PREPARE_STATE=timeout; break; }
+    sleep 30
+  done
+  cp "$API_BODY" "$run_dir/prepare-final.json"
+  [ "$PREPARE_STATE" = done ] && return 0
+  PREPARE_ERROR=$(jqc -r '.task.error // "no error given"' < "$API_BODY" | head -c 300)
+  return 1
+}
+
+twin_pool_of() {
+  jqc -r '.task.steps[]? | select(.id == "twin") | .detail // ""' < "$run_dir/prepare-final.json" | sed -n 's/.* on \([A-Z0-9_]*\)$/\1/p'
+}
+
+if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
+  ensure_endpoint || die "creating endpoint $ep_name: $ENDPOINT_ERROR"
 
   printf '\n### Local\n\n| Test | Job | Worker | GPU | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
   run_tests never local || true
@@ -392,54 +431,49 @@ if [ -n "$local_ok" ]; then
   elif [ -f "$capped_marker" ]; then
     runpod_state="pending: cap" runpod_detail="lanGPU refused an earlier job of this batch for its RunPod cap"
   else
-    api POST "/v2/serverless/$endpoint_id/runpod/prepare"
-    cp "$API_BODY" "$run_dir/prepare-start.json"
-    if [[ $API_CODE =~ ^20 ]] || [ "$API_CODE" = 409 ]; then
-      deadline=$(( $(date +%s) + ${VET_PREPARE_DEADLINE_MIN:-300} * 60 ))
-      while :; do
-        api GET "/v2/serverless/$endpoint_id/runpod/prepare"
-        st=$(jqc -r 'if .task == null then "lost" else .task.state // "" end' < "$API_BODY" 2>/dev/null) || st=
-        printf '%s %s\n' "$(TZ=America/New_York date +%H:%M:%S)" "$(jqc -c '{state: .task.state, steps: [.task.steps[]? | "\(.id)=\(.state)"] | join(" "), error: .task.error}' < "$API_BODY" 2>/dev/null)" >> "$run_dir/prepare-progress.log"
-        case $st in done|failed|cancelled|lost) break ;; esac
-        [ "$(date +%s)" -lt "$deadline" ] || { st=timeout; break; }
-        sleep 30
+    if make_available; then
+      twin_pool=$(twin_pool_of)
+      runpod_pool=${twin_pool:-$pool}
+      printf '\n### RunPod\n\n| Test | Job | Worker | Pool | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
+      run_tests force runpod
+      all=1 capped= cost_files=()
+      for i in "${!JOB_IDS[@]}"; do
+        f=$run_dir/job-${JOB_IDS[$i]}.json
+        cost_files+=("$f")
+        runpod_rows+=("$(job_rows "${JOB_IDS[$i]}" "${JOB_NAMES[$i]}" "RunPod $runpod_pool")")
+        [ "$(jqc -r '.status' < "$f")" = COMPLETED ] || all=
+        is_cap "$(jqc -r '.error // ""' < "$f")" && capped=1
       done
-      cp "$API_BODY" "$run_dir/prepare-final.json"
-      if [ "$st" = done ]; then
-        twin_pool=$(jqc -r '.task.steps[]? | select(.id == "twin") | .detail // ""' < "$run_dir/prepare-final.json" | sed -n 's/.* on \([A-Z0-9_]*\)$/\1/p')
-        runpod_pool=${twin_pool:-$pool}
-        printf '\n### RunPod\n\n| Test | Job | Worker | Pool | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
-        run_tests force runpod
-        all=1 capped= cost_files=()
-        for i in "${!JOB_IDS[@]}"; do
-          f=$run_dir/job-${JOB_IDS[$i]}.json
-          cost_files+=("$f")
-          runpod_rows+=("$(job_rows "${JOB_IDS[$i]}" "${JOB_NAMES[$i]}" "RunPod $runpod_pool")")
-          [ "$(jqc -r '.status' < "$f")" = COMPLETED ] || all=
-          is_cap "$(jqc -r '.error // ""' < "$f")" && capped=1
-        done
-        cost=0
-        [ ${#cost_files[@]} -eq 0 ] || cost=$(cat "${cost_files[@]}" | jqc -s '[.[] | .cloudCostUsd // 0] | add')
-        runpod_detail="RunPod cost of these jobs: \$$cost"
-        if [ -n "$SUBMIT_ERROR" ] && is_cap "$SUBMIT_ERROR" || [ -n "$capped" ]; then
-          touch "$capped_marker"
-          runpod_state="pending: cap" runpod_detail+="; ${SUBMIT_ERROR:-a job failed on the cap}"
-        elif [ -n "$SUBMIT_ERROR" ]; then
-          runpod_state="not all sent" runpod_detail+="; $SUBMIT_ERROR"
-        else
-          runpod_state=$([ -n "$all" ] && echo "COMPLETED ${#JOB_IDS[@]}/${#JOB_IDS[@]}" || echo "FAILED")
-        fi
+      cost=0
+      [ ${#cost_files[@]} -eq 0 ] || cost=$(cat "${cost_files[@]}" | jqc -s '[.[] | .cloudCostUsd // 0] | add')
+      runpod_detail="RunPod cost of these jobs: \$$cost"
+      if [ -n "$SUBMIT_ERROR" ] && is_cap "$SUBMIT_ERROR" || [ -n "$capped" ]; then
+        touch "$capped_marker"
+        runpod_state="pending: cap" runpod_detail+="; ${SUBMIT_ERROR:-a job failed on the cap}"
+      elif [ -n "$SUBMIT_ERROR" ]; then
+        runpod_state="not all sent" runpod_detail+="; $SUBMIT_ERROR"
       else
-        err=$(jqc -r '.task.error // "no error given"' < "$API_BODY" | head -c 300)
-        runpod_detail="Make available $st: $err"
-        if is_cap "$err"; then touch "$capped_marker"; runpod_state="pending: cap"; else runpod_state="not run: Make available $st"; fi
+        runpod_state=$([ -n "$all" ] && echo "COMPLETED ${#JOB_IDS[@]}/${#JOB_IDS[@]}" || echo "FAILED")
       fi
     else
-      err=$(jqc -r '.detail // .error // .title // .' < "$API_BODY" 2>/dev/null | head -c 300) || err=$(head -c 300 "$API_BODY")
-      runpod_detail="Make available refused, HTTP $API_CODE: $err"
-      if is_cap "$err"; then touch "$capped_marker"; runpod_state="pending: cap"; else runpod_state="not run: lanGPU refused Make available (HTTP $API_CODE)"; fi
+      runpod_detail="Make available $PREPARE_STATE: $PREPARE_ERROR"
+      if is_cap "$PREPARE_ERROR"; then touch "$capped_marker"; runpod_state="pending: cap"; else runpod_state="not run: Make available $PREPARE_STATE"; fi
     fi
   fi
+fi
+
+# --- too big for the local GPUs: built, pinned and made available; its RunPod jobs come at the end of vetting
+if [ "$kind" = runpod ] && [ -z "$build_failed" ] && [ -z "$no_runpod" ]; then
+  if ! ensure_endpoint; then
+    runpod_state="not made available: lanGPU refused the endpoint" runpod_detail="creating endpoint $ep_name: $ENDPOINT_ERROR"
+  elif make_available; then
+    twin_pool=$(twin_pool_of)
+    runpod_state="on Docker Hub, twin on ${twin_pool:-$pool}; jobs at the end of vetting"
+  else
+    runpod_detail="Make available $PREPARE_STATE: $PREPARE_ERROR"
+    runpod_state="not made available: Make available $PREPARE_STATE"
+  fi
+  [ -z "$runpod_detail" ] || notes+=("$(printf %s "$runpod_detail" | public)")
 fi
 
 # --- status
@@ -462,6 +496,7 @@ if [ -n "$build_failed" ]; then
   [ -n "$not_local" ] && status="not runnable locally: $not_local; $build_failed"
 elif [ -n "$not_local" ]; then
   status="not runnable locally: $not_local (built and pinned)"
+  case $runpod_state in "on Docker Hub"*) status="not runnable locally: $not_local (built, pinned, on Docker Hub; RunPod run at the end)" ;; esac
 elif [ -n "$local_ok" ]; then
   status=$([ -n "$changed_other" ] && echo fixed || echo "works as-is")
   case $runpod_state in "pending: cap"*) status="local OK, RunPod pending: cap" ;; esac
