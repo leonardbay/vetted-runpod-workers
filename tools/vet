@@ -379,9 +379,9 @@ if [ -n "$local_ok" ]; then
       deadline=$(( $(date +%s) + ${VET_PREPARE_DEADLINE_MIN:-300} * 60 ))
       while :; do
         api GET "/v2/serverless/$endpoint_id/runpod/prepare"
-        st=$(jqc -r '.task.state // ""' < "$API_BODY")
-        printf '%s %s\n' "$(TZ=America/New_York date +%H:%M:%S)" "$(jqc -c '{state: .task.state, steps: [.task.steps[]? | "\(.id)=\(.state)"] | join(" "), error: .task.error}' < "$API_BODY")" >> "$run_dir/prepare-progress.log"
-        case $st in done|failed|cancelled) break ;; esac
+        st=$(jqc -r 'if .task == null then "lost" else .task.state // "" end' < "$API_BODY" 2>/dev/null) || st=
+        printf '%s %s\n' "$(TZ=America/New_York date +%H:%M:%S)" "$(jqc -c '{state: .task.state, steps: [.task.steps[]? | "\(.id)=\(.state)"] | join(" "), error: .task.error}' < "$API_BODY" 2>/dev/null)" >> "$run_dir/prepare-progress.log"
+        case $st in done|failed|cancelled|lost) break ;; esac
         [ "$(date +%s)" -lt "$deadline" ] || { st=timeout; break; }
         sleep 30
       done
