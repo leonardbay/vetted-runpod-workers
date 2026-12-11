@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why.
 set -euo pipefail
 
 MODEL_ROOT="/comfyui/models"
@@ -46,8 +47,8 @@ download_if_missing() {
 }
 
 if [ "${NOVA_SKIP_MODEL_DOWNLOAD:-0}" != "1" ]; then
-  WAN_BASE="https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files"
-  WAN_BASE_21="https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files"
+  WAN_BASE="https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files"
+  WAN_BASE_21="https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/d6258323e18f14c60d37899da97ca555f3118259/split_files"
 
   download_if_missing \
     "${WAN_BASE}/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors" \

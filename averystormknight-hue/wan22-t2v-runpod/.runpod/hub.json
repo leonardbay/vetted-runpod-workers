@@ -4,7 +4,7 @@
   "type": "serverless",
   "category": "video",
   "config": {
-    "minCudaVersion": "12.1",
+    "minCudaVersion": "12.8",
     "runsOn": "GPU",
     "containerDiskInGb": 40,
     "jobTimeoutSec": 3600
