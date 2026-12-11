@@ -617,6 +617,11 @@ elif ! kept "$folder"; then
   [ -n "$dg" ] && registry DELETE "/v2/$(image_name "$folder")/manifests/$dg" -o /dev/null -w "registry tag deleted: HTTP %{http_code}\n" >&2 || true
   docker image rm -f "$push_ref" "$pull_ref" >/dev/null 2>&1 || true
 fi
+built_at=$(TZ=UTC date -d "@$epoch" +%Y-%m-%dT%H:%M:%SZ)
+for id in $(docker images --filter dangling=true -q --no-trunc | sort -u); do
+  [ "$(docker image inspect --format '{{.Created}}' "$id" 2>/dev/null)" = "$built_at" ] || continue
+  docker image rm "$id" >/dev/null 2>&1 && log "removed $id, an earlier build of this listing" || true
+done
 docker buildx prune --builder "$BUILDER" -f --max-used-space "${VET_BUILD_CACHE_GB:-300}gb" >/dev/null 2>&1 || true
 
 git add -A "$folder" README.md

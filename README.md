@@ -97,7 +97,8 @@ tools/vet <listing-id>
    to `VET_RUNS`, and commits;
 8. deletes the endpoint (with its RunPod twin), the registry tag and the local image, unless the folder is in
    `VET_KEEP`; when the RunPod step is pending or Make available failed, only the local image goes, so the RunPod
-   step can be done later.
+   step can be done later. Earlier builds of the same listing left dangling in the image store go too (their build
+   time is the upstream commit's, which identifies them).
 
 When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
 folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet keeps that section), and run
