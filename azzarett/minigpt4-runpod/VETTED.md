@@ -54,7 +54,7 @@ Endpoint: pool ADA_24, 100 GB container disk, workers 0 to 1, idle 5 s.
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start. Made available on 2026-12-11 (image on Docker Hub, twin on ADA_24); no RunPod job sent.
+pending: it downloads its model at start. No endpoint or twin is kept (RunPod's worker quota, 2026-12-11); Make available and the RunPod run come in one pass at the end.
 
 ## Files changed from upstream
 
@@ -69,4 +69,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [MiniGPT4 RunPod](https://console.runpod.io/hub/azzarett/MiniGPT4-RunPod) | [azzarett/minigpt4-runpod](azzarett/minigpt4-runpod/VETTED.md) | v2.0.1 (`b5055ac`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start; made available on ADA_24 | 2026-12-11 | -->
+<!-- vet-row: | [MiniGPT4 RunPod](https://console.runpod.io/hub/azzarett/MiniGPT4-RunPod) | [azzarett/minigpt4-runpod](azzarett/minigpt4-runpod/VETTED.md) | v2.0.1 (`b5055ac`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
