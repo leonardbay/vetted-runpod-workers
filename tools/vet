@@ -183,8 +183,12 @@ build() {
 }
 
 build_error() {
-  { grep -E '^#[0-9]+ [0-9.]+ .*(ERROR|Error|error)[: ]' "$1" | grep -v ' WARNING' | head -1
-    grep -E '^ERROR: ' "$1" | tail -1; } | head -1 | sed -E 's/^#[0-9]+ [0-9.]+ //' | public | cut -c1-240 || true
+  local step line noise="( WARNING|pip's dependency resolver does not currently take into account)"
+  step=$(grep -oE '^#[0-9]+ ERROR: ' "$1" | tail -1 | grep -oE '^#[0-9]+' || true)
+  [ -z "$step" ] || line=$(grep -E "^$step [0-9.]+ .*(ERROR|Error|error)[: ]" "$1" | grep -vE "$noise" | tail -1 || true)
+  [ -n "$line" ] || line=$(grep -E '^#[0-9]+ [0-9.]+ .*(ERROR|Error|error)[: ]' "$1" | grep -vE "$noise" | head -1 || true)
+  [ -n "$line" ] || line=$(grep -E '^ERROR: ' "$1" | tail -1 || true)
+  printf '%s\n' "$line" | sed -E 's/^#[0-9]+ [0-9.]+ //; s/\x1b\[[0-9;]*m//g' | public | cut -c1-240 || true
 }
 
 handler_python() {
@@ -309,7 +313,7 @@ if [ -z "$build_failed" ]; then
 fi
 
 # --- local run through lanGPU
-endpoint_id= local_ok= local_rows=() record_rows=()
+endpoint_id= local_ok= local_failed= local_output_bad= local_rows=() record_rows=()
 ep_name="vetted-${folder//\//-}"
 pool=$pool_override
 [ -n "$pool" ] || pool=$(jqc -r '.marks.pool // (if .marks.kind == "runpod" then .config.gpuIds[0] else null end) // "ADA_24"' < "$run_dir/listing.json")
@@ -376,6 +380,28 @@ run_tests() {
 
 is_cap() { grep -qiE 'daily_cap|monthly_cap|daily cap|monthly cap' <<<"$1"; }
 
+# A COMPLETED job's output, checked structurally: images not one colour, videos with more than one distinct frame,
+# audio not silent, number vectors (embeddings) not all 0, NaN or null. Prints what fails, nothing when it passes.
+check_output() {
+  local f=$1 d=$run_dir/check-$2 name kind path rc
+  rm -rf "$d"
+  mkdir -p "$d"
+  py sniff.py extract "$run_in/check-$2" < "$f" > "$d/problems.txt" 2>/dev/null || echo "the output check could not read the output" >> "$d/problems.txt"
+  ffmpeg_in() { docker run --rm --network none --cpus "$VET_CPUS" --user "$(id -u):$(id -g)" -v "$d:/w" "$@"; }
+  while IFS=$'\t' read -r name kind path; do
+    ffmpeg_in --entrypoint /ffprobe "$FFMPEG_IMAGE" -v error -show_entries stream=codec_type -of csv=p=0 "/w/$name" > "$d/$name.streams" 2>/dev/null || true
+    rc=0
+    if grep -qx video "$d/$name.streams"; then
+      ffmpeg_in "$FFMPEG_IMAGE" -v error -i "/w/$name" -map 0:v:0 -vf "signalstats,metadata=mode=print:file=/w/$name.stats" -f framemd5 "/w/$name.md5" > /dev/null 2>&1 || rc=$?
+    elif grep -qx audio "$d/$name.streams"; then
+      ffmpeg_in "$FFMPEG_IMAGE" -v error -i "/w/$name" -map 0:a:0 -af "astats=metadata=1:reset=0,ametadata=mode=print:key=lavfi.astats.Overall.Peak_level:file=/w/$name.astats" -f null - > /dev/null 2>&1 || rc=$?
+    fi
+    echo "$rc" > "$d/$name.rc"
+  done < <(cat "$d/media.tsv" 2>/dev/null)
+  py sniff.py verdict "$run_in/check-$2" >> "$d/problems.txt" < /dev/null 2>/dev/null || echo "the output check could not judge the media" >> "$d/problems.txt"
+  sed '/^$/d' "$d/problems.txt" | head -5 | paste -sd ';' | sed 's/;/; /g'
+}
+
 job_rows() {
   local id=$1 name=$2 where=$3 f=$run_dir/job-$1.json summary gpu
   summary=$(py sniff.py < "$f" 2>/dev/null | cut -c1-700 | public || true)
@@ -421,8 +447,14 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
   for i in "${!JOB_IDS[@]}"; do
     local_rows+=("$(job_rows "${JOB_IDS[$i]}" "${JOB_NAMES[$i]}" local)")
     st=$(jqc -r '.status' < "$run_dir/job-${JOB_IDS[$i]}.json")
-    if [ "$st" != COMPLETED ]; then
-      local_ok=
+    if [ "$st" = COMPLETED ]; then
+      bad=$(check_output "$run_dir/job-${JOB_IDS[$i]}.json" "${JOB_IDS[$i]}")
+      if [ -n "$bad" ]; then
+        local_ok= local_output_bad=1
+        notes+=("the local run of ${JOB_NAMES[$i]} completed, but its output fails the output check: $(printf %s "$bad" | public | cut -c1-400)")
+      fi
+    else
+      local_ok= local_failed=1
       wid=$(jqc -r '.workerId // ""' < "$run_dir/job-${JOB_IDS[$i]}.json")
       if [ -n "$wid" ]; then
         api GET "/v2/serverless/$endpoint_id/workers/$wid/logs?tail=3000"
@@ -471,7 +503,12 @@ if [ -n "$local_ok" ] || { [ -n "$too_big" ] && [ -n "$endpoint_id" ]; }; then
           f=$run_dir/job-${JOB_IDS[$i]}.json
           cost_files+=("$f")
           runpod_rows+=("$(job_rows "${JOB_IDS[$i]}" "${JOB_NAMES[$i]}" "RunPod $runpod_pool")")
-          [ "$(jqc -r '.status' < "$f")" = COMPLETED ] || all=
+          if [ "$(jqc -r '.status' < "$f")" = COMPLETED ]; then
+            bad=$(check_output "$f" "${JOB_IDS[$i]}")
+            [ -z "$bad" ] || { all=; notes+=("the RunPod run of ${JOB_NAMES[$i]} completed, but its output fails the output check: $(printf %s "$bad" | public | cut -c1-400)"); }
+          else
+            all=
+          fi
           is_cap "$(jqc -r '.error // ""' < "$f")" && capped=1
         done
         cost=0
@@ -527,6 +564,8 @@ elif [ -n "$not_local" ]; then
 elif [ -n "$local_ok" ]; then
   status=$([ -n "$changed_other" ] && echo fixed || echo "works as-is")
   case $runpod_state in "pending: "*) status="local OK, RunPod $runpod_state" ;; esac
+elif [ -n "$local_output_bad" ] && [ -z "$local_failed" ]; then
+  status="broken: the local run completed, but its output fails the output check"
 else
   status="broken: the local run of tests.json failed"
 fi

@@ -107,6 +107,10 @@ are built, pinned and made available on RunPod (their endpoint and twin stay), b
 "not runnable locally" and run on RunPod by hand. Workers whose container disk is over `VET_MAX_BUILD_GB` are not
 built.
 
+A worker that still doesn't work as released after that isn't included: its folder is removed and a line in
+`not-included.tsv` (repository, listing, release, the commit of our last attempt, the reason) puts it in "Workers not
+included" above. To evaluate it again, run `tools/vet <listing-id>`; when it passes, remove its line.
+
 Other tools:
 
 - `tools/lock <folder>`: regenerates `requirements.lock` from `requirements.lock.in` in a throwaway container: pins
@@ -138,7 +142,10 @@ users and RunPod customers, and we are prepared to swiftly remove any of them up
 repository.
 
 <!-- nolicense:begin -->
+- [abhishek02git/qwen-image-edit-runpod](https://github.com/abhishek02git/qwen-image-edit-runpod) (`abhishek02git/qwen-image-edit-runpod`)
 - [adalouslife/anonimlifeforlife](https://github.com/adalouslife/anonimlifeforlife) (`adalouslife/anonimlifeforlife`)
+- [ashwinsreedhar28/worker-decide](https://github.com/ashwinsreedhar28/worker-decide) (`ashwinsreedhar28/worker-decide`)
+- [ChStark/glm-ocr-runpod](https://github.com/ChStark/glm-ocr-runpod) (`chstark/glm-ocr-runpod`)
 - [Clication/runpod-serverless-apisr-upscaler](https://github.com/Clication/runpod-serverless-apisr-upscaler) (`clication/runpod-serverless-apisr-upscaler`)
 - [ELABS-AI/sana-runpod-worker](https://github.com/ELABS-AI/sana-runpod-worker) (`elabs-ai/sana-runpod-worker`)
 - [Eximius-Labs/ember](https://github.com/Eximius-Labs/ember) (`eximius-labs/ember`)
@@ -151,15 +158,34 @@ repository.
 - [runpod-workers/worker-clipstral](https://github.com/runpod-workers/worker-clipstral) (`runpod-workers/worker-clipstral`)
 <!-- nolicense:end -->
 
+## Workers not included
+
+We tried each of these workers at the release RunPod's Hub lists, and we couldn't get it to work as released, so we
+haven't included it here. The reason is given for each. If you are the author and feel we got it wrong, or once you
+have fixed the problem, please open an issue on this repository: we'd be happy to evaluate it again.
+
+<!-- notincluded:begin -->
+| Worker | Release | Why it isn't included | Tried |
+|---|---|---|---|
+| [averystormknight-hue/Wan22-t2v-runpod](https://github.com/averystormknight-hue/Wan22-t2v-runpod) (Wan2.2 TI2V Serverless) | v0.1.4 (`81fc204`) | Its workflow uses the ComfyUI node `WanVideoEnhancedBlockSwap`, which the ComfyUI-WanVideoWrapper version it installs (`bf1d77f`) doesn't have, so ComfyUI rejects the workflow. | 2026-12-11 |
+| [fortumblr007/generate_video](https://github.com/fortumblr007/generate_video) (Wan2.2 + 4step LoRA) | generate_video_ksampler_v1.19 (`e3dcddc`) | Four of the LoRA files it downloads come from Hugging Face repositories that are now disabled (HTTP 401), including the one its own test uses. | 2026-12-11 |
+| [gfratmct/runpod-wan2.1-video-generation](https://github.com/gfratmct/runpod-wan2.1-video-generation) (Runpod Wan2.1 Video Generation) | v1.0.1-alpha (`6389406`) | It uploads every video to a Supabase project and fails the job when none is configured, and its tests carry placeholder credentials, so it can't complete a job without the author's own storage. | 2026-12-11 |
+| [hamonj555/porco-di-d](https://github.com/hamonj555/porco-di-d) (Mocky Standard Effects) | 1.0.3 (`b237df5`) | Its only test runs a placeholder effect that returns the input unchanged, a 759-byte MP4 with no video stream, so there is no output to check. | 2026-12-11 |
+<!-- notincluded:end -->
+
 ## Status
 
 <!-- status:begin -->
 | Listing | Folder | Release | Status | Local run | RunPod run | Vetted |
 |---|---|---|---|---|---|---|
+| [Qwen Image Edit](https://console.runpod.io/hub/abhishek02git/qwen-image-edit-runpod) | [abhishek02git/qwen-image-edit-runpod](abhishek02git/qwen-image-edit-runpod/VETTED.md) | v1.0.5 (`d14f43b`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Anonimlifeforlife](https://console.runpod.io/hub/adalouslife/anonimlifeforlife) | [adalouslife/anonimlifeforlife](adalouslife/anonimlifeforlife/VETTED.md) | v.1.7.1 (`d0a76e3`) | not runnable locally: CPU listing: lanGPU runs GPU endpoints (built and pinned) | - | - | 2026-12-11 |
-| [Wan2.2 TI2V Serverless](https://console.runpod.io/hub/averystormknight-hue/Wan22-t2v-runpod) | [averystormknight-hue/wan22-t2v-runpod](averystormknight-hue/wan22-t2v-runpod/VETTED.md) | v0.1.4 (`81fc204`) | broken: its workflow needs node WanVideoEnhancedBlockSwap, which the ComfyUI-WanVideoWrapper it installs (bf1d77f) lacks | FAILED | - | 2026-12-11 |
+| [Clef-flash Decisions](https://console.runpod.io/hub/ashwinsreedhar28/worker-decide) | [ashwinsreedhar28/worker-decide](ashwinsreedhar28/worker-decide/VETTED.md) | v0.1.0 (`ce5017b`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
+| [MiniGPT4 RunPod](https://console.runpod.io/hub/azzarett/MiniGPT4-RunPod) | [azzarett/minigpt4-runpod](azzarett/minigpt4-runpod/VETTED.md) | v2.0.1 (`b5055ac`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start; made available on ADA_24 | 2026-12-11 |
 | [TokenSpeed](https://console.runpod.io/hub/cannibal3004/worker-tokenspeed) | [cannibal3004/worker-tokenspeed](cannibal3004/worker-tokenspeed/VETTED.md) | v0.1.3 (`b49d1c3`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod: not made available) | - | - | 2026-12-11 |
+| [GLM-OCR Serverless](https://console.runpod.io/hub/ChStark/glm-ocr-runpod) | [chstark/glm-ocr-runpod](chstark/glm-ocr-runpod/VETTED.md) | v2.0.1 (`1194451`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [APISR and Real-CUGAN 4x Anime Upscaler](https://console.runpod.io/hub/Clication/runpod-serverless-apisr-upscaler) | [clication/runpod-serverless-apisr-upscaler](clication/runpod-serverless-apisr-upscaler/VETTED.md) | 0.0.8 (`d9ddd6e`) | works as-is | COMPLETED 9/9 | COMPLETED 9/9 | 2026-12-11 |
+| [voxcpm Runpod](https://console.runpod.io/hub/earetaurus/runpod-voxcpm) | [earetaurus/runpod-voxcpm](earetaurus/runpod-voxcpm/VETTED.md) | v1.3c (`7bc3564`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Sana 0.6B Text-to-Image](https://console.runpod.io/hub/ELABS-AI/sana-runpod-worker) | [elabs-ai/sana-runpod-worker](elabs-ai/sana-runpod-worker/VETTED.md) | v1.0.3 (`15a568d`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
 | [Ember — thermal embedding](https://console.runpod.io/hub/Eximius-Labs/ember) | [eximius-labs/ember](eximius-labs/ember/VETTED.md) | v0.1.1 (`159bd50`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
 | [Tremor — motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor) | [eximius-labs/tremor](eximius-labs/tremor/VETTED.md) | v0.1.0 (`fb7249f`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
