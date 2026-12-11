@@ -1,6 +1,6 @@
 # runpod-workers/worker-comfyui: vetted
 
-Status: broken: the pinned build fails: error: Failed to download `triton==3.6.0`
+Status: broken: the pinned build fails: ERROR: Cannot install torch because these package versions have conflicting dependencies.
 
 RunPod Hub listing ComfyUI (`cm862p99s000008ilegk86af6`), release 5.11.0 = [b7574c8](https://github.com/runpod-workers/worker-comfyui/commit/b7574c8fc7659cae73473140ff58aaec4d585046) of 2026-09-21T22:30:10Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -21,7 +21,7 @@ None beyond the pins below.
 
 ## Local run (lanGPU, policy.cloud never)
 
-the pinned build fails: error: Failed to download `triton==3.6.0`
+the pinned build fails: ERROR: Cannot install torch because these package versions have conflicting dependencies.
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -38,4 +38,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [ComfyUI](https://console.runpod.io/hub/runpod-workers/worker-comfyui) | [runpod-workers/worker-comfyui](runpod-workers/worker-comfyui/VETTED.md) | 5.11.0 (`b7574c8`) | broken: the pinned build fails: error: Failed to download `triton==3.6.0` | - | - | 2026-12-11 | -->
+<!-- vet-row: | [ComfyUI](https://console.runpod.io/hub/runpod-workers/worker-comfyui) | [runpod-workers/worker-comfyui](runpod-workers/worker-comfyui/VETTED.md) | 5.11.0 (`b7574c8`) | broken: the pinned build fails: ERROR: Cannot install torch because these package versions have conflicting dependencies. | - | - | 2026-12-11 | -->
