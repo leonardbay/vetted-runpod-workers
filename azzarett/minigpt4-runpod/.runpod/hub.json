@@ -13,7 +13,7 @@
         "name": "Default",
         "defaults": {
           "MODEL_PATH": "checkpoints/mini-gpt4-7b/model.pth",
-          "CFG_PATH": "eval_configs/minigpt4_eval.yaml"
+          "CFG_PATH": "eval_configs/minigptv2_eval.yaml"
         }
       }
     ],
@@ -32,7 +32,7 @@
       },
       {
         "key": "CFG_PATH",
-        "value": "eval_configs/minigpt4_eval.yaml"
+        "value": "eval_configs/minigptv2_eval.yaml"
       },
       {
         "key": "HF_HOME",
