@@ -145,6 +145,7 @@ repository.
 - [Eximius-Labs/tremor-g1](https://github.com/Eximius-Labs/tremor-g1) (`eximius-labs/tremor-g1`)
 - [Eximius-Labs/tremor](https://github.com/Eximius-Labs/tremor) (`eximius-labs/tremor`)
 - [fortumblr007/generate_video](https://github.com/fortumblr007/generate_video) (`fortumblr007/generate_video`)
+- [gfratmct/runpod-wan2.1-video-generation](https://github.com/gfratmct/runpod-wan2.1-video-generation) (`gfratmct/runpod-wan2.1-video-generation`)
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
 - [runpod-workers/astabrief](https://github.com/runpod-workers/astabrief) (`runpod-workers/astabrief`)
 - [runpod-workers/deep-cogito-cogito-671b-v2.1-FP8](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) (`runpod-workers/deep-cogito-cogito-671b-v2.1-fp8`)
@@ -170,6 +171,7 @@ repository.
 | [Tremor — motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor) | [eximius-labs/tremor](eximius-labs/tremor/VETTED.md) | v0.1.0 (`fb7249f`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
 | [Tremor-G1 — Unitree G1 motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor-g1) | [eximius-labs/tremor-g1](eximius-labs/tremor-g1/VETTED.md) | v0.1.0 (`480cf42`) | local OK, RunPod pending: Docker Hub API down; it downloads its model at start | COMPLETED 2/2 | pending: Docker Hub API down; it downloads its model at start | 2026-12-11 |
 | [[fortumblr007] Wan2.2 + 4step LoRA](https://console.runpod.io/hub/fortumblr007/generate_video) | [fortumblr007/generate_video](fortumblr007/generate_video/VETTED.md) | generate_video_ksampler_v1.19 (`e3dcddc`) | broken: 4 of its LoRA files come from Hugging Face repositories that are now disabled (HTTP 401) | - | - | 2026-12-11 |
+| [Runpod Wan2.1 Video Generation](https://console.runpod.io/hub/gfratmct/runpod-wan2.1-video-generation) | [gfratmct/runpod-wan2.1-video-generation](gfratmct/runpod-wan2.1-video-generation/VETTED.md) | v1.0.1-alpha (`6389406`) | broken: it uploads every video to a Supabase project of its own and fails jobs without one; tests.json has placeholder credentials (pinned, not built) | - | - | 2026-12-11 |
 | [Qwen-Image-2.1](https://console.runpod.io/hub/kodxana/qwen-image-2.1-worker) | [kodxana/qwen-image-2.1-worker](kodxana/qwen-image-2.1-worker/VETTED.md) | v.0.0.1 (`164c9cd`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | fixed | COMPLETED 1/1 | FAILED | 2026-12-11 |
