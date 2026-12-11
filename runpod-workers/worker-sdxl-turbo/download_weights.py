@@ -19,6 +19,7 @@ def download_models():
         # Download SDXL Turbo pipeline
         pipe = AutoPipelineForText2Image.from_pretrained(
             "stabilityai/sdxl-turbo",
+            revision="71153311d3dbb46851df1931d3ca6e939de83304",
             torch_dtype=torch.float16,
             variant="fp16",
             use_safetensors=True,

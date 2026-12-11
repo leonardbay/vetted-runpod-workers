@@ -174,4 +174,5 @@ repository.
 | [Infinity Embedding](https://console.runpod.io/hub/runpod-workers/worker-infinity-embedding) | [runpod-workers/worker-infinity-embedding](runpod-workers/worker-infinity-embedding/VETTED.md) | 1.1.4 (`8ef2eed`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Ollama](https://console.runpod.io/hub/runpod-workers/worker-ollama) | [runpod-workers/worker-ollama](runpod-workers/worker-ollama/VETTED.md) | v1.3.0 (`1848765`) | local OK, RunPod pending: it downloads its model at start (made available) | COMPLETED 6/6 | made available on ADA_80_PRO; no job sent, it downloads its model at start | 2026-12-11 |
 | [SDXL (Stable Diffusion XL)](https://console.runpod.io/hub/runpod-workers/worker-sdxl) | [runpod-workers/worker-sdxl](runpod-workers/worker-sdxl/VETTED.md) | 2.1.1 (`dc33cd3`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [SDXL-turbo (Stable Diffusion XL turbo)](https://console.runpod.io/hub/runpod-workers/worker-sdxl-turbo) | [runpod-workers/worker-sdxl-turbo](runpod-workers/worker-sdxl-turbo/VETTED.md) | 1.1.1 (`8b93a56`) | fixed | COMPLETED 2/2 | not run: Make available failed | 2026-12-11 |
 <!-- status:end -->
