@@ -45,7 +45,7 @@ lanGPU counts the start of a RunPod job (worker start, image pull, model load) i
 - `Dockerfile`
 - `.runpod/hub.json`
 
-Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`, `VETTED.md.new`.
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 

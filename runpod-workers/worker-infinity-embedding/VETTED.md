@@ -71,7 +71,7 @@ lanGPU counts the start of a RunPod job (worker start, image pull, model load) i
 - `src/config.py`
 - `src/embedding_service.py`
 
-Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`, `VETTED.md.new`.
+Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 

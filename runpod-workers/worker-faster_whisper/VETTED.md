@@ -54,7 +54,7 @@ lanGPU counts the start of a RunPod job (worker start, image pull, model load) i
 - `src/predict.py`
 - `test_input.json`
 
-Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `src/model_pins.py`, `UPSTREAM`, `VETTED.md`, `VETTED.md.new`.
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `src/model_pins.py`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
