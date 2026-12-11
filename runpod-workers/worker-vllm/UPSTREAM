@@ -1,0 +1,7 @@
+repo=https://github.com/runpod-workers/worker-vllm
+listing=cm8h09d9n000008jvh2rqdsmb
+tag=v2.32.2
+commit=61e9ee75dbd116e026f43b97fe42d29b6bc7147b
+added=2026-12-11
+committed=2026-12-01T17:25:13Z
+license=MIT

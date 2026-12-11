@@ -1,0 +1,107 @@
+{
+  "tests": [
+    {
+      "name": "hf_gguf_default_chat",
+      "input": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "Reply with exactly one word: hello"
+          }
+        ]
+      },
+      "timeout": 300000
+    },
+    {
+      "name": "hf_gguf_default_prompt",
+      "input": {
+        "prompt": "Say hello in one word.",
+        "options": {
+          "num_predict": 10
+        }
+      },
+      "timeout": 300000
+    },
+    {
+      "name": "chat_completion",
+      "input": {
+        "model": "smollm2:135m",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Reply with exactly one word: hello"
+          }
+        ]
+      },
+      "timeout": 300000
+    },
+    {
+      "name": "prompt_completion",
+      "input": {
+        "model": "smollm2:135m",
+        "prompt": "Say hello in one word."
+      },
+      "timeout": 300000
+    },
+    {
+      "name": "streaming_chat",
+      "input": {
+        "model": "smollm2:135m",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Count from 1 to 5."
+          }
+        ],
+        "stream": true
+      },
+      "timeout": 300000
+    },
+    {
+      "name": "options_passthrough",
+      "input": {
+        "model": "smollm2:135m",
+        "prompt": "Write a long story about a dragon.",
+        "options": {
+          "num_predict": 10,
+          "temperature": 0
+        }
+      },
+      "timeout": 300000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "HF_MODEL",
+        "value": "unsloth/SmolLM2-135M-Instruct-GGUF"
+      },
+      {
+        "key": "OLLAMA_MODEL",
+        "value": "smollm2:135m"
+      },
+      {
+        "key": "OLLAMA_FLASH_ATTENTION",
+        "value": "1"
+      },
+      {
+        "key": "OLLAMA_KV_CACHE_TYPE",
+        "value": "q8_0"
+      },
+      {
+        "key": "OLLAMA_CONTEXT_LENGTH",
+        "value": "4096"
+      },
+      {
+        "key": "OLLAMA_NUM_PARALLEL",
+        "value": "1"
+      },
+      {
+        "key": "OLLAMA_KEEP_ALIVE",
+        "value": "-1"
+      }
+    ]
+  }
+}

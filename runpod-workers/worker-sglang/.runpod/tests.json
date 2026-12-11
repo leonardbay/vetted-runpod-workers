@@ -1,0 +1,33 @@
+{
+  "tests": [
+    {
+      "name": "basic_test",
+      "input": {
+        "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+        "messages": [
+          { "role": "user", "content": "What is the capital of France?" }
+        ]
+      },
+      "timeout": 500000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "TRUST_REMOTE_CODE",
+        "value": "true"
+      },
+      {
+        "key": "MODEL_NAME",
+        "value": "HuggingFaceTB/SmolLM2-1.7B-Instruct"
+      },
+      {
+        "key": "MODEL_REVISION",
+        "value": "31b70e2e869a7173562077fd711b654946d38674"
+      }
+    ],
+    "minCudaVersion": "12.9"
+  }
+}
