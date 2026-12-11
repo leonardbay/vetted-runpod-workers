@@ -59,6 +59,9 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 ## Open points
 
-None.
+- The RunPod job failed without starting: lanGPU gave RunPod 11 min for the twin's first start (the 7.3 GB image at
+  20 MB/s plus 5 min for a GPU), and RunPod still had the job in its queue then. This worker takes jobs only after it
+  has downloaded its 16 GB model from Hugging Face and started vLLM, which took 237 s locally with the image already
+  on the PC; lanGPU's first-start allowance doesn't count that. Run the RunPod step again once lanGPU allows for it.
 
 <!-- vet-row: | [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | fixed | COMPLETED 1/1 | FAILED | 2026-12-11 | -->
