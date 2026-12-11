@@ -201,17 +201,52 @@ def cmd_cuda(path, floor, insert="no"):
 def cmd_dockerignore(path):
     try:
         text = open(path, newline="").read()
+        wanted = ["UPSTREAM", "VETTED.md", "!requirements.lock"]
     except FileNotFoundError:
-        print(json.dumps({"dockerignore": "none"}))
+        text = ""
+        wanted = ["UPSTREAM", "VETTED.md"]
+    missing = [w for w in wanted if not re.search(r"^%s\s*$" % re.escape(w), text, re.M)]
+    if missing:
+        open(path, "a", newline="").write(("" if text.endswith("\n") or not text else "\n") + "".join(m + "\n" for m in missing))
+    print(json.dumps({"dockerignore": missing}))
+
+
+COMMENT = [
+    (re.compile(r"(^|/)(Dockerfile[^/]*|[^/]*\.dockerfile|\.dockerignore|\.gitignore|Makefile|requirements[^/]*)$|"
+                r"\.(py|sh|bash|txt|in|toml|ya?ml|cfg|ini|conf|env|r|rb|pl)$", re.I), "# %s"),
+    (re.compile(r"\.(js|mjs|cjs|ts|tsx|jsx|go|c|cc|cpp|h|hpp|java|kt|rs|swift|cs|scala)$", re.I), "// %s"),
+    (re.compile(r"\.(md|html?|xml)$", re.I), "<!-- %s -->"),
+    (re.compile(r"\.(css|scss)$", re.I), "/* %s */"),
+    (re.compile(r"\.(lua|sql)$", re.I), "-- %s"),
+]
+NOTICE = "Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why."
+
+
+def cmd_notice(path):
+    style = next((s for pattern, s in COMMENT if pattern.search(path)), None)
+    if not style:
+        print(json.dumps({"notice": "listed in VETTED.md", "path": path}))
         return
-    if re.search(r"^!requirements\.lock\s*$", text, re.M):
-        print(json.dumps({"dockerignore": "already"}))
+    text = open(path, newline="").read()
+    lines = text.splitlines(True)
+    if any("vetted-runpod-workers" in l for l in lines[:6]):
+        print(json.dumps({"notice": "already", "path": path}))
         return
-    open(path, "a", newline="").write(("" if text.endswith("\n") or not text else "\n") + "!requirements.lock\n")
-    print(json.dumps({"dockerignore": "added"}))
+    eol = "\r\n" if "\r\n" in text else "\n"
+    at = 0
+    if lines and lines[0].startswith("#!"):
+        at = 1
+    if at < len(lines) and re.match(r"#.*coding[:=]", lines[at]):
+        at += 1
+    if re.search(r"(^|/)(Dockerfile[^/]*|[^/]*\.dockerfile)$", path, re.I):
+        while at < len(lines) and re.match(r"#\s*(syntax|escape|check)\s*=", lines[at], re.I):
+            at += 1
+    lines[at:at] = [(style % NOTICE) + eol]
+    open(path, "w", newline="").write("".join(lines))
+    print(json.dumps({"notice": "added", "path": path}))
 
 
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
     {"refs": cmd_refs, "pin": cmd_pin, "snapshot": cmd_snapshot, "lock": cmd_lock, "strip": cmd_strip,
-     "cuda": cmd_cuda, "dockerignore": cmd_dockerignore}[cmd](*args)
+     "cuda": cmd_cuda, "dockerignore": cmd_dockerignore, "notice": cmd_notice}[cmd](*args)
