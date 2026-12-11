@@ -1,6 +1,6 @@
 # runpod-workers/astabrief: vetted
 
-Status: fixed
+Status: broken: the local run of tests.json failed
 
 RunPod Hub listing AstaBrief 8B (`cmurfvhfp000002jn0lmw4z14`), release launch-20261007-4 = [f1ed202](https://github.com/runpod-workers/astabrief/commit/f1ed20217039d2d66f3896fb417e795f24ddf16f) of 2026-10-07T14:31:15Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -29,28 +29,23 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | PyTorch | 2.13.0+cu130 (CUDA 13.0) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 13.0 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (13.0) and torch's CUDA build (13.0) |
 | build time | SOURCE_DATE_EPOCH 1791383475 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/runpod-workers/astabrief:f1ed202` `sha256:671362ec6ef022c92a8db44ee950e40b34a0c170b490e5b2fd6b6e4e574f904f`: 7.3 GB as zstd layers, 29.4GB unpacked with its layers | tools/vet |
+| image | `vetted/runpod-workers/astabrief:f1ed202` `sha256:38c8abc54846491ff79a65bb3c4e3f03037a50c7ba1c029f5902e66ef1fed65e`: 7.3 GB as zstd layers, 22.6GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-Endpoint: pool ADA_24, 60 GB container disk, workers 0 to 1, idle 5 s.
+Endpoint: pool ADA_24, 60 GB container disk, workers 0 to 1, idle 5 s, 600 s to start.
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| smoke_chat | COMPLETED | NVIDIA GeForce RTX 5090 | 236.9 s | 0.8 s | 21.4 GB | [{"id": "chatcmpl-904c5808518bf1f0", "object": "chat.completion", "created": 1797007879, "model": "allenai/AstaBrief_8B", "service_tier": null, "system_fingerprint": "vllm-0.29.0-5b1431ff", "prompt_logprobs": null, "prompt_token_ids": null, "prompt_text": null, "kv_transfer_params": null, "ec_transfer_params": null, "metrics": null, "choices": [{"index": 0, "logprobs": null, "finish_reason": "length", "stop_reason": null, "token_ids": null, "routed_experts": null, "message": {"role": "assistant", "refusal": null, "annotations": null, "audio": null, "function_call": null, "reasoning": null, "content": "<think>\n\nOkay, the user wants me to reply with just the word \"ready.\" Let me check the  |
+| smoke_chat | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 221.5 s | 0.4 s | 0.7 GB | {'message': 'allenai/AstaBrief_8B ran out of GPU memory during startup. Lower MAX_MODEL_LEN or MAX_NUM_SEQS, set ENFORCE_EAGER=true to skip CUDA graph capture, use a quantized checkpoint, or redeploy on a larger GPU (or more GPUs with TENSOR_PARALLEL_SIZE). If the model loaded but the KV cache did n |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
-
-| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
-|---|---|---|---|---|---|---|
-| smoke_chat | FAILED | RunPod ADA_24 | 0 s | 673 s |  | RunPod didn't start the job within its TTL of 664348 ms; RunPod never started it (still IN_QUEUE), so the remote job was cancelled and charged: the GPU's price for the 11m13s it waited plus the 10s idle timeout, our estimate of what a worker cold-starting for it may bill; a cold start still  |
+not run: the local run did not complete
 
 ## Files changed from upstream
 
 - `Dockerfile`
-- `handler.py`
 - `.runpod/hub.json`
 - `.runpod/tests.json`
 
@@ -58,9 +53,6 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 ## Open points
 
-- The RunPod job failed without starting: lanGPU gave RunPod 11 min for the twin's first start (the 7.3 GB image at
-  20 MB/s plus 5 min for a GPU), and RunPod still had the job in its queue then. This worker takes jobs only after it
-  has downloaded its 16 GB model from Hugging Face and started vLLM, which took 237 s locally with the image already
-  on the PC; lanGPU's first-start allowance doesn't count that. Run the RunPod step again once lanGPU allows for it.
+- the local run of smoke_chat ended FAILED; the worker's log ends: data: {"line":"2026-12-11 23:22:29,155 ERROR root: vLLM cannot start on this configuration; answering jobs with the cause: allenai/AstaBrief_8B ran out of GPU memory during startup. Lower MAX_MODEL_LEN or MAX_NUM_SEQS, set ENFORCE_EAGER=true to skip CUDA graph capture, use a quantized checkpoint, or redeploy on a larger GPU (or more GPUs with TENSOR_PARALLEL_SIZE). If the model loaded but the KV c
 
-<!-- vet-row: | [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | fixed | COMPLETED 1/1 | FAILED | 2026-12-11 | -->
+<!-- vet-row: | [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-11 | -->
