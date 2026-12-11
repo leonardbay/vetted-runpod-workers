@@ -27,7 +27,7 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | PyTorch | 2.13.0+cu130 (CUDA 13.0) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 13.0 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (13.0) and torch's CUDA build (13.0) |
 | build time | SOURCE_DATE_EPOCH 1791577193 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/runpod-workers/worker-holo4:f489ba7` `sha256:925ae25e781f6d3e73efc9d45b6e1f6137f0a5dfe019e1b90d76c98590aefe9f`: 7.3 GB as zstd layers, 22.6GB unpacked with its layers | tools/vet |
+| image | `vetted/runpod-workers/worker-holo4:f489ba7` `sha256:19ebc9c48d35a0be62e02117a733b61986d7deff793f174c0ff25ae2f598cca2`: 7.3 GB as zstd layers, 22.6GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -35,7 +35,7 @@ Endpoint: pool ADA_48_PRO, 101 GB container disk, workers 0 to 1, idle 5 s, 600 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| smoke_chat | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 533 s | 0.5 s | 42.7 GB | [{"id": "chatcmpl-a93b73e3a6b02ebe", "object": "chat.completion", "created": 1797023880, "model": "Hcompany/Holo4-35B-A3B", "service_tier": null, "system_fingerprint": "vllm-0.29.0-de4fdb47", "prompt_logprobs": null, "prompt_token_ids": null, "prompt_text": null, "kv_transfer_params": null, "ec_transfer_params": null, "metrics": null, "choices": [{"index": 0, "logprobs": null, "finish_reason": "length", "stop_reason": null, "token_ids": null, "routed_experts": null, "message": {"role": "assistant", "refusal": null, "annotations": null, "audio": null, "function_call": null, "reasoning": null, "content": "Here's a thinking process:\n\n1.  **Analyze User Input:** The user explicitly instructs:  |
+| smoke_chat | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 491.5 s | 0.4 s | 42.8 GB | [{"id": "chatcmpl-8cf745757e0d1be8", "object": "chat.completion", "created": 1797031976, "model": "Hcompany/Holo4-35B-A3B", "service_tier": null, "system_fingerprint": "vllm-0.29.0-de4fdb47", "prompt_logprobs": null, "prompt_token_ids": null, "prompt_text": null, "kv_transfer_params": null, "ec_transfer_params": null, "metrics": null, "choices": [{"index": 0, "logprobs": null, "finish_reason": "length", "stop_reason": null, "token_ids": null, "routed_experts": null, "message": {"role": "assistant", "refusal": null, "annotations": null, "audio": null, "function_call": null, "reasoning": null, "content": "Here's a thinking process:\n\n1.  **Analyze User Input:** The user explicitly instructs:  |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -46,7 +46,6 @@ pending: it downloads its model at start
 - `Dockerfile`
 - `.runpod/hub.json`
 - `.runpod/tests.json`
-- `src/main.py`
 
 Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
