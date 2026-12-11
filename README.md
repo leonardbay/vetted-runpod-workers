@@ -137,6 +137,7 @@ repository.
 - [runpod-workers/astabrief](https://github.com/runpod-workers/astabrief) (`runpod-workers/astabrief`)
 - [runpod-workers/deep-cogito-cogito-671b-v2.1-FP8](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) (`runpod-workers/deep-cogito-cogito-671b-v2.1-fp8`)
 - [runpod-workers/worker-clipstral](https://github.com/runpod-workers/worker-clipstral) (`runpod-workers/worker-clipstral`)
+- [runpod-workers/worker-ollama](https://github.com/runpod-workers/worker-ollama) (`runpod-workers/worker-ollama`)
 <!-- nolicense:end -->
 
 ## Status
@@ -154,4 +155,5 @@ repository.
 | [Faster Whisper](https://console.runpod.io/hub/runpod-workers/worker-faster_whisper) | [runpod-workers/worker-faster_whisper](runpod-workers/worker-faster_whisper/VETTED.md) | 1.0.10 (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | fixed | COMPLETED 1/1 | not run: Make available failed | 2026-12-11 |
 | [Infinity Embedding](https://console.runpod.io/hub/runpod-workers/worker-infinity-embedding) | [runpod-workers/worker-infinity-embedding](runpod-workers/worker-infinity-embedding/VETTED.md) | 1.1.4 (`8ef2eed`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Ollama](https://console.runpod.io/hub/runpod-workers/worker-ollama) | [runpod-workers/worker-ollama](runpod-workers/worker-ollama/VETTED.md) | v1.3.0 (`1848765`) | local OK, RunPod pending: Docker Hub API down | COMPLETED 6/6 | pending: Docker Hub API down | 2026-12-11 |
 <!-- status:end -->
