@@ -67,22 +67,6 @@ recent_output: collections.deque[str] = collections.deque(maxlen=400)
 output_pump: threading.Thread | None = None
 
 
-def fit_gpu_share_to_pool() -> None:
-    pool_mib = os.getenv("LANGPU_VRAM_MIB")
-    if not pool_mib:
-        return
-    import pynvml
-    pynvml.nvmlInit()
-    try:
-        card_mib = pynvml.nvmlDeviceGetMemoryInfo(pynvml.nvmlDeviceGetHandleByIndex(0)).total / 2**20
-    finally:
-        pynvml.nvmlShutdown()
-    share = float(os.getenv("GPU_MEMORY_UTILIZATION") or 0.9)
-    os.environ["GPU_MEMORY_UTILIZATION"] = "%.4f" % min(share, share * int(pool_mib) / card_mib)
-    logging.info("GPU_MEMORY_UTILIZATION %s: %.0f%% of the %s MiB pool on a %.0f MiB card",
-                 os.environ["GPU_MEMORY_UTILIZATION"], share * 100, pool_mib, card_mib)
-
-
 def apply_local_model_args() -> None:
     """Load args baked into the image by download_model.py (Option 2 builds).
 
@@ -528,7 +512,6 @@ def start_backend() -> None:
 
 def main() -> None:
     apply_local_model_args()
-    fit_gpu_share_to_pool()
     # The compile cache lives on the network volume (Dockerfile); a full or
     # read-only volume would fail the start, so compile in the container instead.
     compile_cache.ensure_usable()

@@ -23,13 +23,12 @@ def card_mib():
 
 def fit_memory_to_pool():
     pool_mib = os.getenv("LANGPU_VRAM_MIB")
-    if not pool_mib:
+    if not pool_mib or os.getenv("MEM_FRACTION_STATIC"):
         return
     card = card_mib()
-    share = float(os.getenv("MEM_FRACTION_STATIC") or 0.8)
-    os.environ["MEM_FRACTION_STATIC"] = "%.4f" % min(share, share * int(pool_mib) / card)
-    print("MEM_FRACTION_STATIC %s: %.0f%% of the %s MiB pool on a %.0f MiB card" % (
-        os.environ["MEM_FRACTION_STATIC"], share * 100, pool_mib, card), flush=True)
+    os.environ["MEM_FRACTION_STATIC"] = "%.4f" % min(0.8, 0.8 * int(pool_mib) / card)
+    print("MEM_FRACTION_STATIC %s: 80%% of the %s MiB pool on a %.0f MiB card" % (
+        os.environ["MEM_FRACTION_STATIC"], pool_mib, card), flush=True)
 
 
 class SGlangEngine:
