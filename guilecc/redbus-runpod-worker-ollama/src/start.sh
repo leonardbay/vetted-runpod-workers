@@ -21,6 +21,13 @@ trap cleanup SIGINT SIGTERM
 pgrep ollama | xargs kill 2>/dev/null || true
 
 # ─── 2. Start Ollama server ─────────────────────────────────────
+if [ -n "${LANGPU_VRAM_MIB:-}" ] && [ -z "${OLLAMA_GPU_OVERHEAD:-}" ]; then
+    card_mib=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits -i 0 2>/dev/null | head -1 | tr -dc 0-9 || true)
+    if [ -n "$card_mib" ] && [ "$card_mib" -gt "$LANGPU_VRAM_MIB" ]; then
+        export OLLAMA_GPU_OVERHEAD=$(( (card_mib - LANGPU_VRAM_MIB) * 1048576 ))
+        echo "OLLAMA_GPU_OVERHEAD=$OLLAMA_GPU_OVERHEAD: the ${LANGPU_VRAM_MIB} MiB pool on a ${card_mib} MiB card"
+    fi
+fi
 echo "🚀 Starting Ollama server..."
 ollama serve 2>&1 | tee /tmp/ollama.server.log &
 OLLAMA_PID=$!
