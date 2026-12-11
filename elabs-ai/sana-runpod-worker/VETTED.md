@@ -38,8 +38,8 @@ Endpoint: pool ADA_24, 40 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| text_to_image_default | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 11.2 s | 0.9 s | 9.2 GB | {"prompt": "a neon cyberpunk cat on a rooftop at night, cinematic", "seed": 374969113, "wall_time_s": 0.6, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1501 KB>"} |
-| text_to_image_fast | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 6.2 s | 3.9 s | 9.2 GB | {"prompt": "a golden retriever puppy in a meadow, soft light, bokeh", "seed": 42, "wall_time_s": 0.6, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1395 KB>"} |
+| text_to_image_default | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 7.2 s | 4 s | 9.2 GB | {"prompt": "a neon cyberpunk cat on a rooftop at night, cinematic", "seed": 374969113, "wall_time_s": 0.9, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1501 KB>"} |
+| text_to_image_fast | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 10.3 s | 0.6 s | 9.2 GB | {"prompt": "a golden retriever puppy in a meadow, soft light, bokeh", "seed": 42, "wall_time_s": 0.2, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1395 KB>"} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
