@@ -36,8 +36,12 @@
       {
         "key": "MODEL_NAME",
         "value": "HuggingFaceTB/SmolLM2-135M-Instruct"
+      },
+      {
+        "key": "MODEL_REVISION",
+        "value": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
       }
     ],
-    "allowedCudaVersions": ["13.1", "13.2", "13.3", "13.4"]
+    "minCudaVersion": "13.0"
   }
 }
