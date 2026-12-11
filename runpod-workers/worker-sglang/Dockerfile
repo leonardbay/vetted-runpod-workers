@@ -1,11 +1,11 @@
-FROM lmsysorg/sglang:v0.5.17-cu129
+FROM lmsysorg/sglang:v0.5.17-cu129@sha256:220bb1a1a4b38e604ebd33c876a279f6d2519035de141200720417407c9b967d
 
 # Keep handler and sglang output unbuffered so container logs appear live;
 # without this a slow or failing startup produces no logs at all.
 ENV PYTHONUNBUFFERED=1
 
 # Install uv package manager
-RUN curl -Ls https://astral.sh/uv/install.sh | sh \
+RUN curl -Ls https://astral.sh/uv/0.13.14/install.sh | sh \
     && ln -sf /root/.local/bin/uv /usr/local/bin/uv
 ENV PATH="/root/.local/bin:${PATH}"
 
@@ -14,6 +14,12 @@ WORKDIR /sgl-workspace
 
 # install dependencies
 COPY requirements.txt ./
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /usr/bin/python ] || { echo "vetted: /usr/bin/python is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /usr/bin/python -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /usr/bin/python -m pip install --no-cache-dir --no-deps --require-hashes -r /vetted/requirements.lock; \
+    else uv pip install --python /usr/bin/python --break-system-packages --no-deps --require-hashes --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv pip install --system --break-system-packages -r requirements.txt
 

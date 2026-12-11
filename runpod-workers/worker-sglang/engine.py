@@ -7,6 +7,31 @@ import aiohttp
 import os
 
 
+def card_mib():
+    try:
+        import pynvml
+    except ImportError:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits", "-i", "0"],
+                             capture_output=True, text=True, check=True).stdout
+        return float(out.split()[0])
+    pynvml.nvmlInit()
+    try:
+        return pynvml.nvmlDeviceGetMemoryInfo(pynvml.nvmlDeviceGetHandleByIndex(0)).total / 2**20
+    finally:
+        pynvml.nvmlShutdown()
+
+
+def fit_memory_to_pool():
+    pool_mib = os.getenv("LANGPU_VRAM_MIB")
+    if not pool_mib:
+        return
+    card = card_mib()
+    share = float(os.getenv("MEM_FRACTION_STATIC") or 0.8)
+    os.environ["MEM_FRACTION_STATIC"] = "%.4f" % min(share, share * int(pool_mib) / card)
+    print("MEM_FRACTION_STATIC %s: %.0f%% of the %s MiB pool on a %.0f MiB card" % (
+        os.environ["MEM_FRACTION_STATIC"], share * 100, pool_mib, card), flush=True)
+
+
 class SGlangEngine:
     def __init__(
         self,
@@ -21,6 +46,7 @@ class SGlangEngine:
         self.process = None
 
     def start_server(self):
+        fit_memory_to_pool()
         command = [
             "python3",
             "-m",
@@ -34,6 +60,7 @@ class SGlangEngine:
         # Dictionary of all possible options and their corresponding env var names
         options = {
             "MODEL_NAME": "--model-path",
+            "MODEL_REVISION": "--revision",
             "TOKENIZER_PATH": "--tokenizer-path",
             "TOKENIZER_MODE": "--tokenizer-mode",
             "LOAD_FORMAT": "--load-format",

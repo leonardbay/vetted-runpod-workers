@@ -201,4 +201,5 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Ollama](https://console.runpod.io/hub/runpod-workers/worker-ollama) | [runpod-workers/worker-ollama](runpod-workers/worker-ollama/VETTED.md) | v1.3.0 (`1848765`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 6/6 | pending: it downloads its model at start | 2026-12-11 |
 | [SDXL (Stable Diffusion XL)](https://console.runpod.io/hub/runpod-workers/worker-sdxl) | [runpod-workers/worker-sdxl](runpod-workers/worker-sdxl/VETTED.md) | 2.1.1 (`dc33cd3`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [SDXL-turbo (Stable Diffusion XL turbo)](https://console.runpod.io/hub/runpod-workers/worker-sdxl-turbo) | [runpod-workers/worker-sdxl-turbo](runpod-workers/worker-sdxl-turbo/VETTED.md) | 1.1.1 (`8b93a56`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
+| [SGLang](https://console.runpod.io/hub/runpod-workers/worker-sglang) | [runpod-workers/worker-sglang](runpod-workers/worker-sglang/VETTED.md) | 3.0.0 (`9dbb861`) | broken: the pinned build fails: error: uninstall-no-record-file | - | - | 2026-12-11 |
 <!-- status:end -->

@@ -1,0 +1,36 @@
+# python 3.12.3 x86_64-manylinux_2_39 /usr/bin/python
+# from a probe build of 3.0.0 with only the base image and apt pinned, 2026-12-11 17:26:44 ET
+agent-detector==2.0.0
+aiodns==4.0.4
+aiohttp-retry==2.9.1
+backoff==2.2.1
+backports.zstd==1.8.1
+bcrypt==5.1.0
+brotli==1.2.1
+colorama==0.4.6
+cryptography==51.0.1
+detect-installer==0.2.1
+dnspython==2.9.2
+email-validator==2.4.0
+fastapi-cli==0.0.34
+fastapi-cloud-cli==0.29.2
+fastar==0.12.0
+httptools==0.9.0
+inquirerpy==0.3.4
+invoke==3.0.3
+itsdangerous==2.2.0
+paramiko==5.1.0
+pfzy==0.3.4
+prettytable==3.19.0
+py-cpuinfo==9.0.0
+pycares==5.2.1
+pydantic-settings==2.16.4
+PyNaCl==1.6.2
+ray==2.61.0
+rich-toolkit==0.20.6
+rignore==0.8.1
+runpod==1.12.0
+sentry-sdk==3.1.0
+tomli==2.5.0
+tqdm-loggable==0.4.1
+watchdog==7.1.1
