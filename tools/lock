@@ -15,13 +15,16 @@ trap 'rm -rf "$work"' EXIT
 indexes=$(grep -E '^--extra-index-url ' "$in" | awk '{print $2}' || true)
 grep -vE '^(#|--)|^\s*$' "$in" | grep -vE '==[^ ;]*\+' > "$work/pypi.in" || true
 grep -vE '^(#|--)|^\s*$' "$in" | grep -E '==[^ ;]*\+' > "$work/local.in" || true
+echo 'setuptools<81' > "$work/build-constraints.txt"
 
 compile() {
   local input=$1 output=$2; shift 2
   docker run --rm --cpus "$VET_CPUS" --user "$(id -u):$(id -g)" -e HOME=/tmp -e UV_CACHE_DIR=/tmp/uv \
     -v "$work:/w" -w /w "$UV_IMAGE" \
     uv pip compile "$input" --quiet --no-deps --generate-hashes --no-annotate --no-header \
-      --python-version "$python" --python-platform "$platform" --output-file "$output" "$@"
+      --build-constraint build-constraints.txt \
+      --python-version "$python" --python-platform "$platform" --output-file "$output" "$@" ||
+    die "uv pip compile of $input failed (above)"
 }
 
 [ -s "$work/pypi.in" ] && compile pypi.in pypi.txt

@@ -103,6 +103,8 @@ Other tools:
 
 - `tools/lock <folder>`: regenerates `requirements.lock` from `requirements.lock.in` in a throwaway container: pins
   with a local version (`+cu128`) are hashed from the PyTorch index, the rest from PyPI; a pin without a hash fails.
+  Source archives are built for their metadata with setuptools below 81, the last with `pkg_resources`, which older
+  `setup.py` files import.
 - `tools/bump <folder> <name>==<version> …`: changes pins in `requirements.lock.in` (e.g. a deliberate PyTorch) and relocks.
 - `tools/update-from-upstream <folder> <tag>`: `git subtree pull --squash`es a newer release; then `tools/vet` again.
 - `tools/status`: rebuilds the status table and the list of workers without a licence from every `VETTED.md` and
