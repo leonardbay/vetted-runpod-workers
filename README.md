@@ -176,6 +176,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [fortumblr007/generate_video](https://github.com/fortumblr007/generate_video) (Wan2.2 + 4step LoRA) | generate_video_ksampler_v1.19 (`e3dcddc`) | Four of the LoRA files it downloads come from Hugging Face repositories that are now disabled (HTTP 401), including the one its own test uses. | 2026-12-11 |
 | [gfratmct/runpod-wan2.1-video-generation](https://github.com/gfratmct/runpod-wan2.1-video-generation) (Runpod Wan2.1 Video Generation) | v1.0.1-alpha (`6389406`) | It uploads every video to a Supabase project and fails the job when none is configured, and its tests carry placeholder credentials, so it can't complete a job without the author's own storage. | 2026-12-11 |
 | [hamonj555/porco-di-d](https://github.com/hamonj555/porco-di-d) (Mocky Standard Effects) | 1.0.3 (`b237df5`) | Its only test runs a placeholder effect that returns the input unchanged, a 759-byte MP4 with no video stream, so there is no output to check. | 2026-12-11 |
+| [hoblin/runpod-worker-ollama](https://github.com/hoblin/runpod-worker-ollama) (Runpod Worker Ollama) | ollama@0.30.10 (`aec8b83`) | The repository is no longer available on GitHub. | 2026-12-11 |
 <!-- notincluded:end -->
 
 ## Status
