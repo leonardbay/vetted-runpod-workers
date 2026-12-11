@@ -1,6 +1,6 @@
 # runpod-workers/worker-ollama: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start (made available)
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing Ollama (`cmso0h2l0000007ji81cc6z0d`), release v1.3.0 = [1848765](https://github.com/runpod-workers/worker-ollama/commit/1848765ec586c62acb205b8119e34455719aa178) of 2026-09-21T22:28:08Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -41,7 +41,7 @@ Endpoint: pool ADA_80_PRO, 100 GB container disk, workers 0 to 1, idle 5 s, 600 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-made available on ADA_80_PRO; no job sent, it downloads its model at start
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
@@ -53,4 +53,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - model downloads without a revision (pin them where the code allows): handler.py:649 hf_hub_download()
 
-<!-- vet-row: | [Ollama](https://console.runpod.io/hub/runpod-workers/worker-ollama) | [runpod-workers/worker-ollama](runpod-workers/worker-ollama/VETTED.md) | v1.3.0 (`1848765`) | local OK, RunPod pending: it downloads its model at start (made available) | COMPLETED 6/6 | made available on ADA_80_PRO; no job sent, it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Ollama](https://console.runpod.io/hub/runpod-workers/worker-ollama) | [runpod-workers/worker-ollama](runpod-workers/worker-ollama/VETTED.md) | v1.3.0 (`1848765`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 6/6 | pending: it downloads its model at start | 2026-12-11 | -->

@@ -1,6 +1,6 @@
 # runpod-workers/worker-holo4: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start (made available)
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing Holo4-35B-A3B (`cmup4sf1t000002jm34lc20mw`), release launch-20261009 = [f489ba7](https://github.com/runpod-workers/worker-holo4/commit/f489ba7a0997e8a59d80c96f7d8af1acaa275f0b) of 2026-10-09T20:19:53Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -41,7 +41,7 @@ Endpoint: pool ADA_48_PRO, 101 GB container disk, workers 0 to 1, idle 5 s, 600 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-made available on ADA_48_PRO; no job sent, it downloads its model at start
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
@@ -56,4 +56,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | local OK, RunPod pending: it downloads its model at start (made available) | COMPLETED 1/1 | made available on ADA_48_PRO; no job sent, it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
