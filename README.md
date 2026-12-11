@@ -83,27 +83,33 @@ tools/vet <listing-id>
    `vetted/<owner>/<repo>:<upstream short commit>` to lanGPU's registry and checks the image: installed versions
    against the lock, the number of Pythons, PyTorch's CUDA build, the CUDA floor, model downloads without a revision;
 5. creates the lanGPU endpoint `vetted-<owner>-<repo>` (pool, disk and env from hub.json and tests.json, the CUDA
-   floor, workers 0 to 1, idle 5 s, as long to start as the longest `tests.json` timeout and at least 600 s) and sends every `tests.json` input with `policy.cloud: never`;
+   floor, workers 0 to 1, idle 5 s, as long to start as the longest `tests.json` timeout and at least 600 s) and sends
+   every `tests.json` input with `policy.cloud: never`;
 6. when all of them completed: Make available on RunPod (`POST /v2/serverless/<id>/runpod/prepare`) and the same inputs
    one at a time with `policy.cloud: force` (`--no-runpod` skips this), so only the first carries the reserve for
    RunPod's first start of the image. When lanGPU refuses for its RunPod daily or monthly cap,
    the worker is marked "local OK, RunPod pending: cap" and every later `tools/vet` skips RunPod until
-   `$VET_STATE/runpod-capped` is removed;
+   `$VET_STATE/runpod-capped` is removed; `--runpod-pending <why>` skips it the same way for another reason (e.g.
+   Docker Hub down) and marks the worker "local OK, RunPod pending: <why>";
 7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool) and the worker's row below, the run record
    to `VET_RUNS`, and commits;
 8. deletes the endpoint (with its RunPod twin), the registry tag and the local image, unless the folder is in
-   `VET_KEEP`.
+   `VET_KEEP`; when the RunPod step is pending or Make available failed, only the local image goes, so the RunPod
+   step can be done later.
 
 When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
 folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet keeps that section), and run
-`tools/vet <listing-id>` again: it continues from what is there. Workers that need more disk than `VET_MAX_BUILD_GB`
-are not built; workers that need more GPU than the local GPUs have are built, pinned and made available (on Docker Hub
-with their RunPod twin) without jobs, for a RunPod run later. Both are marked "not runnable locally".
+`tools/vet <listing-id>` again: it continues from what is there. Workers that need more GPU than the local GPUs have
+are built, pinned and made available on RunPod (their endpoint and twin stay), but no job is sent: they are marked
+"not runnable locally" and run on RunPod by hand. Workers whose container disk is over `VET_MAX_BUILD_GB` are not
+built.
 
 Other tools:
 
 - `tools/lock <folder>`: regenerates `requirements.lock` from `requirements.lock.in` in a throwaway container: pins
   with a local version (`+cu128`) are hashed from the PyTorch index, the rest from PyPI; a pin without a hash fails.
+  Source archives are built for their metadata with setuptools below 81, the last with `pkg_resources`, which older
+  `setup.py` files import.
 - `tools/bump <folder> <name>==<version> …`: changes pins in `requirements.lock.in` (e.g. a deliberate PyTorch) and relocks.
 - `tools/update-from-upstream <folder> <tag>`: `git subtree pull --squash`es a newer release; then `tools/vet` again.
 - `tools/status`: rebuilds the status table and the list of workers without a licence from every `VETTED.md` and
@@ -136,6 +142,9 @@ repository.
 - [Eximius-Labs/tremor-g1](https://github.com/Eximius-Labs/tremor-g1) (`eximius-labs/tremor-g1`)
 - [Eximius-Labs/tremor](https://github.com/Eximius-Labs/tremor) (`eximius-labs/tremor`)
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
+- [runpod-workers/astabrief](https://github.com/runpod-workers/astabrief) (`runpod-workers/astabrief`)
+- [runpod-workers/deep-cogito-cogito-671b-v2.1-FP8](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) (`runpod-workers/deep-cogito-cogito-671b-v2.1-fp8`)
+- [runpod-workers/worker-clipstral](https://github.com/runpod-workers/worker-clipstral) (`runpod-workers/worker-clipstral`)
 <!-- nolicense:end -->
 
 ## Status
@@ -152,6 +161,12 @@ repository.
 | [Tremor — motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor) | [eximius-labs/tremor](eximius-labs/tremor/VETTED.md) | v0.1.0 (`fb7249f`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
 | [Qwen-Image-2.1](https://console.runpod.io/hub/kodxana/qwen-image-2.1-worker) | [kodxana/qwen-image-2.1-worker](kodxana/qwen-image-2.1-worker/VETTED.md) | v.0.0.1 (`164c9cd`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | fixed | COMPLETED 1/1 | FAILED | 2026-12-11 |
+| [vLLM - DeepCogito Cogito-671B-V2.1-FP8](https://console.runpod.io/hub/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) | [runpod-workers/deep-cogito-cogito-671b-v2.1-fp8](runpod-workers/deep-cogito-cogito-671b-v2.1-fp8/VETTED.md) | v1.0.0 (`71b36e4`) | not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built, pinned, on Docker Hub; RunPod run at the end) | - | made available on HOPPER_141; no job sent, RunPod run at the end | 2026-12-11 |
+| [Automatic1111 Stable Diffusion web UI](https://console.runpod.io/hub/runpod-workers/worker-a1111) | [runpod-workers/worker-a1111](runpod-workers/worker-a1111/VETTED.md) | 1.0.6 (`022c309`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Mistral Multimodal Embed 1B (Clipstral)](https://console.runpod.io/hub/runpod-workers/worker-clipstral) | [runpod-workers/worker-clipstral](runpod-workers/worker-clipstral/VETTED.md) | v1.0.0 (`493e95f`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
+| [ComfyUI](https://console.runpod.io/hub/runpod-workers/worker-comfyui) | [runpod-workers/worker-comfyui](runpod-workers/worker-comfyui/VETTED.md) | 5.11.0 (`b7574c8`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Faster Whisper](https://console.runpod.io/hub/runpod-workers/worker-faster_whisper) | [runpod-workers/worker-faster_whisper](runpod-workers/worker-faster_whisper/VETTED.md) | 1.0.10 (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | fixed | COMPLETED 1/1 | not run: Make available failed | 2026-12-11 |
 | [Infinity Embedding](https://console.runpod.io/hub/runpod-workers/worker-infinity-embedding) | [runpod-workers/worker-infinity-embedding](runpod-workers/worker-infinity-embedding/VETTED.md) | 1.1.4 (`8ef2eed`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 <!-- status:end -->

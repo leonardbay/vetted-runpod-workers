@@ -1,0 +1,162 @@
+{
+  "title": "vLLM - DeepCogito Cogito-671B-V2.1-FP8",
+  "description": "vllm Implementation of DeepCogito's DeepCogito Cogito-671B-V2.1-FP8",
+  "type": "serverless",
+  "category": "language",
+  "iconUrl": "https://registry.npmmirror.com/@lobehub/icons-static-png/latest/files/dark/vllm-color.png",
+
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 825,
+    "gpuCount": 8,
+    "gpuIds": "HOPPER_141",
+    "minCudaVersion": "12.8",
+
+    "presets": [
+      {
+        "name": "Default",
+        "defaults": {
+          "MAX_MODEL_LEN": 16384,
+          "DOWNLOAD_DIR": "/runpod-volume",
+          "GPU_MEMORY_UTILIZATION": 0.9,
+          "MAX_CONCURRENCY": 40,
+          "TENSOR_PARALLEL_SIZE": 8,
+          "RUNPOD_INIT_TIMEOUT": 1400,
+          "ENABLE_PREFIX_CACHING": true,
+          "MAX_NUM_BATCHED_TOKENS": 2048,
+          "ENABLE_EXPERT_PARALLEL": true,
+          "TORCH_SYMM_MEM_DISABLE_MULTICAST": 1,
+          "VLLM_ALLREDUCE_USE_SYMM_MEM": 0,
+          "TOOL_CALL_PARSER":  "deepseek_v3",
+          "ENABLE_AUTO_TOOL_CHOICE": true
+        }
+      }
+    ],
+
+    "env": [
+      {
+        "key": "MAX_MODEL_LEN",
+        "input": {
+          "name": "Max Model Length",
+          "type": "number",
+          "description": "Model context length.",
+          "advanced": true
+        }
+      },
+      {
+        "key": "GPU_MEMORY_UTILIZATION",
+        "input": {
+          "name": "GPU Memory Utilization",
+          "type": "number",
+          "description": "Sets GPU VRAM utilization",
+          "default": 0.95,
+          "advanced": true
+        }
+      },
+      {
+        "key": "DOWNLOAD_DIR",
+        "input": {
+          "name": "Download Directory",
+          "type": "string",
+          "description": "Directory to download and load the weights.",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MAX_CONCURRENCY",
+        "input": {
+          "name": "Max Concurrency",
+          "type": "number",
+          "description": "Max concurrent requests per worker. vLLM has an internal queue, so you don't have to worry about limiting by VRAM, this is for improving scaling/load balancing efficiency",
+          "default": 30,
+          "advanced": true
+        }
+      },
+      {
+        "key": "ENABLE_EXPERT_PARALLEL",
+        "input": {
+          "name": "Enable Expert Parallel",
+          "type": "boolean",
+          "description": "Enable Expert Parallel for MoE models",
+          "default": false,
+          "advanced": true
+        }
+      },
+      {
+        "key": "TENSOR_PARALLEL_SIZE",
+        "input": {
+          "name": "Tensor Parallel Size",
+          "type": "number",
+          "description": "Number of tensor parallel replicas.",
+          "default": 1,
+          "advanced": true
+        }
+      },
+      {
+        "key": "ENABLE_PREFIX_CACHING",
+        "input": {
+          "name": "Enable Prefix Caching",
+          "type": "boolean",
+          "description": "Enables automatic prefix caching.",
+          "default": false,
+          "advanced": true
+        }
+      },
+      {
+        "key": "MAX_NUM_BATCHED_TOKENS",
+        "input": {
+          "name": "Max Num Batched Tokens",
+          "type": "number",
+          "description": "Maximum number of batched tokens per iteration.",
+          "advanced": true
+        }
+      },
+      {
+        "key": "RUNPOD_INIT_TIMEOUT",
+        "input": {
+          "name": "RunPod Initialize Timeout",
+          "type": "number",
+          "description": "Maximum time in seconds to wait for Model to Load",
+          "advanced": true
+        }
+      },
+         {
+        "key": "TORCH_SYMM_MEM_DISABLE_MULTICAST",
+        "input": {
+          "name": "Torch System Memory Disable Multicast",
+          "type": "number",
+          "description": "Torch System Memory Disable Multicast",
+          "advanced": true
+        }
+      },
+         {
+        "key": "VLLM_ALLREDUCE_USE_SYMM_MEM",
+        "input": {
+          "name": "vLLM All Reduce use System Memory",
+          "type": "number",
+          "description": "vLLM All Reduce use System Memory",
+          "advanced": true
+        }
+      },
+         {
+        "key": "TOOL_CALL_PARSER",
+        "input": {
+          "name": "Tool Call Parser",
+          "type": "string",
+          "description": "Tool Call Parser",
+          "default": "deepseek_v3",
+          "advanced": true
+        }
+      },
+      {
+        "key": "ENABLE_AUTO_TOOL_CHOICE",
+        "input": {
+          "name": "Enable Auto Tool Choice",
+          "type": "boolean",
+          "description": "Enable Auto Tool Choice",
+          "advanced": true
+        }
+      }
+    ]
+  }
+}
