@@ -9,7 +9,7 @@
     "containerDiskInGb": 200,
     "gpuCount": 1,
     "gpuIds": "BLACKWELL_180",
-    "allowedCudaVersions": ["13.0", "13.1", "13.2"],
+    "minCudaVersion": "13.0",
     "presets": [
       {
         "name": "GPT-OSS 20B (1x B200)",

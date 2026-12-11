@@ -6,7 +6,7 @@ USER root
 WORKDIR /
 
 # Local weights cache used when no network volume is attached.
-RUN mkdir -p /models && chown runner:runner /models
+RUN mkdir -p /models /vetted && chown runner:runner /models /vetted
 
 # Install as the runner user into ~/.local (like the base image installs
 # TokenSpeed) so pip never tries to uninstall Debian-managed system packages

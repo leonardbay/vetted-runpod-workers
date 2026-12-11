@@ -42,7 +42,7 @@
   "config": {
     "gpuTypeId": "NVIDIA B200",
     "gpuCount": 1,
-    "allowedCudaVersions": ["13.0", "13.2"],
+    "minCudaVersion": "13.0",
     "env": [
       { "key": "MODEL_NAME", "value": "Qwen/Qwen3-0.6B" },
       { "key": "SERVED_MODEL_NAME", "value": "qwen3-0.6b" },
