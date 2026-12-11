@@ -1,4 +1,5 @@
-FROM nvidia/cuda:13.2.0-cudnn-runtime-ubuntu24.04
+FROM nvidia/cuda:13.2.0-cudnn-runtime-ubuntu24.04@sha256:7a31e9bfb2086e4b1ac08aa8e4718d7860730ecc6a9882d2f1e5ed6239f8ef5b
+RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do [ ! -f "$f" ] || sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/20261211T161600Z/#' "$f"; done
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
@@ -37,7 +38,9 @@ RUN convert -list format | grep -qi 'AVIF' \
 WORKDIR /app
 
 # APISR 原始碼
-RUN git clone --depth 1 https://github.com/Kiteretsu77/APISR.git "${APISR_ROOT}"
+RUN git init "${APISR_ROOT}" \
+    && git -C "${APISR_ROOT}" fetch --depth 1 https://github.com/Kiteretsu77/APISR.git c0c0407ba68c0bc5026e43da05f0e7c1cf7b9b95 \
+    && git -C "${APISR_ROOT}" checkout FETCH_HEAD
 
 # 4x and 2x RRDB weights are bundled to avoid downloads at worker startup.
 RUN mkdir -p "${APISR_ROOT}/pretrained" \
@@ -77,6 +80,12 @@ RUN python3 -m venv /opt/venv \
         runpod \
         && python -m pip check \
         && python -c "import torch; assert torch.version.cuda == '13.2', torch.version.cuda"
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /opt/venv/bin/python ] || { echo "vetted: /opt/venv/bin/python is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /opt/venv/bin/python -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /opt/venv/bin/python -m pip install --no-cache-dir --no-deps --require-hashes --force-reinstall -r /vetted/requirements.lock; \
+    else uv pip install --python /opt/venv/bin/python --break-system-packages --no-deps --require-hashes --force-reinstall -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 
 # Fetch both text detectors plus the OCR and inpainting models at build time.
 # The CLI may report a download failure without a nonzero exit code.

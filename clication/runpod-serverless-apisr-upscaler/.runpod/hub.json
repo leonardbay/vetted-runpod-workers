@@ -5,6 +5,7 @@
   "category": "image",
   "iconUrl": "https://raw.githubusercontent.com/Kiteretsu77/APISR/main/__assets__/logo.png",
   "config": {
+    "minCudaVersion": "13.2",
     "runsOn": "GPU",
     "gpuIds": "AMPERE_24,ADA_24",
     "gpuCount": 1,
