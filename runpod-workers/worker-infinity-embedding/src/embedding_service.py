@@ -1,4 +1,4 @@
-from config import EmbeddingServiceConfig
+from config import EmbeddingServiceConfig, PINNED_REVISIONS
 from infinity_emb.engine import AsyncEngineArray, EngineArgs
 from utils import (
     OpenAIModelInfo,
@@ -20,6 +20,7 @@ class EmbeddingService:
             engine_args.append(
                 EngineArgs(
                     model_name_or_path=model_name,
+                    revision=PINNED_REVISIONS.get(model_name),
                     batch_size=batch_size,
                     engine=self.config.backend,
                     dtype=dtype,

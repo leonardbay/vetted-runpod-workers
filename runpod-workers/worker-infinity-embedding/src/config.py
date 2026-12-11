@@ -4,6 +4,7 @@ from functools import cached_property
 
 DEFAULT_BATCH_SIZE = 32
 DEFAULT_BACKEND = "torch"
+PINNED_REVISIONS = {"BAAI/bge-small-en-v1.5": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"}
 
 if not os.environ.get("INFINITY_QUEUE_SIZE"):
     # how many items can be in the queue

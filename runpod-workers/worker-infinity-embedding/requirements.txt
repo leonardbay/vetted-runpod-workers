@@ -1,4 +1,4 @@
 runpod~=1.7.0
-infinity-emb[all]==0.0.76
+infinity-emb[all]==0.0.80
 einops # deployment of custom code with nomic
-git+https://github.com/pytorch-labs/float8_experimental.git
+float8_experimental @ https://github.com/pytorch-labs/float8_experimental/archive/fe6e08c867abf56b1acd0f34473c69cde624f0a3.tar.gz
