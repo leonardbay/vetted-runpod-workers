@@ -9,16 +9,13 @@
     "containerDiskInGb": 101,
     "gpuIds": "ADA_48_PRO",
     "gpuCount": 1,
-    "allowedCudaVersions": [
-      "13.0",
-      "13.1",
-      "13.2"
-    ],
+    "minCudaVersion": "13.0",
     "presets": [
       {
         "name": "1x RTX 6000 Ada fp8",
         "defaults": {
           "MODEL_NAME": "Hcompany/Holo4-35B-A3B",
+          "MODEL_REVISION": "508458727831368da85d53a8055c2b0f923ed4f3",
           "MAX_MODEL_LEN": "8192",
           "TENSOR_PARALLEL_SIZE": "1",
           "GPU_MEMORY_UTILIZATION": "0.90",
@@ -82,6 +79,17 @@
           "default": "Hcompany/Holo4-35B-A3B",
           "required": true,
           "advanced": false
+        }
+      },
+      {
+        "key": "MODEL_REVISION",
+        "input": {
+          "name": "Model Revision",
+          "type": "string",
+          "description": "Hugging Face revision of the weights; set or clear it with Model Name",
+          "default": "508458727831368da85d53a8055c2b0f923ed4f3",
+          "required": false,
+          "advanced": true
         }
       },
       {

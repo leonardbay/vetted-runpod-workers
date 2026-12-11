@@ -151,5 +151,6 @@ repository.
 | [Mistral Multimodal Embed 1B (Clipstral)](https://console.runpod.io/hub/runpod-workers/worker-clipstral) | [runpod-workers/worker-clipstral](runpod-workers/worker-clipstral/VETTED.md) | v1.0.0 (`493e95f`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [ComfyUI](https://console.runpod.io/hub/runpod-workers/worker-comfyui) | [runpod-workers/worker-comfyui](runpod-workers/worker-comfyui/VETTED.md) | 5.11.0 (`b7574c8`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Faster Whisper](https://console.runpod.io/hub/runpod-workers/worker-faster_whisper) | [runpod-workers/worker-faster_whisper](runpod-workers/worker-faster_whisper/VETTED.md) | 1.0.10 (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | fixed | COMPLETED 1/1 | not run: Make available failed | 2026-12-11 |
 | [Infinity Embedding](https://console.runpod.io/hub/runpod-workers/worker-infinity-embedding) | [runpod-workers/worker-infinity-embedding](runpod-workers/worker-infinity-embedding/VETTED.md) | 1.1.4 (`8ef2eed`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 <!-- status:end -->

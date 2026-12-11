@@ -42,6 +42,10 @@
         "value": "Hcompany/Holo4-35B-A3B"
       },
       {
+        "key": "MODEL_REVISION",
+        "value": "508458727831368da85d53a8055c2b0f923ed4f3"
+      },
+      {
         "key": "QUANTIZATION",
         "value": "fp8"
       },
@@ -50,10 +54,6 @@
         "value": "1"
       }
     ],
-    "allowedCudaVersions": [
-      "13.0",
-      "13.1",
-      "13.2"
-    ]
+    "minCudaVersion": "13.0"
   }
 }
