@@ -223,7 +223,7 @@ if [ -z "$build_failed" ]; then
   py rewrite.py lock "$dockerfile" "$py_path" > "$run_dir/lock-inject.json"
   py rewrite.py dockerignore "$folder/.dockerignore" > /dev/null
   [ -f "$dockerfile.dockerignore" ] && py rewrite.py dockerignore "$dockerfile.dockerignore" > /dev/null
-  case $license in Apache-2.0*) while read -r rel; do py rewrite.py notice "$folder/$rel" >> "$run_dir/notices.json"; done < <(changed_upstream) ;; esac
+  case $license in Apache-2.0*) while read -r rel; do py rewrite.py notice "$folder/$rel" >> "$run_dir/notices.json" < /dev/null; done < <(changed_upstream) ;; esac
   build "$push_ref" "$run_dir/build.log" || build_failed="the pinned build fails: $(build_error "$run_dir/build.log")"
 fi
 stop build
