@@ -6,7 +6,8 @@
 # the CUDA runtime. Tremor is STANDALONE (no fusion_embedding install). The frozen UniMTS encoder
 # code (model.py::ST_GCN_18, torch+numpy only) is git-cloned to /UniMTS; its weights and the Qwen
 # base download from the hub on first load.
-FROM python:3.11-slim
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do [ ! -f "$f" ] || sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/20261211T161600Z/#' "$f"; done
 
 ENV PYTHONUNBUFFERED=1 \
     DEBIAN_FRONTEND=noninteractive \
@@ -17,13 +18,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         git && \
     rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir torch==2.5.1 torchvision==0.20.1 \
-        --index-url https://download.pytorch.org/whl/cu124 && \
+RUN pip install --no-cache-dir torch==2.7.1 torchvision==0.22.1 \
+        --index-url https://download.pytorch.org/whl/cu128 && \
     pip install --no-cache-dir \
         runpod numpy "transformers>=4.46" huggingface_hub hf_transfer accelerate \
         safetensors einops
 
-RUN git clone --depth 1 https://github.com/xiyuanzh/UniMTS /UniMTS
+RUN git init /UniMTS && git -C /UniMTS fetch --depth 1 https://github.com/xiyuanzh/UniMTS 656fcdab7eee17d5b4158acf98fa348f74ce29a6 && git -C /UniMTS checkout FETCH_HEAD
 
 COPY inference.py /inference.py
 COPY .runpod/handler.py /handler.py

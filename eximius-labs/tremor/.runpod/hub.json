@@ -17,7 +17,7 @@
       { "key": "MODEL_REVISION",
         "input": { "name": "Model revision", "type": "string",
           "description": "Hugging Face tag or commit to pin for the Tremor checkpoint",
-          "default": "", "advanced": true } }
+          "default": "59d9957560f514cf64a917f453ff9573284a4eaa", "advanced": true } }
     ]
   }
 }
