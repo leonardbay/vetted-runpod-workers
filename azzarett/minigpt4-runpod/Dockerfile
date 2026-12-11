@@ -19,6 +19,7 @@ RUN [ -x /usr/bin/python ] || { echo "vetted: /usr/bin/python is not installed a
     else uv pip install --python /usr/bin/python --break-system-packages --no-deps --require-hashes -r /vetted/requirements.lock; fi && \
     sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
 ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
+RUN pip install --no-cache-dir torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 # Copy the rest of the application
