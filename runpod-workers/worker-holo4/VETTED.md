@@ -54,6 +54,7 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 ## Open points
 
-None.
+- Make available failed at its image step: after the push, lanGPU found no repository for the image on Docker Hub
+  (2026-12-11 15:05 ET). Run the RunPod step again.
 
 <!-- vet-row: | [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | fixed | COMPLETED 1/1 | not run: Make available failed | 2026-12-11 | -->
