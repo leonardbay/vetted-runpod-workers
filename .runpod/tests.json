@@ -1,0 +1,28 @@
+{
+  "tests": [
+    {
+      "name": "wan22_image_to_video_smoke_test",
+      "input": {
+        "image_path": "/example_image.png",
+        "prompt": "A cinematic portrait with subtle, natural movement and stable facial details",
+        "negative_prompt": "blurry, distorted, low quality, artifacts, subtitles",
+        "lora_presets": [
+          {"name": "assume_the_position"},
+          {"name": "airblow"}
+        ],
+        "width": 256,
+        "height": 256,
+        "length": 5,
+        "keep_models_loaded": true
+      },
+      "timeout": 1800000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA A40",
+    "gpuCount": 1,
+    "allowedCudaVersions": [
+      "12.8"
+    ]
+  }
+}
