@@ -2,7 +2,7 @@
 . "$(dirname "$0")/lib/common.sh"
 
 readme=$ROOT/README.md
-for m in status nolicense; do
+for m in status nolicense notincluded; do
   grep -q "^<!-- $m:begin -->\$" "$readme" || die "README.md has no <!-- $m:begin --> line"
 done
 rows=$(cd "$ROOT" && for f in */*/VETTED.md; do [ -f "$f" ] && sed -n 's/^<!-- vet-row: \(.*\) -->$/\1/p' "$f" || true; done | sort -t'|' -k3,3)
@@ -21,4 +21,7 @@ replace() {
 }
 replace status "$(printf '| Listing | Folder | Release | Status | Local run | RunPod run | Vetted |\n|---|---|---|---|---|---|---|\n%s' "$rows")"
 replace nolicense "${unlicensed:-None.}"
-echo "$(printf '%s' "$rows" | grep -c '^|') workers in the status table, $(printf '%s' "$unlicensed" | grep -c '^-') without a licence"
+notincluded=$( [ -f "$ROOT/not-included.tsv" ] && grep -v '^#' "$ROOT/not-included.tsv" | sort -f -t$'\t' -k1,1 |
+  awk -F'\t' 'NF >= 9 { split($2, p, "github.com/"); printf "| [%s](%s) (%s) | %s (`%s`) | %s | %s |\n", p[2], $2, $3, $5, substr($6, 1, 7), $9, $8 }')
+replace notincluded "$( [ -n "$notincluded" ] && printf '| Worker | Release | Why it isn'"'"'t included | Tried |\n|---|---|---|---|\n%s' "$notincluded" || echo None.)"
+echo "$(printf '%s' "$rows" | grep -c '^|') workers in the status table, $(printf '%s' "$unlicensed" | grep -c '^-') without a licence, $(printf '%s' "$notincluded" | grep -c '^|') not included"
