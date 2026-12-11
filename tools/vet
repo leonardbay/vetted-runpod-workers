@@ -167,8 +167,12 @@ build() {
 }
 
 build_error() {
-  { grep -E '^#[0-9]+ [0-9.]+ .*(ERROR|Error|error)[: ]' "$1" | grep -v ' WARNING' | head -1
-    grep -E '^ERROR: ' "$1" | tail -1; } | head -1 | sed -E 's/^#[0-9]+ [0-9.]+ //' | public | cut -c1-240 || true
+  local step line noise="( WARNING|pip's dependency resolver does not currently take into account)"
+  step=$(grep -oE '^#[0-9]+ ERROR: ' "$1" | tail -1 | grep -oE '^#[0-9]+' || true)
+  [ -z "$step" ] || line=$(grep -E "^$step [0-9.]+ .*(ERROR|Error|error)[: ]" "$1" | grep -vE "$noise" | tail -1 || true)
+  [ -n "$line" ] || line=$(grep -E '^#[0-9]+ [0-9.]+ .*(ERROR|Error|error)[: ]' "$1" | grep -vE "$noise" | head -1 || true)
+  [ -n "$line" ] || line=$(grep -E '^ERROR: ' "$1" | tail -1 || true)
+  printf '%s\n' "$line" | sed -E 's/^#[0-9]+ [0-9.]+ //; s/\x1b\[[0-9;]*m//g' | public | cut -c1-240 || true
 }
 
 handler_python() {
