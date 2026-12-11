@@ -1,0 +1,23 @@
+{
+  "input": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a helpful AI assistant. Provide clear and concise responses."
+      },
+      {
+        "role": "user",
+        "content": "What is Cogito and what makes it special?"
+      }
+    ],
+    "sampling_params": {
+      "temperature": 0.7,
+      "max_tokens": 512,
+      "top_p": 0.9
+    }
+  }
+}
+
+
+
+

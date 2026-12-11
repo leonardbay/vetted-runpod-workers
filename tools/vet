@@ -138,9 +138,9 @@ stop pin
 
 # --- not runnable here?
 kind=$(jqc -r '.marks.kind // "unknown"' < "$run_dir/listing.json")
-not_local=
+not_local= too_big=
 case $kind in
-  runpod) not_local="needs $(jqc -r '"\(.marks.count // 1)× \(.marks.gb) GB GPUs (\(.marks.pool // .config.gpuIds[0]))"' < "$run_dir/listing.json"), more than the local GPUs have" ;;
+  runpod) too_big=1 not_local="needs $(jqc -r '"\(.marks.count // 1)× \(.marks.gb) GB GPUs (\(.marks.pool // .config.gpuIds[0]))"' < "$run_dir/listing.json"), more than the local GPUs have" ;;
   lb) not_local="load-balancing endpoint: $(jqc -r '.marks.getNo // "not supported by lanGPU"' < "$run_dir/listing.json")" ;;
   cpu) not_local="CPU listing: lanGPU runs GPU endpoints" ;;
 esac
@@ -344,11 +344,12 @@ job_rows() {
   jqc -r --arg n "$name" --arg g "$gpu" '"| \($n) | `\(.id)` | `\(.workerId // "")` | \($g) | \(.status) | \((.delayTime // 0) / 1000) s | \((.executionTime // 0) / 1000) s | \(if .cloudCostUsd then "$\(.cloudCostUsd)" else "" end) |"' < "$f" >> "$run_dir/record-rows.md"
 }
 
-if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
+if [ -z "$build_failed" ] && { [ -z "$not_local" ] || [ -n "$too_big" ]; }; then
   api GET /v2/serverless
   endpoint_id=$(jqc -r --arg n "$ep_name" '[(if type == "array" then . else (.endpoints // .data // []) end)[] | select(.name == $n) | .id] | first // ""' < "$API_BODY")
   env_json=$(cat "$hub" | jqc -c '[.config.env[]? | {key, v: (if has("value") then .value elif .input then (if .input.type == "boolean" then (if .input.default == true then (.input.trueValue // "true") elif .input.default == false then (.input.falseValue // "false") else null end) else .input.default end) else null end)} | select(.v != null and .v != "") | {(.key): (.v | tostring)}] | add // {}')
-  test_env=$(cat "$tests" | jqc -c '[.config.env[]? | select(.value != null and .value != "") | {(.key): (.value | tostring)}] | add // {}')
+  test_env='{}'
+  [ ! -f "$tests" ] || test_env=$(cat "$tests" | jqc -c '[.config.env[]? | select(.value != null and .value != "") | {(.key): (.value | tostring)}] | add // {}')
   jqc -n -c --arg name "$ep_name" --arg image "$pull_ref" --argjson disk "$disk" --argjson env "$env_json" --argjson tenv "$test_env" \
     --arg pool "$pool" --argjson count "$count" --argjson excl "$excluded" --arg floor "$floor" \
     '{name: $name, image: $image, disk: $disk, env: ($env + $tenv),
@@ -361,8 +362,14 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
     endpoint_id=$(jqc -r '.id // ""' < "$API_BODY")
   fi
   cp "$API_BODY" "$run_dir/endpoint.json"
-  [ -n "$endpoint_id" ] && [[ $API_CODE =~ ^20 ]] || die "creating endpoint $ep_name: HTTP $API_CODE $(head -c 300 "$API_BODY")"
-  log "endpoint $ep_name = $endpoint_id ($pool, disk $disk GB, CUDA floor ${floor:-none})"
+  if [ -n "$too_big" ] && ! { [ -n "$endpoint_id" ] && [[ $API_CODE =~ ^20 ]]; }; then
+    notes+=("lanGPU refused the endpoint: HTTP $API_CODE $(head -c 300 "$API_BODY" | public)")
+    endpoint_id=
+  fi
+  [ -n "$too_big" ] || { [ -n "$endpoint_id" ] && [[ $API_CODE =~ ^20 ]]; } || die "creating endpoint $ep_name: HTTP $API_CODE $(head -c 300 "$API_BODY")"
+  [ -z "$endpoint_id" ] || log "endpoint $ep_name = $endpoint_id ($pool, disk $disk GB, CUDA floor ${floor:-none})"
+fi
+if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
 
   printf '\n### Local\n\n| Test | Job | Worker | GPU | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
   run_tests never local || true
@@ -384,9 +391,9 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
 fi
 stop local
 
-# --- RunPod, through lanGPU, only after the local run completed
+# --- RunPod, through lanGPU, only after the local run completed; too big for the local GPUs: Make available only
 runpod_state= runpod_detail= runpod_rows=() runpod_pool=$pool
-if [ -n "$local_ok" ]; then
+if [ -n "$local_ok" ] || { [ -n "$too_big" ] && [ -n "$endpoint_id" ]; }; then
   if [ -n "$no_runpod" ]; then
     runpod_state="skipped (--no-runpod)"
   elif [ -f "$capped_marker" ]; then
@@ -408,6 +415,9 @@ if [ -n "$local_ok" ]; then
       if [ "$st" = done ]; then
         twin_pool=$(jqc -r '.task.steps[]? | select(.id == "twin") | .detail // ""' < "$run_dir/prepare-final.json" | sed -n 's/.* on \([A-Z0-9_]*\)$/\1/p')
         runpod_pool=${twin_pool:-$pool}
+        if [ -n "$too_big" ]; then
+          runpod_state="made available on $runpod_pool; no job sent, RunPod run at the end"
+        else
         printf '\n### RunPod\n\n| Test | Job | Worker | Pool | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
         run_tests force runpod
         all=1 capped= cost_files=()
@@ -428,6 +438,7 @@ if [ -n "$local_ok" ]; then
           runpod_state="not all sent" runpod_detail+="; $SUBMIT_ERROR"
         else
           runpod_state=$([ -n "$all" ] && echo "COMPLETED ${#JOB_IDS[@]}/${#JOB_IDS[@]}" || echo "FAILED")
+        fi
         fi
       else
         err=$(jqc -r '.task.error // "no error given"' < "$API_BODY" | head -c 300)
@@ -460,6 +471,11 @@ changed_other=$(printf '%s\n' "$changed_other" | sed '/^$/d' | tr '\n' ' ')
 if [ -n "$build_failed" ]; then
   status="broken: $build_failed"
   [ -n "$not_local" ] && status="not runnable locally: $not_local; $build_failed"
+elif [ -n "$too_big" ]; then
+  case $runpod_state in
+    "made available"*) status="not runnable locally: $not_local (built, pinned, on Docker Hub; RunPod run at the end)" ;;
+    *) status="not runnable locally: $not_local (built and pinned; RunPod: ${runpod_state:-not made available})" ;;
+  esac
 elif [ -n "$not_local" ]; then
   status="not runnable locally: $not_local (built and pinned)"
 elif [ -n "$local_ok" ]; then
@@ -487,7 +503,7 @@ changes="None beyond the pins below."
 if [ -f "$vetted" ] && grep -q '^## Changes and why' "$vetted"; then
   changes=$(sed -n '/^## Changes and why/,/^<!-- generated by tools\/vet/p' "$vetted" | sed '1d;$d')
 fi
-lock_count=$(grep -c '^[A-Za-z0-9]' "$folder/requirements.lock" 2>/dev/null || echo 0)
+lock_count=$(grep -c '^[A-Za-z0-9]' "$folder/requirements.lock" 2>/dev/null) || lock_count=0
 row="| [$title](https://console.runpod.io/hub/$owner/$repo) | [$folder]($folder/VETTED.md) | $tag (\`$short\`) | $status | $local_summary | ${runpod_state:--} | $(TZ=America/New_York date +%F) |"
 {
   printf '# %s/%s: vetted\n\n' "$owner" "$repo"
@@ -538,7 +554,9 @@ cp "$run_dir/VETTED.md" "$vetted"
 "$TOOLS/status" >/dev/null
 
 # --- clean up a worker not in VET_KEEP
-if ! kept "$folder" && [ -z "$no_cleanup" ]; then
+if [ -n "$too_big" ] && [ -z "$no_cleanup" ]; then
+  docker image rm -f "$push_ref" "$pull_ref" >/dev/null 2>&1 || true
+elif ! kept "$folder" && [ -z "$no_cleanup" ]; then
   if [ -n "$endpoint_id" ]; then
     api DELETE "/v2/serverless/$endpoint_id"
     log "endpoint $endpoint_id deleted: HTTP $API_CODE"
