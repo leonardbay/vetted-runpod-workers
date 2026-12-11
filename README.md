@@ -85,7 +85,8 @@ tools/vet <listing-id>
 5. creates the lanGPU endpoint `vetted-<owner>-<repo>` (pool, disk and env from hub.json and tests.json, the CUDA
    floor, workers 0 to 1, idle 5 s) and sends every `tests.json` input with `policy.cloud: never`;
 6. when all of them completed: Make available on RunPod (`POST /v2/serverless/<id>/runpod/prepare`) and the same inputs
-   with `policy.cloud: force` (`--no-runpod` skips this). When lanGPU refuses for its RunPod daily or monthly cap,
+   one at a time with `policy.cloud: force` (`--no-runpod` skips this), so only the first carries the reserve for
+   RunPod's first start of the image. When lanGPU refuses for its RunPod daily or monthly cap,
    the worker is marked "local OK, RunPod pending: cap" and every later `tools/vet` skips RunPod until
    `$VET_STATE/runpod-capped` is removed;
 7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool) and the worker's row below, the run record

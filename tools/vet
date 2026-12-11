@@ -325,6 +325,7 @@ run_tests() {
     JOB_IDS+=("$(jqc -r '.id' < "$API_BODY")")
     JOB_NAMES+=("$(jqc -r --argjson i "$i" '.tests[$i].name // "test \($i)"' < "$tests")")
     log "$label: ${JOB_NAMES[-1]} -> job ${JOB_IDS[-1]}"
+    [ "$cloud" != force ] || wait_jobs "$label" "${VET_RUN_DEADLINE_MIN:-120}" "${JOB_IDS[-1]}" || true
   done
   [ ${#JOB_IDS[@]} -eq 0 ] || wait_jobs "$label" "${VET_RUN_DEADLINE_MIN:-120}" "${JOB_IDS[@]}" || true
 }
