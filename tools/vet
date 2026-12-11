@@ -270,7 +270,7 @@ fi
 endpoint_id= local_ok= local_rows=() record_rows=()
 ep_name="vetted-${folder//\//-}"
 pool=$pool_override
-[ -n "$pool" ] || pool=$(jqc -r '.marks.pool // "ADA_24"' < "$run_dir/listing.json")
+[ -n "$pool" ] || pool=$(jqc -r '.marks.pool // (if .marks.kind == "runpod" then .config.gpuIds[0] else null end) // "ADA_24"' < "$run_dir/listing.json")
 count=$(jqc -r '.marks.count // .config.gpuCount // 1' < "$run_dir/listing.json")
 excluded=$(jqc -c '.marks.excluded // []' < "$run_dir/listing.json")
 touch "$run_dir/gpus.tsv"
