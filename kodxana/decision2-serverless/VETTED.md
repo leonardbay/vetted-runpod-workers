@@ -1,6 +1,6 @@
 # kodxana/decision2-serverless: vetted
 
-Status: fixed
+Status: works as-is
 
 RunPod Hub listing Decision 2.0 (`cmuyacw42000002jpbk5o8aw8`), release v0.3.1 = [62cf7a6](https://github.com/kodxana/decision2-serverless/commit/62cf7a6fdeee5f1e42f94c7c4fdefd2bad402530) of 2026-10-07T15:45:12Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -59,4 +59,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Decision 2.0](https://console.runpod.io/hub/kodxana/decision2-serverless) | [kodxana/decision2-serverless](kodxana/decision2-serverless/VETTED.md) | v0.3.1 (`62cf7a6`) | fixed | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 | -->
+<!-- vet-row: | [Decision 2.0](https://console.runpod.io/hub/kodxana/decision2-serverless) | [kodxana/decision2-serverless](kodxana/decision2-serverless/VETTED.md) | v0.3.1 (`62cf7a6`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 | -->
