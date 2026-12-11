@@ -183,7 +183,7 @@ build() {
 }
 
 build_error() {
-  local step line noise="( WARNING|pip's dependency resolver does not currently take into account)"
+  local step= line= noise="( WARNING|pip's dependency resolver does not currently take into account)"
   step=$(grep -oE '^#[0-9]+ ERROR: ' "$1" | tail -1 | grep -oE '^#[0-9]+' || true)
   [ -z "$step" ] || line=$(grep -E "^$step [0-9.]+ .*(ERROR|Error|error)[: ]" "$1" | grep -vE "$noise" | tail -1 || true)
   [ -n "$line" ] || line=$(grep -E '^#[0-9]+ [0-9.]+ .*(ERROR|Error|error)[: ]' "$1" | grep -vE "$noise" | head -1 || true)
