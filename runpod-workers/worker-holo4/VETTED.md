@@ -1,6 +1,6 @@
 # runpod-workers/worker-holo4: vetted
 
-Status: fixed
+Status: local OK, RunPod pending: it downloads its model at start (made available)
 
 RunPod Hub listing Holo4-35B-A3B (`cmup4sf1t000002jm34lc20mw`), release launch-20261009 = [f489ba7](https://github.com/runpod-workers/worker-holo4/commit/f489ba7a0997e8a59d80c96f7d8af1acaa275f0b) of 2026-10-09T20:19:53Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -29,19 +29,19 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | PyTorch | 2.13.0+cu130 (CUDA 13.0) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 13.0 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (13.0) and torch's CUDA build (13.0) |
 | build time | SOURCE_DATE_EPOCH 1791577193 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/runpod-workers/worker-holo4:f489ba7` `sha256:814e714cbc10ab03f54c9767d19f5d2010a622ef22beed7e47c6309e5d2ed651`: 7.3 GB as zstd layers, 22.6GB unpacked with its layers | tools/vet |
+| image | `vetted/runpod-workers/worker-holo4:f489ba7` `sha256:925ae25e781f6d3e73efc9d45b6e1f6137f0a5dfe019e1b90d76c98590aefe9f`: 7.3 GB as zstd layers, 22.6GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-Endpoint: pool ADA_48_PRO, 101 GB container disk, workers 0 to 1, idle 5 s.
+Endpoint: pool ADA_48_PRO, 101 GB container disk, workers 0 to 1, idle 5 s, 600 s to start.
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| smoke_chat | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 573.8 s | 0.5 s | 37.7 GB | [{"id": "chatcmpl-9c259bd01ff40f1a", "object": "chat.completion", "created": 1797019218, "model": "Hcompany/Holo4-35B-A3B", "service_tier": null, "system_fingerprint": "vllm-0.29.0-de4fdb47", "prompt_logprobs": null, "prompt_token_ids": null, "prompt_text": null, "kv_transfer_params": null, "ec_transfer_params": null, "metrics": null, "choices": [{"index": 0, "logprobs": null, "finish_reason": "length", "stop_reason": null, "token_ids": null, "routed_experts": null, "message": {"role": "assistant", "refusal": null, "annotations": null, "audio": null, "function_call": null, "reasoning": null, "content": "Here's a thinking process:\n\n1.  **Analyze User Input:** The user explicitly instructs:  |
+| smoke_chat | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 533 s | 0.5 s | 42.7 GB | [{"id": "chatcmpl-a93b73e3a6b02ebe", "object": "chat.completion", "created": 1797023880, "model": "Hcompany/Holo4-35B-A3B", "service_tier": null, "system_fingerprint": "vllm-0.29.0-de4fdb47", "prompt_logprobs": null, "prompt_token_ids": null, "prompt_text": null, "kv_transfer_params": null, "ec_transfer_params": null, "metrics": null, "choices": [{"index": 0, "logprobs": null, "finish_reason": "length", "stop_reason": null, "token_ids": null, "routed_experts": null, "message": {"role": "assistant", "refusal": null, "annotations": null, "audio": null, "function_call": null, "reasoning": null, "content": "Here's a thinking process:\n\n1.  **Analyze User Input:** The user explicitly instructs:  |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: Make available failed
+made available on ADA_48_PRO; no job sent, it downloads its model at start
 
 ## Files changed from upstream
 
@@ -54,7 +54,6 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 ## Open points
 
-- Make available failed at its image step: after the push, lanGPU found no repository for the image on Docker Hub
-  (2026-12-11 15:05 ET). Run the RunPod step again.
+None.
 
-<!-- vet-row: | [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | fixed | COMPLETED 1/1 | not run: Make available failed | 2026-12-11 | -->
+<!-- vet-row: | [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | local OK, RunPod pending: it downloads its model at start (made available) | COMPLETED 1/1 | made available on ADA_48_PRO; no job sent, it downloads its model at start | 2026-12-11 | -->
