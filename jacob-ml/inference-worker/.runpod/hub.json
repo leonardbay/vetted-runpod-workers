@@ -5,6 +5,7 @@
     "category": "language",
     "iconUrl": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/media/llama1-icon-transparent.png",
     "config": {
+        "minCudaVersion": "12.8",
         "runsOn": "GPU",
         "gpuCount": 1,
         "gpuIds": "AMPERE_16,AMPERE_24,ADA_24",

@@ -17,8 +17,6 @@
                 "value": "-hf unsloth/gemma-3-270m-it-GGUF:IQ2_XXS --ctx-size 512 -ngl 999"
             }
         ],
-        "allowedCudaVersions": [
-            "12.8"
-        ]
+        "minCudaVersion": "12.8"
     }
 }
