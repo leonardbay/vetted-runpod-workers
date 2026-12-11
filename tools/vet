@@ -532,8 +532,8 @@ row="| [$title](https://console.runpod.io/hub/$owner/$repo) | [$folder]($folder/
   printf '\n## Open points\n\n'
   if [ ${#notes[@]} -gt 0 ]; then printf -- '- %s\n' "${notes[@]}"; else printf 'None.\n'; fi
   printf '\n<!-- vet-row: %s -->\n' "$row"
-} > "$vetted.new"
-mv "$vetted.new" "$vetted"
+} > "$run_dir/VETTED.md"
+cp "$run_dir/VETTED.md" "$vetted"
 "$TOOLS/status" >/dev/null
 
 # --- clean up a worker not in VET_KEEP
