@@ -100,9 +100,13 @@ tools/vet <listing-id>
 When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
 folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet keeps that section), and run
 `tools/vet <listing-id>` again: it continues from what is there. Workers that need more GPU than the local GPUs have
-are built, pinned and made available on RunPod (their endpoint and twin stay), but no job is sent: they are marked
-"not runnable locally" and run on RunPod by hand. Workers whose container disk is over `VET_MAX_BUILD_GB` are not
-built.
+are built and pinned and marked "not runnable locally"; with `--runpod-pending` a worker that ran locally skips
+RunPod for now. Both keep their registry tag but not their endpoint, and get Make available and their RunPod run in
+one pass later: RunPod counts each twin against the account's worker quota, so tools/vet deletes every endpoint it
+made, with its twin, when it ends. Workers whose container disk is over `VET_MAX_BUILD_GB` are not built.
+
+tools/vet doesn't start while `$VET_STATE/pause` exists, and marks each run with `$VET_STATE/active/<pid>` until it
+ends, so maintenance can wait for running vets.
 
 A worker that still doesn't work as released after that isn't included: its folder is removed and a line in
 `not-included.tsv` (repository, listing, release, the commit of our last attempt, the reason) puts it in "Workers not

@@ -43,7 +43,13 @@ while [ $# -gt 0 ]; do
 done
 [[ $listing =~ ^[a-z0-9]{20,30}$ ]] || die "a listing id looks like cm9lyjrtw000008l287aodn4t"
 
+[ ! -e "$VET_STATE/pause" ] || die "$VET_STATE/pause exists: vetting is paused; start again when it is gone"
 setup
+mkdir -p "$VET_STATE/active"
+echo "$listing" > "$VET_STATE/active/$$"
+trap 'rm -f "$API_BODY" "$VET_STATE/active/$$"' EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
 cd "$ROOT"
 run_dir=$VET_RUNS/$listing/$(date -u +%Y%m%dT%H%M%SZ)
 run_in=/runs/${run_dir#"$VET_RUNS"/}
@@ -452,6 +458,8 @@ if [ -n "$local_ok" ] || { [ -n "$too_big" ] && [ -n "$endpoint_id" ]; }; then
     runpod_state="skipped (--no-runpod)"
   elif [ -n "$runpod_pending" ]; then
     runpod_state="pending: $runpod_pending"
+  elif [ -n "$too_big" ]; then
+    runpod_state="pending: too big for the local GPUs"
   elif [ -f "$capped_marker" ]; then
     runpod_state="pending: cap" runpod_detail="lanGPU refused an earlier job of this batch for its RunPod cap"
   else
@@ -535,6 +543,7 @@ if [ -n "$build_failed" ]; then
 elif [ -n "$too_big" ]; then
   case $runpod_state in
     "made available"*) status="not runnable locally: $not_local (built, pinned, on Docker Hub; RunPod run at the end)" ;;
+    "pending: "*) status="not runnable locally: $not_local (built and pinned; Make available and RunPod run at the end)" ;;
     *) status="not runnable locally: $not_local (built and pinned; RunPod: ${runpod_state:-not made available})" ;;
   esac
 elif [ -n "$not_local" ]; then
@@ -628,12 +637,15 @@ case $runpod_state in "pending: "*|"not run: Make available"*|"not run: lanGPU r
 if [ -n "$no_cleanup" ]; then
   :
 elif [ -n "$too_big" ] || { [ -n "$runpod_later" ] && ! kept "$folder"; }; then
+  if [ -n "$endpoint_id" ]; then
+    api DELETE "/v2/serverless/$endpoint_id?deleteTwin=true"
+    log "endpoint $endpoint_id deleted with any twin: HTTP $API_CODE; registry tag kept for the RunPod pass at the end ($runpod_state)"
+  fi
   docker image rm -f "$push_ref" "$pull_ref" >/dev/null 2>&1 || true
-  [ -z "$runpod_later" ] || log "endpoint $endpoint_id and its registry tag kept for the RunPod step ($runpod_state)"
 elif ! kept "$folder"; then
   if [ -n "$endpoint_id" ]; then
-    api DELETE "/v2/serverless/$endpoint_id"
-    log "endpoint $endpoint_id deleted: HTTP $API_CODE"
+    api DELETE "/v2/serverless/$endpoint_id?deleteTwin=true"
+    log "endpoint $endpoint_id deleted with its twin: HTTP $API_CODE"
   fi
   dg=$(registry HEAD "/v2/$(image_name "$folder")/manifests/$short" -I -H 'Accept: application/vnd.oci.image.manifest.v1+json' | tr -d '\r' | sed -n 's/^[Dd]ocker-[Cc]ontent-[Dd]igest: //p') || true
   [ -n "$dg" ] && registry DELETE "/v2/$(image_name "$folder")/manifests/$dg" -o /dev/null -w "registry tag deleted: HTTP %{http_code}\n" >&2 || true
