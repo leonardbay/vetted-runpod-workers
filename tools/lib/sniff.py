@@ -1,6 +1,8 @@
 import base64
 import binascii
 import json
+import math
+import os
 import re
 import struct
 import sys
@@ -49,6 +51,8 @@ def media(raw):
         return "mp4"
     if raw[:6] in (b"GIF87a", b"GIF89a"):
         return "gif"
+    if raw[:4] == b"\x1a\x45\xdf\xa3":
+        return "webm"
     return None
 
 
@@ -84,5 +88,84 @@ def shape(v, depth=0):
     return v
 
 
-job = json.load(sys.stdin)
-print(json.dumps(shape(job.get("output")), ensure_ascii=False))
+IMAGES = ("png", "jpeg", "webp", "avif", "gif")
+
+
+def is_number(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def walk(v, path, vectors, files):
+    if isinstance(v, dict):
+        for k, x in v.items():
+            walk(x, "%s.%s" % (path, k), vectors, files)
+    elif isinstance(v, list):
+        if len(v) >= 8 and all(is_number(x) or x is None for x in v) and any(isinstance(x, float) or x is None for x in v):
+            vectors.append((path, v))
+        else:
+            for i, x in enumerate(v):
+                walk(x, "%s[%d]" % (path, i), vectors, files)
+    elif isinstance(v, str) and len(v) > 40:
+        raw, _ = decode(v)
+        kind = media(raw) if raw else None
+        if kind:
+            files.append((path, kind.split()[0], v))
+
+
+def extract(job, out):
+    vectors, files = [], []
+    walk(job.get("output"), "output", vectors, files)
+    for path, v in vectors:
+        if any(x is None or math.isnan(x) or math.isinf(x) for x in v):
+            print("%s: %d numbers with NaN, infinite or null values" % (path, len(v)))
+        elif all(x == 0 for x in v):
+            print("%s: all %d numbers are 0" % (path, len(v)))
+    with open(os.path.join(out, "media.tsv"), "w") as m:
+        for n, (path, kind, s) in enumerate(files):
+            d = re.match(r"data:[^;,]+;base64,", s)
+            name = "m%d.%s" % (n, kind)
+            with open(os.path.join(out, name), "wb") as f:
+                f.write(base64.b64decode(s[d.end():] if d else s, validate=False))
+            m.write("%s\t%s\t%s\n" % (name, kind, path))
+
+
+def read(out, name):
+    try:
+        return open(os.path.join(out, name), errors="replace").read()
+    except FileNotFoundError:
+        return ""
+
+
+def verdict(out):
+    for line in read(out, "media.tsv").splitlines():
+        name, kind, path = line.split("\t", 2)
+        streams = read(out, name + ".streams").split()
+        if read(out, name + ".rc").strip() not in ("", "0") or not streams:
+            print("%s: the %s doesn't decode" % (path, kind))
+            continue
+        if "video" in streams:
+            frames, cur = [], {}
+            for k, val in re.findall(r"lavfi\.signalstats\.([YUV](?:MIN|MAX))=(\d+)", read(out, name + ".stats")):
+                cur[k] = val
+                if len(cur) == 6:
+                    frames.append(all(cur[c + "MIN"] == cur[c + "MAX"] for c in "YUV"))
+                    cur = {}
+            sums = {l.rsplit(",", 1)[-1].strip() for l in read(out, name + ".md5").splitlines() if l and not l.startswith("#")}
+            if kind in IMAGES and (not frames or frames[0]):
+                print("%s: %s %s, every pixel the same" % (path, kind, "of no frame" if not frames else "image"))
+            elif kind not in IMAGES and len(sums) < 2:
+                print("%s: %s with %d frames, %s" % (path, kind, len(frames), "all the same" if frames else "none decoded"))
+        elif "audio" in streams:
+            peaks = re.findall(r"Peak_level=(\S+)", read(out, name + ".astats"))
+            peak = peaks[-1] if peaks else "-inf"
+            if peak in ("-inf", "nan") or float(peak) < -90:
+                print("%s: %s audio is silent (peak %s dB)" % (path, kind, peak))
+
+
+if len(sys.argv) > 2 and sys.argv[1] == "extract":
+    extract(json.load(sys.stdin), sys.argv[2])
+elif len(sys.argv) > 2 and sys.argv[1] == "verdict":
+    verdict(sys.argv[2])
+else:
+    job = json.load(sys.stdin)
+    print(json.dumps(shape(job.get("output")), ensure_ascii=False))
