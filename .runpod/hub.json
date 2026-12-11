@@ -1,0 +1,21 @@
+{
+    "title": "WhisperX Worker",
+    "description": "Speech transcription with word-level timestamps and speaker diarization using WhisperX",
+    "type": "serverless",
+    "category": "audio",
+    "iconUrl": "https://blog.madiator.com/pictures/favicon.png",
+    "tags": [
+        "speech-to-text",
+        "transcription",
+        "whisper",
+        "diarization",
+        "audio",
+        "speaker identification"
+    ],
+    "config": {
+        "runsOn": "GPU",
+        "containerDiskInGb": 30,
+        "gpuIds": "ADA_48_PRO",
+        "allowedCudaVersions": ["12.7", "12.6", "12.5", "12.4", "12.3"]
+    }
+}

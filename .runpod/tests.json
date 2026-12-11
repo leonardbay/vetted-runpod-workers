@@ -1,0 +1,24 @@
+{
+    "tests": [
+        {
+            "name": "basic_test",
+            "input": {
+                "audio_file": "https://example.com/audio/sample.mp3",
+                "language": "id",
+                "batch_size": 32,
+                "temperature": 0.2,
+                "align_output": true,
+                "custom_align_model": "panjiariputra/indonesian-xlsr_53-LARGE-4gram",
+                "min_speakers": 2,
+                "max_speakers": 5,
+                "debug": true
+            },
+            "timeout": 10000
+        }
+    ],
+    "config": {
+        "gpuTypeId": "NVIDIA L40S",
+        "gpuCount": 1,
+        "allowedCudaVersions": ["12.7", "12.6", "12.5", "12.4", "12.3"]
+    }
+}
