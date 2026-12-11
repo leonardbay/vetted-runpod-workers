@@ -8,3 +8,6 @@ test-data/
 # measurement this deployment exists to produce -- see serverless/runpod/README.md).
 # Does not reopen test-data/ or *.gguf generally.
 !serverless/runpod/model.gguf
+UPSTREAM
+VETTED.md
+!requirements.lock

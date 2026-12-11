@@ -45,7 +45,7 @@
 # Global build arg (declared before the first FROM so a FROM line can use it). The
 # runtime is CUDA `base` + libcublas-12-4, not the full `-runtime-` image: see the root
 # Dockerfile.
-ARG REFLEX_RUNTIME_BASE=nvidia/cuda:12.4.1-base-ubuntu22.04
+ARG REFLEX_RUNTIME_BASE=nvidia/cuda:12.4.1-base-ubuntu22.04@sha256:0f6bfcbf267e65123bcc2287e2153dedfc0f24772fb5ce84afe16ac4b2fada95
 # Compliance bundle (docs/compliance/README.md): 1 writes the SBOMs, third-party
 # licenses, pip and apt package lists, base image names and the baked model's sha256
 # to /usr/share/reflex/compliance/ (a few hundred KB; nothing runs at worker start).
@@ -53,7 +53,8 @@ ARG REFLEX_RUNTIME_BASE=nvidia/cuda:12.4.1-base-ubuntu22.04
 # reads these files, and the Hub build takes no build args. 0 skips the extra stage.
 ARG COMPLIANCE_BUNDLE=1
 
-FROM nvidia/cuda:12.4.1-devel-ubuntu22.04 AS builder
+FROM nvidia/cuda:12.4.1-devel-ubuntu22.04@sha256:da6791294b0b04d7e65d87b7451d6f2390b4d36225ab0701ee7dfec5769829f5 AS builder
+RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources; do [ ! -f "$f" ] || sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/20261211T161600Z/#; s#https?://(deb|security)\.debian\.org/debian-security/?#http://snapshot.debian.org/archive/debian-security/20261211T161600Z/#; s#https?://deb\.debian\.org/debian/?#http://snapshot.debian.org/archive/debian/20261211T161600Z/#' "$f"; done && { [ ! -d /etc/apt/apt.conf.d ] || echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99vetted-snapshot; }
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl build-essential ca-certificates \
@@ -98,6 +99,7 @@ RUN cargo install --locked cargo-cyclonedx@0.5.9 \
     && rustc --version > /compliance/rustc-version
 
 FROM ${REFLEX_RUNTIME_BASE} AS runtime
+RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources; do [ ! -f "$f" ] || sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/20261211T161600Z/#; s#https?://(deb|security)\.debian\.org/debian-security/?#http://snapshot.debian.org/archive/debian-security/20261211T161600Z/#; s#https?://deb\.debian\.org/debian/?#http://snapshot.debian.org/archive/debian/20261211T161600Z/#' "$f"; done && { [ ! -d /etc/apt/apt.conf.d ] || echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99vetted-snapshot; }
 
 # The only CUDA library these binaries load besides the driver: cuBLAS
 # (libcublas.so.12 + libcublasLt.so.12).
@@ -115,6 +117,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-pip curl ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && pip3 install --no-cache-dir runpod==1.12.0 numpy==2.2.6
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /usr/bin/python3 ] || { echo "vetted: /usr/bin/python3 is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /usr/bin/python3 -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /usr/bin/python3 -m pip install --no-cache-dir --no-deps --require-hashes --force-reinstall -r /vetted/requirements.lock; \
+    else uv pip install --python /usr/bin/python3 --break-system-packages --no-deps --require-hashes --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match --force-reinstall -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 
 COPY --from=builder /build/target/release/reflex /usr/local/bin/reflex
 COPY --from=builder /build/sidecar/openai-adapter/target/release/reflex-openai-adapter /usr/local/bin/reflex-openai-adapter
@@ -140,7 +148,7 @@ COPY --from=builder /build/sidecar/openai-adapter/target/release/reflex-openai-a
 # network test), so it is a known-resolvable URL, not a filename guess. If the model
 # is ever changed, re-verify the new URL rather than trusting a filename match alone.
 RUN mkdir -p /models && curl -fSL \
-    "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf" \
+    "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf" \
     -o /models/model.gguf
 ENV GGUF_PATH=/models/model.gguf
 # The baked model's id in the hub.json MODEL dropdown. Picking it (the default)
