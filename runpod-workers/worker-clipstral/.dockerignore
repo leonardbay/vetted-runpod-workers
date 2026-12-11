@@ -7,3 +7,6 @@ model
 *.tar.gz
 *.zip
 benchmark-results*.json
+UPSTREAM
+VETTED.md
+!requirements.lock
