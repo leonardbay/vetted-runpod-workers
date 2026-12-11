@@ -90,7 +90,8 @@ tools/vet <listing-id>
    RunPod's first start of the image. When lanGPU refuses for its RunPod daily or monthly cap,
    the worker is marked "local OK, RunPod pending: cap" and every later `tools/vet` skips RunPod until
    `$VET_STATE/runpod-capped` is removed; `--runpod-pending <why>` skips it the same way for another reason (e.g.
-   Docker Hub down) and marks the worker "local OK, RunPod pending: <why>";
+   Docker Hub down) and marks the worker "local OK, RunPod pending: <why>"; `--no-runpod-jobs <why>` makes it
+   available but sends no job (e.g. a worker that downloads its model at start) and marks it the same way;
 7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool; URLs, registry addresses and cost figures
    in quoted errors and logs replaced) and the worker's row below, the run record to `VET_RUNS`, and commits;
 8. deletes the endpoint (with its RunPod twin), the registry tag and the local image, unless the folder is in
