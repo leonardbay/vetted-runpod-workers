@@ -2,9 +2,9 @@
 # Pinned for reproducibility. SanaPipeline is in diffusers.
 
 # Core deps
-torch==2.6.0
-torchvision==0.21.0
---extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.7.1
+torchvision==0.22.1
+--extra-index-url https://download.pytorch.org/whl/cu128
 
 # Diffusers (SanaPipeline added in 0.33.0)
 diffusers==0.37.1
