@@ -1,6 +1,6 @@
 # kodxana/qwen-image-2.1-worker: vetted
 
-Status: local OK, RunPod pending: cap
+Status: works as-is
 
 RunPod Hub listing Qwen-Image-2.1 (`cmufd7f7n000007l3c1drc04j`), release v.0.0.1 = [164c9cd](https://github.com/kodxana/qwen-image-2.1-worker/commit/164c9cdb1a2eebf8dd2d69d55b0d697d4a23b33f) of 2026-09-24T10:03:43Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -35,9 +35,9 @@ Endpoint: pool AMPERE_80, 60 GB container disk, workers 0 to 1, idle 5 s.
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| text_to_image_smoke | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 13.5 s | 0.4 s |  | {"model": "Qwen/Qwen-Image-2.1", "revision": "790c92633540aa0cb11d9abf19eb46d861714758", "inference_seconds": 0.366, "parameters": {"num_inference_steps": 4, "true_cfg_scale": 1.0, "output_resolution": 1024, "use_kv_cache": true}, "images": [{"mime_type": "image/jpeg", "width": 512, "height": 512, "seed": 42, "image_base64": "<jpeg 512x512, 23 KB>"}]} |
-| transparent_png_smoke | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 10.6 s | 1 s | 31.6 GB | {"model": "Qwen/Qwen-Image-2.1", "revision": "790c92633540aa0cb11d9abf19eb46d861714758", "inference_seconds": 0.926, "parameters": {"num_inference_steps": 4, "true_cfg_scale": 1.0, "output_resolution": 1024, "use_kv_cache": true}, "images": [{"mime_type": "image/png", "width": 512, "height": 512, "seed": 42, "image_base64": "<png 512x512, 211 KB>"}]} |
-| reference_edit_smoke | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 12.8 s | 1 s | 32.3 GB | {"model": "Qwen/Qwen-Image-2.1", "revision": "790c92633540aa0cb11d9abf19eb46d861714758", "inference_seconds": 0.963, "parameters": {"num_inference_steps": 4, "true_cfg_scale": 1.0, "output_resolution": 512, "use_kv_cache": true}, "images": [{"mime_type": "image/jpeg", "width": 512, "height": 512, "seed": 42, "image_base64": "<jpeg 512x512, 13 KB>"}]} |
+| text_to_image_smoke | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 10.9 s | 1 s | 31.3 GB | {"model": "Qwen/Qwen-Image-2.1", "revision": "790c92633540aa0cb11d9abf19eb46d861714758", "inference_seconds": 0.883, "parameters": {"num_inference_steps": 4, "true_cfg_scale": 1.0, "output_resolution": 1024, "use_kv_cache": true}, "images": [{"mime_type": "image/jpeg", "width": 512, "height": 512, "seed": 42, "image_base64": "<jpeg 512x512, 23 KB>"}]} |
+| transparent_png_smoke | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 11.1 s | 0.5 s | 31.6 GB | {"model": "Qwen/Qwen-Image-2.1", "revision": "790c92633540aa0cb11d9abf19eb46d861714758", "inference_seconds": 0.44, "parameters": {"num_inference_steps": 4, "true_cfg_scale": 1.0, "output_resolution": 1024, "use_kv_cache": true}, "images": [{"mime_type": "image/png", "width": 512, "height": 512, "seed": 42, "image_base64": "<png 512x512, 211 KB>"}]} |
+| reference_edit_smoke | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 11.3 s | 1 s | 32.2 GB | {"model": "Qwen/Qwen-Image-2.1", "revision": "790c92633540aa0cb11d9abf19eb46d861714758", "inference_seconds": 0.953, "parameters": {"num_inference_steps": 4, "true_cfg_scale": 1.0, "output_resolution": 512, "use_kv_cache": true}, "images": [{"mime_type": "image/jpeg", "width": 512, "height": 512, "seed": 42, "image_base64": "<jpeg 512x512, 13 KB>"}]} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -45,8 +45,9 @@ lanGPU counts the start of a RunPod job (worker start, image pull, model load) i
 
 | Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| text_to_image_smoke | COMPLETED | RunPod AMPERE_80 | 0 s | 224.5 s |  | {"inference_seconds": 1.415, "model": "Qwen/Qwen-Image-2.1", "revision": "790c92633540aa0cb11d9abf19eb46d861714758", "images": [{"height": 512, "mime_type": "image/jpeg", "seed": 42, "width": 512, "image_base64": "<jpeg 512x512, 24 KB>"}], "parameters": {"num_inference_steps": 4, "output_resolution": 1024, "true_cfg_scale": 1, "use_kv_cache": true}} |
-| transparent_png_smoke | COMPLETED | RunPod AMPERE_80 | 0 s | 224.3 s |  | {"inference_seconds": 0.704, "model": "Qwen/Qwen-Image-2.1", "revision": "790c92633540aa0cb11d9abf19eb46d861714758", "images": [{"height": 512, "mime_type": "image/png", "seed": 42, "width": 512, "image_base64": "<png 512x512, 211 KB>"}], "parameters": {"num_inference_steps": 4, "output_resolution": 1024, "true_cfg_scale": 1, "use_kv_cache": true}} |
+| text_to_image_smoke | COMPLETED | RunPod AMPERE_80 | 0 s | 32.3 s |  | {"inference_seconds": 1.397, "model": "Qwen/Qwen-Image-2.1", "revision": "790c92633540aa0cb11d9abf19eb46d861714758", "images": [{"height": 512, "mime_type": "image/jpeg", "seed": 42, "width": 512, "image_base64": "<jpeg 512x512, 24 KB>"}], "parameters": {"num_inference_steps": 4, "output_resolution": 1024, "true_cfg_scale": 1, "use_kv_cache": true}} |
+| transparent_png_smoke | COMPLETED | RunPod AMPERE_80 | 0 s | 42.9 s |  | {"inference_seconds": 1.495, "model": "Qwen/Qwen-Image-2.1", "revision": "790c92633540aa0cb11d9abf19eb46d861714758", "images": [{"height": 512, "mime_type": "image/png", "seed": 42, "width": 512, "image_base64": "<png 512x512, 211 KB>"}], "parameters": {"num_inference_steps": 4, "output_resolution": 1024, "true_cfg_scale": 1, "use_kv_cache": true}} |
+| reference_edit_smoke | COMPLETED | RunPod AMPERE_80 | 0 s | 42.8 s |  | {"inference_seconds": 2.496, "model": "Qwen/Qwen-Image-2.1", "revision": "790c92633540aa0cb11d9abf19eb46d861714758", "images": [{"height": 512, "mime_type": "image/jpeg", "seed": 42, "width": 512, "image_base64": "<jpeg 512x512, 14 KB>"}], "parameters": {"num_inference_steps": 4, "output_resolution": 512, "true_cfg_scale": 1, "use_kv_cache": true}} |
 
 ## Files changed from upstream
 
@@ -64,4 +65,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Qwen-Image-2.1](https://console.runpod.io/hub/kodxana/qwen-image-2.1-worker) | [kodxana/qwen-image-2.1-worker](kodxana/qwen-image-2.1-worker/VETTED.md) | v.0.0.1 (`164c9cd`) | local OK, RunPod pending: cap | COMPLETED 3/3 | pending: cap | 2026-12-11 | -->
+<!-- vet-row: | [Qwen-Image-2.1](https://console.runpod.io/hub/kodxana/qwen-image-2.1-worker) | [kodxana/qwen-image-2.1-worker](kodxana/qwen-image-2.1-worker/VETTED.md) | v.0.0.1 (`164c9cd`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 | -->
