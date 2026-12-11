@@ -4,6 +4,8 @@ Status: works as-is
 
 RunPod Hub listing Faster Whisper (`cm9lyjrtw000008l287aodn4t`), release 1.0.10 = [bd500dc](https://github.com/runpod-workers/worker-faster_whisper/commit/bd500dc88f3828b4a03252473684059aa1b5b41c) of 2025-05-09T08:14:17Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
+Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays under it. Our additions in this folder are MIT, as the repository's LICENSE.
+
 ## Changes and why
 - Model revisions pinned (`src/model_pins.py`): the build downloads each of the ten models at the revision a build of
   1.0.10 fetched on 2026-12-11 (each model repository's `main` then), and `predict.py` loads that snapshot from the
@@ -25,7 +27,7 @@ RunPod Hub listing Faster Whisper (`cm9lyjrtw000008l287aodn4t`), release 1.0.10 
 | Python | 3.10.12 (/usr/bin/python3.10) | the image |
 | CUDA floor | minCudaVersion 12.3 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.3) and torch's CUDA build (-) |
 | build time | SOURCE_DATE_EPOCH 1746778457 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/runpod-workers/worker-faster_whisper:bd500dc` `sha256:c4b7228e43011248bc48f9075b16259f1291e9784de5fdebf792f6c919cf38c4`: 18.3 GB as zstd layers, 37.5GB unpacked with its layers | tools/vet |
+| image | `vetted/runpod-workers/worker-faster_whisper:bd500dc` `sha256:7c735ac49bb919406ff2297ccc393de970c0a78a0a800d4f6d339fe559d53eba`: 18.3 GB as zstd layers, 37.5GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -33,7 +35,7 @@ Endpoint: pool ADA_24, 20 GB container disk, workers 0 to 1, idle 5 s.
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| basic_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 2.9 s | 14.8 s | 2.6 GB | {"detected_language": "en", "transcription": "Four score and seven years ago, our fathers brought forth on this continent a new nation, conceived in liberty and dedicated to the proposition that all men are created equal.", "translation": null, "device": "cuda", "model": "turbo", "segments": [{"id": 1, "seek": 0, "start": 0.0, "end": 5.22, "text": " Four score and seven years ago, our fathers brought forth on this continent a new nation,", "temperature": 0.0, "avg_logprob": -0.09303042763157894, "compression_ratio": 1.3888888888888888, "no_speech_prob": 0.0, "tokens": "<list of 20 int>"}, {"id": 2, "seek": 0, "start": 5.68, "end": 9.82, "text": " conceived in liberty and dedicated to the pro |
+| basic_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 4.4 s | 11.6 s | 2.6 GB | {"detected_language": "en", "transcription": "Four score and seven years ago, our fathers brought forth on this continent a new nation, conceived in liberty and dedicated to the proposition that all men are created equal.", "translation": null, "device": "cuda", "model": "turbo", "segments": [{"id": 1, "seek": 0, "start": 0.0, "end": 5.22, "text": " Four score and seven years ago, our fathers brought forth on this continent a new nation,", "temperature": 0.0, "avg_logprob": -0.09303042763157894, "compression_ratio": 1.3888888888888888, "no_speech_prob": 0.0, "tokens": "<list of 20 int>"}, {"id": 2, "seek": 0, "start": 5.68, "end": 9.82, "text": " conceived in liberty and dedicated to the pro |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -41,7 +43,18 @@ lanGPU counts the start of a RunPod job (worker start, image pull, model load) i
 
 | Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| basic_test | COMPLETED | RunPod ADA_24 | 0 s | 21.8 s |  | {"detected_language": "en", "device": "cuda", "model": "turbo", "transcription": "Four score and seven years ago, our fathers brought forth on this continent a new nation, conceived in liberty and dedicated to the proposition that all men are created equal.", "translation": null, "segments": [{"avg_logprob": -0.09313322368421052, "compression_ratio": 1.3888888888888888, "end": 5.22, "id": 1, "no_speech_prob": 0, "seek": 0, "start": 0, "temperature": 0, "text": " Four score and seven years ago, our fathers brought forth on this continent a new nation,", "tokens": "<list of 20 int>"}, {"avg_logprob": -0.09313322368421052, "compression_ratio": 1.3888888888888888, "end": 9.82, "id": 2, "no_speec |
+| basic_test | COMPLETED | RunPod ADA_24 | 0 s | 21.5 s |  | {"detected_language": "en", "device": "cuda", "model": "turbo", "transcription": "Four score and seven years ago, our fathers brought forth on this continent a new nation, conceived in liberty and dedicated to the proposition that all men are created equal.", "translation": null, "segments": [{"avg_logprob": -0.09313322368421052, "compression_ratio": 1.3888888888888888, "end": 5.22, "id": 1, "no_speech_prob": 0, "seek": 0, "start": 0, "temperature": 0, "text": " Four score and seven years ago, our fathers brought forth on this continent a new nation,", "tokens": "<list of 20 int>"}, {"avg_logprob": -0.09313322368421052, "compression_ratio": 1.3888888888888888, "end": 9.82, "id": 2, "no_speec |
+
+## Files changed from upstream
+
+- `builder/fetch_models.py`
+- `Dockerfile`
+- `.runpod/hub.json`
+- `.runpod/tests.json`
+- `src/predict.py`
+- `test_input.json`
+
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `src/model_pins.py`, `UPSTREAM`, `VETTED.md`, `VETTED.md.new`.
 
 ## Open points
 
