@@ -1,0 +1,12 @@
+{
+  "title": "Wan2.2 TI2V Serverless",
+  "description": "Wan2.2 text+image-to-video serverless worker with LoRA support (ComfyUI workflow).",
+  "type": "serverless",
+  "category": "video",
+  "config": {
+    "minCudaVersion": "12.8",
+    "runsOn": "GPU",
+    "containerDiskInGb": 40,
+    "jobTimeoutSec": 3600
+  }
+}

@@ -13,7 +13,7 @@ SNAPSHOT_MARK = "snapshot.ubuntu.com"
 def instructions(lines):
     out, i = [], 0
     while i < len(lines):
-        text = lines[i].strip()
+        text = lines[i].strip().lstrip("\ufeff")
         if not text or text.startswith("#"):
             i += 1
             continue
@@ -21,7 +21,7 @@ def instructions(lines):
         while body.rstrip().endswith("\\") and i + 1 < len(lines):
             i += 1
             body = body.rstrip()[:-1] + " " + lines[i].rstrip("\n")
-        kw = body.split(None, 1)[0].upper()
+        kw = body.lstrip("\ufeff").split(None, 1)[0].upper()
         for tag in HEREDOC_RE.findall(body) if kw in ("RUN", "COPY", "ADD") else []:
             while i + 1 < len(lines) and lines[i + 1].strip() != tag:
                 i += 1
@@ -134,7 +134,7 @@ def lock_lines(python, force):
         "COPY requirements.lock %s\n" % LOCK_MARK,
         "RUN [ -x %s ] || { echo \"vetted: %s is not installed at this point; move the vetted lines below the step that installs it\" >&2; exit 1; } && \\\n" % (python, python),
         "    if %s -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 %s -m pip install --no-cache-dir --no-deps --require-hashes%s -r %s; \\\n" % (python, python, reinstall, LOCK_MARK),
-        "    else uv pip install --python %s --break-system-packages --no-deps --require-hashes%s -r %s; fi && \\\n" % (python, reinstall, LOCK_MARK),
+        "    else uv pip install --python %s --break-system-packages --no-deps --require-hashes --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match%s -r %s; fi && \\\n" % (python, reinstall, LOCK_MARK),
         "    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\\\]+).*/\\1/p' %s > /vetted/constraints.txt\n" % LOCK_MARK,
         "ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt\n",
     ]

@@ -83,26 +83,33 @@ tools/vet <listing-id>
    `vetted/<owner>/<repo>:<upstream short commit>` to lanGPU's registry and checks the image: installed versions
    against the lock, the number of Pythons, PyTorch's CUDA build, the CUDA floor, model downloads without a revision;
 5. creates the lanGPU endpoint `vetted-<owner>-<repo>` (pool, disk and env from hub.json and tests.json, the CUDA
-   floor, workers 0 to 1, idle 5 s) and sends every `tests.json` input with `policy.cloud: never`;
+   floor, workers 0 to 1, idle 5 s, as long to start as the longest `tests.json` timeout and at least 600 s) and sends
+   every `tests.json` input with `policy.cloud: never`;
 6. when all of them completed: Make available on RunPod (`POST /v2/serverless/<id>/runpod/prepare`) and the same inputs
    one at a time with `policy.cloud: force` (`--no-runpod` skips this), so only the first carries the reserve for
    RunPod's first start of the image. When lanGPU refuses for its RunPod daily or monthly cap,
    the worker is marked "local OK, RunPod pending: cap" and every later `tools/vet` skips RunPod until
-   `$VET_STATE/runpod-capped` is removed;
+   `$VET_STATE/runpod-capped` is removed; `--runpod-pending <why>` skips it the same way for another reason (e.g.
+   Docker Hub down) and marks the worker "local OK, RunPod pending: <why>";
 7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool) and the worker's row below, the run record
    to `VET_RUNS`, and commits;
 8. deletes the endpoint (with its RunPod twin), the registry tag and the local image, unless the folder is in
-   `VET_KEEP`.
+   `VET_KEEP`; when the RunPod step is pending or Make available failed, only the local image goes, so the RunPod
+   step can be done later.
 
 When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
 folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet keeps that section), and run
-`tools/vet <listing-id>` again: it continues from what is there. Workers that need more GPU or disk than the local
-GPUs have are built and pinned only, and marked "not runnable locally".
+`tools/vet <listing-id>` again: it continues from what is there. Workers that need more GPU than the local GPUs have
+are built, pinned and made available on RunPod (their endpoint and twin stay), but no job is sent: they are marked
+"not runnable locally" and run on RunPod by hand. Workers whose container disk is over `VET_MAX_BUILD_GB` are not
+built.
 
 Other tools:
 
 - `tools/lock <folder>`: regenerates `requirements.lock` from `requirements.lock.in` in a throwaway container: pins
   with a local version (`+cu128`) are hashed from the PyTorch index, the rest from PyPI; a pin without a hash fails.
+  Source archives are built for their metadata with setuptools below 81, the last with `pkg_resources`, which older
+  `setup.py` files import.
 - `tools/bump <folder> <name>==<version> …`: changes pins in `requirements.lock.in` (e.g. a deliberate PyTorch) and relocks.
 - `tools/update-from-upstream <folder> <tag>`: `git subtree pull --squash`es a newer release; then `tools/vet` again.
 - `tools/status`: rebuilds the status table and the list of workers without a licence from every `VETTED.md` and
@@ -129,9 +136,18 @@ repository.
 
 <!-- nolicense:begin -->
 - [abhishek02git/qwen-image-edit-runpod](https://github.com/abhishek02git/qwen-image-edit-runpod) (`abhishek02git/qwen-image-edit-runpod`)
+- [adalouslife/anonimlifeforlife](https://github.com/adalouslife/anonimlifeforlife) (`adalouslife/anonimlifeforlife`)
 - [ashwinsreedhar28/worker-decide](https://github.com/ashwinsreedhar28/worker-decide) (`ashwinsreedhar28/worker-decide`)
 - [ChStark/glm-ocr-runpod](https://github.com/ChStark/glm-ocr-runpod) (`chstark/glm-ocr-runpod`)
+- [Clication/runpod-serverless-apisr-upscaler](https://github.com/Clication/runpod-serverless-apisr-upscaler) (`clication/runpod-serverless-apisr-upscaler`)
+- [ELABS-AI/sana-runpod-worker](https://github.com/ELABS-AI/sana-runpod-worker) (`elabs-ai/sana-runpod-worker`)
+- [Eximius-Labs/ember](https://github.com/Eximius-Labs/ember) (`eximius-labs/ember`)
+- [Eximius-Labs/tremor-g1](https://github.com/Eximius-Labs/tremor-g1) (`eximius-labs/tremor-g1`)
+- [Eximius-Labs/tremor](https://github.com/Eximius-Labs/tremor) (`eximius-labs/tremor`)
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
+- [runpod-workers/astabrief](https://github.com/runpod-workers/astabrief) (`runpod-workers/astabrief`)
+- [runpod-workers/deep-cogito-cogito-671b-v2.1-FP8](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) (`runpod-workers/deep-cogito-cogito-671b-v2.1-fp8`)
+- [runpod-workers/worker-clipstral](https://github.com/runpod-workers/worker-clipstral) (`runpod-workers/worker-clipstral`)
 <!-- nolicense:end -->
 
 ## Status
@@ -140,11 +156,25 @@ repository.
 | Listing | Folder | Release | Status | Local run | RunPod run | Vetted |
 |---|---|---|---|---|---|---|
 | [Qwen Image Edit](https://console.runpod.io/hub/abhishek02git/qwen-image-edit-runpod) | [abhishek02git/qwen-image-edit-runpod](abhishek02git/qwen-image-edit-runpod/VETTED.md) | v1.0.5 (`d14f43b`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Anonimlifeforlife](https://console.runpod.io/hub/adalouslife/anonimlifeforlife) | [adalouslife/anonimlifeforlife](adalouslife/anonimlifeforlife/VETTED.md) | v.1.7.1 (`d0a76e3`) | not runnable locally: CPU listing: lanGPU runs GPU endpoints (built and pinned) | - | - | 2026-12-11 |
 | [Clef-flash Decisions](https://console.runpod.io/hub/ashwinsreedhar28/worker-decide) | [ashwinsreedhar28/worker-decide](ashwinsreedhar28/worker-decide/VETTED.md) | v0.1.0 (`ce5017b`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
+| [Wan2.2 TI2V Serverless](https://console.runpod.io/hub/averystormknight-hue/Wan22-t2v-runpod) | [averystormknight-hue/wan22-t2v-runpod](averystormknight-hue/wan22-t2v-runpod/VETTED.md) | v0.1.4 (`81fc204`) | broken: its workflow needs node WanVideoEnhancedBlockSwap, which the ComfyUI-WanVideoWrapper it installs (bf1d77f) lacks | FAILED | - | 2026-12-11 |
 | [MiniGPT4 RunPod](https://console.runpod.io/hub/azzarett/MiniGPT4-RunPod) | [azzarett/minigpt4-runpod](azzarett/minigpt4-runpod/VETTED.md) | v2.0.1 (`b5055ac`) | fixed | COMPLETED 1/1 | skipped (--no-runpod) | 2026-12-11 |
+| [TokenSpeed](https://console.runpod.io/hub/cannibal3004/worker-tokenspeed) | [cannibal3004/worker-tokenspeed](cannibal3004/worker-tokenspeed/VETTED.md) | v0.1.3 (`b49d1c3`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod: not made available) | - | - | 2026-12-11 |
 | [GLM-OCR Serverless](https://console.runpod.io/hub/ChStark/glm-ocr-runpod) | [chstark/glm-ocr-runpod](chstark/glm-ocr-runpod/VETTED.md) | v2.0.1 (`1194451`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [APISR and Real-CUGAN 4x Anime Upscaler](https://console.runpod.io/hub/Clication/runpod-serverless-apisr-upscaler) | [clication/runpod-serverless-apisr-upscaler](clication/runpod-serverless-apisr-upscaler/VETTED.md) | 0.0.8 (`d9ddd6e`) | works as-is | COMPLETED 9/9 | COMPLETED 9/9 | 2026-12-11 |
+| [Sana 0.6B Text-to-Image](https://console.runpod.io/hub/ELABS-AI/sana-runpod-worker) | [elabs-ai/sana-runpod-worker](elabs-ai/sana-runpod-worker/VETTED.md) | v1.0.3 (`15a568d`) | local OK, RunPod pending: Docker Hub API down | COMPLETED 2/2 | pending: Docker Hub API down | 2026-12-11 |
+| [Ember — thermal embedding](https://console.runpod.io/hub/Eximius-Labs/ember) | [eximius-labs/ember](eximius-labs/ember/VETTED.md) | v0.1.1 (`159bd50`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
+| [Tremor — motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor) | [eximius-labs/tremor](eximius-labs/tremor/VETTED.md) | v0.1.0 (`fb7249f`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
+| [Tremor-G1 — Unitree G1 motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor-g1) | [eximius-labs/tremor-g1](eximius-labs/tremor-g1/VETTED.md) | v0.1.0 (`480cf42`) | local OK, RunPod pending: Docker Hub API down; it downloads its model at start | COMPLETED 2/2 | pending: Docker Hub API down; it downloads its model at start | 2026-12-11 |
 | [Qwen-Image-2.1](https://console.runpod.io/hub/kodxana/qwen-image-2.1-worker) | [kodxana/qwen-image-2.1-worker](kodxana/qwen-image-2.1-worker/VETTED.md) | v.0.0.1 (`164c9cd`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | fixed | COMPLETED 1/1 | FAILED | 2026-12-11 |
+| [vLLM - DeepCogito Cogito-671B-V2.1-FP8](https://console.runpod.io/hub/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) | [runpod-workers/deep-cogito-cogito-671b-v2.1-fp8](runpod-workers/deep-cogito-cogito-671b-v2.1-fp8/VETTED.md) | v1.0.0 (`71b36e4`) | not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built, pinned, on Docker Hub; RunPod run at the end) | - | made available on HOPPER_141; no job sent, RunPod run at the end | 2026-12-11 |
+| [Automatic1111 Stable Diffusion web UI](https://console.runpod.io/hub/runpod-workers/worker-a1111) | [runpod-workers/worker-a1111](runpod-workers/worker-a1111/VETTED.md) | 1.0.6 (`022c309`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Mistral Multimodal Embed 1B (Clipstral)](https://console.runpod.io/hub/runpod-workers/worker-clipstral) | [runpod-workers/worker-clipstral](runpod-workers/worker-clipstral/VETTED.md) | v1.0.0 (`493e95f`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
+| [ComfyUI](https://console.runpod.io/hub/runpod-workers/worker-comfyui) | [runpod-workers/worker-comfyui](runpod-workers/worker-comfyui/VETTED.md) | 5.11.0 (`b7574c8`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Faster Whisper](https://console.runpod.io/hub/runpod-workers/worker-faster_whisper) | [runpod-workers/worker-faster_whisper](runpod-workers/worker-faster_whisper/VETTED.md) | 1.0.10 (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | fixed | COMPLETED 1/1 | not run: Make available failed | 2026-12-11 |
 | [Infinity Embedding](https://console.runpod.io/hub/runpod-workers/worker-infinity-embedding) | [runpod-workers/worker-infinity-embedding](runpod-workers/worker-infinity-embedding/VETTED.md) | 1.1.4 (`8ef2eed`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 <!-- status:end -->
