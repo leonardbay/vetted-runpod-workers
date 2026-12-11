@@ -1,6 +1,6 @@
 # averystormknight-hue/Wan22-t2v-runpod: vetted
 
-Status: not runnable locally: no .runpod/tests.json to run (built and pinned)
+Status: broken: the local run of tests.json failed
 
 RunPod Hub listing Wan2.2 TI2V Serverless (`cmk244y79000002l53g26ebwx`), release v0.1.4 = [81fc204](https://github.com/averystormknight-hue/Wan22-t2v-runpod/commit/81fc2044fd09760ace2382341ecb9ca0f019d047) of 2026-01-16T14:16:59Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -32,16 +32,20 @@ Upstream licence: Apache-2.0, kept as brought in (LICENSE); the worker's code st
 |---|---|---|
 | base image | `nvidia/cuda:12.1.1-runtime-ubuntu22.04@sha256:8bbc6e304b193e84327fa30d93eea70ec0213b808239a46602a919a479a73b12` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
-| Python packages | requirements.lock: 178 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v0.1.4 with only the base image and apt pinned, 2026-12-11 11:16:57 ET |
+| Python packages | requirements.lock: 180 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v0.1.4 with only the base image and apt pinned, 2026-12-11 13:18:37 ET |
 | Python | 3.10.12 (/usr/bin/python3.10) | the image |
-| PyTorch | 2.4.1+cu121 (CUDA 12.1) | requirements.lock or the base image |
-| CUDA floor | minCudaVersion 12.1 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.1) and torch's CUDA build (12.1) |
+| PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.1) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1768573019 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/averystormknight-hue/wan22-t2v-runpod:81fc204` `sha256:5f562666f1cf53de2472963250191394bbdcc9beedef6b8c1cf35278dd472b68`: 4.4 GB as zstd layers, 13.3GB unpacked with its layers | tools/vet |
+| image | `vetted/averystormknight-hue/wan22-t2v-runpod:81fc204` `sha256:be70445d8c5f8c3854845268329cec0dda56f70e6b1957dd2acfe08fcc99880e`: 5.3 GB as zstd layers, 15.7GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-no .runpod/tests.json to run
+Endpoint: pool ADA_24, 40 GB container disk, workers 0 to 1, idle 5 s.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| ti2v_480x480_17_frames | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1484.3 s | 10.5 s | 0.5 GB | Failed to submit prompt to ComfyUI: 400 Client Error: Bad Request for url: http://127.0.0.1:8188/prompt |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -52,12 +56,14 @@ not run: the local run did not complete
 Each changed file that can hold a comment says so at its top and points here; for the others (JSON) this list is the notice.
 
 - `Dockerfile`
+- `entrypoint.sh`
 - `.runpod/hub.json`
+- `workflows/wan22_ti2v_api.json`
 
-Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `.runpod/tests.json`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-- torch 2.4.1+cu121 is built for CUDA 12.1: Blackwell GPUs (sm_120) need a CUDA 12.8+ build
+- the local run of ti2v_480x480_17_frames ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"27cd688a-fa69-40dc-961e-635b7452663d\", \"message\": \"Handler output: {'error': 'Failed to submit prompt to ComfyUI: 400 Client Error: Bad Request for url: <url>'}\", \"level\": \"DEBUG\"}","source":"container","ts":"2026-12-11T18:52:13.986648477Z"} data: {"line":"{\"requestId\": \"27cd688a-fa69-40dc-961e-635b7452663d\", \"message\": \"run_job return: {'error': 'F
 
-<!-- vet-row: | [Wan2.2 TI2V Serverless](https://console.runpod.io/hub/averystormknight-hue/Wan22-t2v-runpod) | [averystormknight-hue/wan22-t2v-runpod](averystormknight-hue/wan22-t2v-runpod/VETTED.md) | v0.1.4 (`81fc204`) | not runnable locally: no .runpod/tests.json to run (built and pinned) | - | - | 2026-12-11 | -->
+<!-- vet-row: | [Wan2.2 TI2V Serverless](https://console.runpod.io/hub/averystormknight-hue/Wan22-t2v-runpod) | [averystormknight-hue/wan22-t2v-runpod](averystormknight-hue/wan22-t2v-runpod/VETTED.md) | v0.1.4 (`81fc204`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-11 | -->
