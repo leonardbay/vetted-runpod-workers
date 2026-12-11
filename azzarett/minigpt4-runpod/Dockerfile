@@ -1,4 +1,5 @@
-FROM runpod/pytorch:2.0.1-py3.10-cuda11.8.0-devel
+FROM runpod/pytorch:2.0.1-py3.10-cuda11.8.0-devel@sha256:c1e7c6ff4a4e4d164c62d00b96ab3b1e0b81d0d851e6a417bbdd8cb245a129fd
+RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do [ ! -f "$f" ] || sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/20261211T173500Z/#' "$f"; done
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -12,6 +13,12 @@ WORKDIR /app
 
 # Copy and install Python dependencies
 COPY requirements.txt .
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /usr/bin/python ] || { echo "vetted: /usr/bin/python is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /usr/bin/python -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /usr/bin/python -m pip install --no-cache-dir --no-deps --require-hashes -r /vetted/requirements.lock; \
+    else uv pip install --python /usr/bin/python --break-system-packages --no-deps --require-hashes -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 # Copy the rest of the application
