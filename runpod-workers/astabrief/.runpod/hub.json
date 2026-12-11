@@ -9,11 +9,7 @@
     "containerDiskInGb": 60,
     "gpuIds": "ADA_24",
     "gpuCount": 1,
-    "allowedCudaVersions": [
-      "13.0",
-      "13.1",
-      "13.2"
-    ],
+    "minCudaVersion": "13.0",
     "presets": [
       {
         "name": "1x RTX 4090 bf16",
