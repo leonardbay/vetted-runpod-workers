@@ -132,6 +132,9 @@ repository.
 - [adalouslife/anonimlifeforlife](https://github.com/adalouslife/anonimlifeforlife) (`adalouslife/anonimlifeforlife`)
 - [Clication/runpod-serverless-apisr-upscaler](https://github.com/Clication/runpod-serverless-apisr-upscaler) (`clication/runpod-serverless-apisr-upscaler`)
 - [ELABS-AI/sana-runpod-worker](https://github.com/ELABS-AI/sana-runpod-worker) (`elabs-ai/sana-runpod-worker`)
+- [Eximius-Labs/ember](https://github.com/Eximius-Labs/ember) (`eximius-labs/ember`)
+- [Eximius-Labs/tremor-g1](https://github.com/Eximius-Labs/tremor-g1) (`eximius-labs/tremor-g1`)
+- [Eximius-Labs/tremor](https://github.com/Eximius-Labs/tremor) (`eximius-labs/tremor`)
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
 <!-- nolicense:end -->
 
@@ -144,6 +147,7 @@ repository.
 | [Wan2.2 TI2V Serverless](https://console.runpod.io/hub/averystormknight-hue/Wan22-t2v-runpod) | [averystormknight-hue/wan22-t2v-runpod](averystormknight-hue/wan22-t2v-runpod/VETTED.md) | v0.1.4 (`81fc204`) | broken: its workflow needs node WanVideoEnhancedBlockSwap, which the ComfyUI-WanVideoWrapper it installs (bf1d77f) lacks | FAILED | - | 2026-12-11 |
 | [TokenSpeed](https://console.runpod.io/hub/cannibal3004/worker-tokenspeed) | [cannibal3004/worker-tokenspeed](cannibal3004/worker-tokenspeed/VETTED.md) | v0.1.3 (`b49d1c3`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned) | - | not made available: lanGPU refused the endpoint | 2026-12-11 |
 | [APISR and Real-CUGAN 4x Anime Upscaler](https://console.runpod.io/hub/Clication/runpod-serverless-apisr-upscaler) | [clication/runpod-serverless-apisr-upscaler](clication/runpod-serverless-apisr-upscaler/VETTED.md) | 0.0.8 (`d9ddd6e`) | works as-is | COMPLETED 9/9 | COMPLETED 9/9 | 2026-12-11 |
+| [Ember — thermal embedding](https://console.runpod.io/hub/Eximius-Labs/ember) | [eximius-labs/ember](eximius-labs/ember/VETTED.md) | v0.1.1 (`159bd50`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
 | [Qwen-Image-2.1](https://console.runpod.io/hub/kodxana/qwen-image-2.1-worker) | [kodxana/qwen-image-2.1-worker](kodxana/qwen-image-2.1-worker/VETTED.md) | v.0.0.1 (`164c9cd`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Faster Whisper](https://console.runpod.io/hub/runpod-workers/worker-faster_whisper) | [runpod-workers/worker-faster_whisper](runpod-workers/worker-faster_whisper/VETTED.md) | 1.0.10 (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
