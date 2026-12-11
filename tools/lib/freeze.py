@@ -3,6 +3,7 @@ import json
 import os
 import platform
 import re
+import site
 import sys
 import sysconfig
 
@@ -11,8 +12,10 @@ try:
 except ImportError:
     md = None
 
+user_site = site.getusersitepackages()
+search = ([user_site] if os.path.isdir(user_site) else []) + sys.path
 dists, seen = [], set()
-for d in (md.distributions() if md else []):
+for d in (md.distributions(path=search) if md else []):
     name = d.metadata.get("Name")
     if not name:
         continue
