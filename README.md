@@ -96,8 +96,10 @@ tools/vet <listing-id>
 
 When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
 folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet keeps that section), and run
-`tools/vet <listing-id>` again: it continues from what is there. Workers that need more GPU or disk than the local
-GPUs have are built and pinned only, and marked "not runnable locally".
+`tools/vet <listing-id>` again: it continues from what is there. Workers that need more GPU than the local GPUs have
+are built, pinned and made available on RunPod (their endpoint and twin stay), but no job is sent: they are marked
+"not runnable locally" and run on RunPod by hand. Workers whose container disk is over `VET_MAX_BUILD_GB` are not
+built.
 
 Other tools:
 
