@@ -41,6 +41,7 @@ def load_models():
         from huggingface_hub import snapshot_download
         snapshot_download(
             repo_id="meituan-longcat/LongCat-Video",
+            revision="03b55529b1d1d4045f5fbe14d65c8c6e8116b278",
             local_dir=checkpoint_dir,
             local_dir_use_symlinks=False
         )
