@@ -32,7 +32,7 @@ Endpoint: pool AMPERE_16, 20 GB container disk, workers 0 to 1, idle 5 s.
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-Execution includes the first start (pulling the image onto a fresh host).
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
 
 | Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|

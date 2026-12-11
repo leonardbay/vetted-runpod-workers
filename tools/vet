@@ -496,7 +496,7 @@ row="| [$title](https://console.runpod.io/hub/$owner/$repo) | [$folder]($folder/
   fi
   printf '\n## RunPod run (lanGPU, Make available, then policy.cloud force)\n\n'
   if [ ${#runpod_rows[@]} -gt 0 ]; then
-    printf 'Execution includes the first start (pulling the image onto a fresh host).\n\n'
+    printf 'lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.\n\n'
     printf '| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |\n|---|---|---|---|---|---|---|\n'
     printf '%s\n' "${runpod_rows[@]}"
   else
