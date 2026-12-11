@@ -6,6 +6,7 @@
   "iconUrl": "https://raw.githubusercontent.com/LarveyOfficial/waifu2x-runpod/refs/heads/main/.runpod/waifu2x.jpg",
 
   "config": {
+    "minCudaVersion": "12.8",
     "runsOn": "GPU",
     "containerDiskInGb": 20,
 
