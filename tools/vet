@@ -10,7 +10,7 @@ Vets one RunPod Hub listing end to end: brings in the listed commit, pins it, bu
 editing the folder: it continues from what is already there.
 
   --no-runpod            skip the RunPod step
-  --runpod-pending WHY   skip the RunPod step for now: status "local OK, RunPod pending: WHY", endpoint and registry tag kept
+  --runpod-pending WHY   skip the RunPod step for now: status "local OK, RunPod pending: WHY", registry tag kept
   --freeze-from IMAGE    lock the Python versions this image holds, instead of a probe build of the release
   --apt-snapshot TS      the moment apt reads its snapshot archive at (YYYYMMDDTHHMMSSZ); default: VET_APT_SNAPSHOT,
                          else --freeze-from's build time, else now
@@ -641,19 +641,19 @@ cp "$run_dir/VETTED.md" "$vetted"
 
 # --- clean up a worker not in VET_KEEP
 runpod_later=
-case $runpod_state in "pending: "*|"not run: Make available"*|"not run: lanGPU refused Make available"*) [ -z "$endpoint_id" ] || runpod_later=1 ;; esac
-if [ -n "$no_cleanup" ]; then
-  :
-elif [ -n "$too_big" ] || { [ -n "$runpod_later" ] && ! kept "$folder"; }; then
-  docker image rm -f "$push_ref" "$pull_ref" >/dev/null 2>&1 || true
-  [ -z "$runpod_later" ] || log "endpoint $endpoint_id and its registry tag kept for the RunPod step ($runpod_state)"
-elif ! kept "$folder"; then
+case $runpod_state in "pending: "*|"not run: Make available"*|"not run: lanGPU refused Make available"*) runpod_later=1 ;; esac
+[ -z "$too_big" ] || runpod_later=1
+if [ -z "$no_cleanup" ] && ! kept "$folder"; then
   if [ -n "$endpoint_id" ]; then
-    api DELETE "/v2/serverless/$endpoint_id"
-    log "endpoint $endpoint_id deleted: HTTP $API_CODE"
+    api DELETE "/v2/serverless/$endpoint_id?deleteTwin=true"
+    log "endpoint $endpoint_id deleted with its twin: HTTP $API_CODE"
   fi
-  dg=$(registry HEAD "/v2/$(image_name "$folder")/manifests/$short" -I -H 'Accept: application/vnd.oci.image.manifest.v1+json' | tr -d '\r' | sed -n 's/^[Dd]ocker-[Cc]ontent-[Dd]igest: //p') || true
-  [ -n "$dg" ] && registry DELETE "/v2/$(image_name "$folder")/manifests/$dg" -o /dev/null -w "registry tag deleted: HTTP %{http_code}\n" >&2 || true
+  if [ -n "$runpod_later" ]; then
+    log "registry tag kept for the RunPod step later (${runpod_state:-not made available})"
+  else
+    dg=$(registry HEAD "/v2/$(image_name "$folder")/manifests/$short" -I -H 'Accept: application/vnd.oci.image.manifest.v1+json' | tr -d '\r' | sed -n 's/^[Dd]ocker-[Cc]ontent-[Dd]igest: //p') || true
+    [ -n "$dg" ] && registry DELETE "/v2/$(image_name "$folder")/manifests/$dg" -o /dev/null -w "registry tag deleted: HTTP %{http_code}\n" >&2 || true
+  fi
   docker image rm -f "$push_ref" "$pull_ref" >/dev/null 2>&1 || true
 fi
 built_at=$(TZ=UTC date -d "@$epoch" +%Y-%m-%dT%H:%M:%SZ)

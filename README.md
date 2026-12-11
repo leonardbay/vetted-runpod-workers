@@ -95,10 +95,10 @@ tools/vet <listing-id>
    Docker Hub down) and marks the worker "local OK, RunPod pending: <why>";
 7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool) and the worker's row below, the run record
    to `VET_RUNS`, and commits;
-8. deletes the endpoint (with its RunPod twin), the registry tag and the local image, unless the folder is in
-   `VET_KEEP`; when the RunPod step is pending or Make available failed, only the local image goes, so the RunPod
-   step can be done later. Earlier builds of the same listing left dangling in the image store go too (their build
-   time is the upstream commit's, which identifies them).
+8. deletes the endpoint with its RunPod twin (`?deleteTwin=true`), the registry tag and the local image, unless the
+   folder is in `VET_KEEP`; when the RunPod step is still to come (pending, Make available failed, or too big for the
+   local GPUs), the registry tag stays so that step can be done later from the same image. Earlier builds of the same
+   listing left dangling in the image store go too (their build time is the upstream commit's, which identifies them).
 
 When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
 folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet keeps that section), and run
