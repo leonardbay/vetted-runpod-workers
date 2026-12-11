@@ -1,0 +1,32 @@
+FROM runpod/worker-v1-vllm:v2.11.0
+RUN pip install vllm>=0.11.0
+# Setup environment variables
+ARG MODEL_NAME="deepcogito/cogito-671b-v2.1-FP8"
+ARG TOKENIZER_NAME=""
+ARG BASE_PATH="/runpod-volume"
+ARG QUANTIZATION=""
+ARG MODEL_REVISION=""
+ARG TOKENIZER_REVISION=""
+
+ENV MODEL_NAME=$MODEL_NAME \
+    MODEL_REVISION=$MODEL_REVISION \
+    TOKENIZER_NAME=$TOKENIZER_NAME \
+    TOKENIZER_REVISION=$TOKENIZER_REVISION \
+    BASE_PATH=$BASE_PATH \
+    QUANTIZATION=$QUANTIZATION \
+    HF_DATASETS_CACHE="${BASE_PATH}/huggingface-cache/datasets" \
+    HUGGINGFACE_HUB_CACHE="${BASE_PATH}/huggingface-cache/hub" \
+    HF_HOME="/runpod-volume" \
+    HF_HUB_ENABLE_HF_TRANSFER=0 \
+    HF_HUB_DISABLE_PROGRESS_BARS=1
+
+# Copy application code in a separate layer - this will be rebuilt more frequently
+COPY utils.py /src/utils.py
+COPY handler.py /src/handler.py
+
+
+CMD ["python3", "/src/handler.py"]
+
+
+
+
