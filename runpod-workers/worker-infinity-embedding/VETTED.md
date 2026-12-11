@@ -4,6 +4,8 @@ Status: fixed
 
 RunPod Hub listing Infinity Embedding (`cmafijsnj000008jr2j7c7x9m`), release 1.1.4 = [8ef2eed](https://github.com/runpod-workers/worker-infinity-embedding/commit/8ef2eed509bcb9f67c9d4cc9da409742b6d099e2) of 2025-05-09T06:21:54Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
+Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays under it. Our additions in this folder are MIT, as the repository's LICENSE.
+
 ## Changes and why
 Release 1.1.4 is broken when built today: its Dockerfile installs Ubuntu 22.04's `python3.11`, which is 3.11.0rc1, and
 transformers 4.47.1 can't be imported under it (`module 'sys' has no attribute 'get_int_max_str_digits'`); the
@@ -41,7 +43,7 @@ Fixed with the library author's own fix, infinity-emb 0.0.80 (michaelfeil/infini
 | PyTorch | 2.8.0 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1746771714 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/runpod-workers/worker-infinity-embedding:8ef2eed` `sha256:d3b388c0dc1a6bd0ca4cb0e367ef2ab7b18d4f4dfed16c6331a2447bab6d49c5`: 4.1 GB as zstd layers, 13.4GB unpacked with its layers | tools/vet |
+| image | `vetted/runpod-workers/worker-infinity-embedding:8ef2eed` `sha256:cae6184e21c93c79bd32cd4ffc410ba0fbf09c9125cec5db64ef5770e07d4e6b`: 4.1 GB as zstd layers, 13.4GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -49,7 +51,7 @@ Endpoint: pool AMPERE_16, 20 GB container disk, workers 0 to 1, idle 5 s.
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| basic_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 13.9 s | 0.3 s | 0.8 GB | {"model": "BAAI/bge-small-en-v1.5", "object": "list", "data": [{"object": "embedding", "index": 0, "embedding": "<list of 384 float>"}], "usage": {"prompt_tokens": 4, "total_tokens": 4}} |
+| basic_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 15 s | 0.2 s |  | {"model": "BAAI/bge-small-en-v1.5", "object": "list", "data": [{"object": "embedding", "index": 0, "embedding": "<list of 384 float>"}], "usage": {"prompt_tokens": 4, "total_tokens": 4}} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -57,7 +59,19 @@ lanGPU counts the start of a RunPod job (worker start, image pull, model load) i
 
 | Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| basic_test | COMPLETED | RunPod AMPERE_16 | 0 s | 21.5 s |  | {"model": "BAAI/bge-small-en-v1.5", "object": "list", "data": [{"index": 0, "object": "embedding", "embedding": "<list of 384 float>"}], "usage": {"prompt_tokens": 4, "total_tokens": 4}} |
+| basic_test | COMPLETED | RunPod AMPERE_16 | 0 s | 417.3 s |  | {"model": "BAAI/bge-small-en-v1.5", "object": "list", "data": [{"index": 0, "object": "embedding", "embedding": "<list of 384 float>"}], "usage": {"prompt_tokens": 4, "total_tokens": 4}} |
+
+## Files changed from upstream
+
+- `Dockerfile`
+- `.dockerignore`
+- `requirements.txt`
+- `.runpod/hub.json`
+- `.runpod/tests.json`
+- `src/config.py`
+- `src/embedding_service.py`
+
+Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`, `VETTED.md.new`.
 
 ## Open points
 
