@@ -41,7 +41,7 @@ fi
   for idx in $indexes; do printf -- '--extra-index-url %s\n' "$idx"; done
   printf '\n'
   touch "$work/pypi.txt" "$work/local.txt"
-  cat "$work/pypi.txt" "$work/local.txt" | grep -vE '^(#|--)' | sed '/^\s*$/d'
+  cat "$work/pypi.txt" "$work/local.txt" | { grep -vE '^(#|--)' || true; } | sed '/^\s*$/d'
 } > "$ROOT/$folder/requirements.lock"
 
 missing=$(awk '/^[A-Za-z0-9]/ && !/\\$/ {print $1}' "$ROOT/$folder/requirements.lock")
