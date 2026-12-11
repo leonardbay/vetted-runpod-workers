@@ -10,9 +10,7 @@
     "containerDiskInGb": 825,
     "gpuCount": 8,
     "gpuIds": "HOPPER_141",
-    "allowedCudaVersions": [
-      "12.9", "12.8", "12.7"
-    ],
+    "minCudaVersion": "12.8",
 
     "presets": [
       {

@@ -1,6 +1,6 @@
 # runpod-workers/deep-cogito-cogito-671b-v2.1-FP8: vetted
 
-Status: not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have; not built: its 825 GB container disk is over VET_MAX_BUILD_GB=400
+Status: not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built, pinned, on Docker Hub; RunPod run at the end)
 
 RunPod Hub listing vLLM - DeepCogito Cogito-671B-V2.1-FP8 (`cmiesmtl9000002jo5wnl673z`), release v1.0.0 = [71b36e4](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8/commit/71b36e48ccd4d36e6f31f28b109902ab081e7d01) of 2025-11-24T19:39:49Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -20,7 +20,11 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | What | Pinned to | From |
 |---|---|---|
 | base image | `runpod/worker-v1-vllm:v2.11.0@sha256:073d411568c542222e9b633a2b8f3f409a8a5835e497ea8f0be11204fc17fed7` | the tag the release names, resolved to its digest |
+| Python | 3.10.12 (/usr/bin/python3.10) | the image |
+| PyTorch | 2.8.0 (CUDA 12.8) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.1) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1764013189 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/runpod-workers/deep-cogito-cogito-671b-v2.1-fp8:71b36e4` `sha256:2c2df420b52ed1e74064746080a9094944988437674e8dd1e89fbb852c238ab8`: 15.2 GB as zstd layers, 25.5GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -28,16 +32,17 @@ needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+made available on HOPPER_141; no job sent, RunPod run at the end
 
 ## Files changed from upstream
 
 - `Dockerfile`
+- `.runpod/hub.json`
 
-Added by vetted-runpod-workers (MIT): `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
 None.
 
-<!-- vet-row: | [vLLM - DeepCogito Cogito-671B-V2.1-FP8](https://console.runpod.io/hub/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) | [runpod-workers/deep-cogito-cogito-671b-v2.1-fp8](runpod-workers/deep-cogito-cogito-671b-v2.1-fp8/VETTED.md) | v1.0.0 (`71b36e4`) | not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have; not built: its 825 GB container disk is over VET_MAX_BUILD_GB=400 | - | - | 2026-12-11 | -->
+<!-- vet-row: | [vLLM - DeepCogito Cogito-671B-V2.1-FP8](https://console.runpod.io/hub/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) | [runpod-workers/deep-cogito-cogito-671b-v2.1-fp8](runpod-workers/deep-cogito-cogito-671b-v2.1-fp8/VETTED.md) | v1.0.0 (`71b36e4`) | not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built, pinned, on Docker Hub; RunPod run at the end) | - | made available on HOPPER_141; no job sent, RunPod run at the end | 2026-12-11 | -->
