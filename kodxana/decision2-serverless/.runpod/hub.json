@@ -8,7 +8,7 @@
     "containerDiskInGb": 80,
     "gpuCount": 1,
     "gpuIds": "AMPERE_48,ADA_48_PRO",
-    "allowedCudaVersions": ["12.8", "12.9", "13.0"],
+    "minCudaVersion": "12.8",
     "presets": [
       {
         "name": "Lux 9B (included)",

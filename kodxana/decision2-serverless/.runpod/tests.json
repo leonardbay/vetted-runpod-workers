@@ -84,6 +84,6 @@
       {"key": "MODEL_ID", "value": "vllm-sr/Decision-2.0-Lux-9B"},
       {"key": "RUNPOD_INIT_TIMEOUT", "value": "600"}
     ],
-    "allowedCudaVersions": ["12.8", "12.9", "13.0"]
+    "minCudaVersion": "12.8"
   }
 }

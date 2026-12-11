@@ -1,3 +1,4 @@
+# Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why.
 *
 !Dockerfile
 !requirements.resolved.txt
@@ -11,3 +12,6 @@
 !LICENSE
 !examples/
 !examples/*.json
+UPSTREAM
+VETTED.md
+!requirements.lock

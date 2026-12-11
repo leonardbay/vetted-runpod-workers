@@ -1,3 +1,4 @@
+# Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why.
 # Official stable PyTorch runtime, Linux/amd64; digest verified on 2026-10-06.
 # The previously selected Runpod tag contained a 2.8 development build.
 # This smaller runtime reuses stable PyTorch/CUDA without a second framework stack.
@@ -16,6 +17,12 @@ ENV PYTHONUNBUFFERED=1 \
 
 # Keep dependency layers before source files so code changes reuse those layers.
 COPY requirements.resolved.txt constraints.txt ./
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /opt/conda/bin/python ] || { echo "vetted: /opt/conda/bin/python is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /opt/conda/bin/python -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /opt/conda/bin/python -m pip install --no-cache-dir --no-deps --require-hashes -r /vetted/requirements.lock; \
+    else uv pip install --python /opt/conda/bin/python --break-system-packages --no-deps --require-hashes --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN python -c "import torch; assert torch.__version__.split('+')[0] == '2.8.0', torch.__version__" \
     && python -m pip install --no-cache-dir -c constraints.txt -r requirements.resolved.txt \
     && python -m pip check \
