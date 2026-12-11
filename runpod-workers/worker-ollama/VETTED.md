@@ -1,6 +1,6 @@
 # runpod-workers/worker-ollama: vetted
 
-Status: local OK, RunPod pending: Docker Hub API down
+Status: local OK, RunPod pending: it downloads its model at start (made available)
 
 RunPod Hub listing Ollama (`cmso0h2l0000007ji81cc6z0d`), release v1.3.0 = [1848765](https://github.com/runpod-workers/worker-ollama/commit/1848765ec586c62acb205b8119e34455719aa178) of 2026-09-21T22:28:08Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -20,28 +20,28 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 |---|---|---|
 | base image | `ghcr.io/astral-sh/uv:latest@sha256:c27ad011934a5ce853963fef628d402706dac38f6621bf9ccdae416e8fb225e8` | the tag the release names, resolved to its digest |
 | base image | `ollama/ollama:0.32.15@sha256:57d60e686821ea81a7748a3ec8141308c8b8f95b27105713954abf7a6529e700` | the tag the release names, resolved to its digest |
-| apt (Ubuntu) | snapshot.ubuntu.com 20261211T200900Z | the archive as it was then |
+| apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
 | Python packages | requirements.lock: 107 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v1.3.0 with only the base image and apt pinned, 2026-12-11 15:09:51 ET |
 | Python | 3.11.18 (/root/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/bin/python3.11) | the image |
 | build time | SOURCE_DATE_EPOCH 1790029688 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/runpod-workers/worker-ollama:1848765` `sha256:de8ec59c8b87b82db21c830c87047f26e81b394a330877994c0a9a4581fd3c0e`: 3.4 GB as zstd layers, 5.99GB unpacked with its layers | tools/vet |
+| image | `vetted/runpod-workers/worker-ollama:1848765` `sha256:5536d0811ca71d6d0b002dae1f6a21bf8cfb29058c77ef34dd744246540566e2`: 3.4 GB as zstd layers, 9.12GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-Endpoint: pool ADA_80_PRO, 100 GB container disk, workers 0 to 1, idle 5 s.
+Endpoint: pool ADA_80_PRO, 100 GB container disk, workers 0 to 1, idle 5 s, 600 s to start.
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| hf_gguf_default_chat | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 22.3 s | 27 s | 0.8 GB | [{"model": "hf/unsloth-smollm2-135m-instruct-gguf:latest", "created_at": "2026-12-11T20:12:45.367462368Z", "done": true, "done_reason": "stop", "total_duration": 26883762238, "load_duration": 763953, "prompt_eval_count": 17, "prompt_eval_duration": 25995697000, "eval_count": 2, "eval_duration": 885094000, "message": {"role": "assistant", "content": "Hello"}}] |
-| hf_gguf_default_prompt | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 49.4 s | 0 s |  | [{"model": "hf/unsloth-smollm2-135m-instruct-gguf:latest", "created_at": "2026-12-11T20:12:46.393118596Z", "response": "One word is: \"love\"", "done": true, "done_reason": "stop", "total_duration": 15744870, "load_duration": 462044, "prompt_eval_count": 15, "prompt_eval_duration": 3892000, "eval_count": 8, "eval_duration": 9735000, "context": "<list of 22 int>"}] |
-| chat_completion | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 49.6 s | 13.9 s | 0.9 GB | [{"model": "smollm2:135m", "created_at": "2026-12-11T20:13:01.280302572Z", "done": true, "done_reason": "stop", "total_duration": 8911472694, "load_duration": 8860930145, "prompt_eval_count": 38, "prompt_eval_duration": 32225000, "eval_count": 11, "eval_duration": 16591000, "message": {"role": "assistant", "content": "I am a helpful AI named SmolLM."}}] |
-| prompt_completion | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 63.6 s | 2.1 s | 0.9 GB | [{"model": "smollm2:135m", "created_at": "2026-12-11T20:13:04.425331736Z", "response": "I'm glad you asked that. Let me know if there are any specific words or phrases you'd like me to suggest.", "done": true, "done_reason": "stop", "total_duration": 2135556504, "load_duration": 741375, "prompt_eval_count": 36, "prompt_eval_duration": 2102600000, "eval_count": 26, "eval_duration": 29858000, "context": "<list of 61 int>"}] |
-| streaming_chat | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 65.9 s | 2.3 s | 0.9 GB | ["{\"model\":\"smollm2:135m\",\"created_at\":\"2026-12-11T20:13:07.746224648Z\",\"message\":{\"role\":\"assistant\",\"content\":\"1\"},\"done\":false}", "… 14 items"] |
-| options_passthrough | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 68.3 s | 0 s |  | [{"model": "smollm2:135m", "created_at": "2026-12-11T20:13:08.788932315Z", "response": "Once upon a time, there lived a brave dragon", "done": true, "done_reason": "length", "total_duration": 17705229, "load_duration": 891933, "prompt_eval_count": 38, "prompt_eval_duration": 2444000, "eval_count": 10, "eval_duration": 11547000, "context": "<list of 48 int>"}] |
+| hf_gguf_default_chat | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 72.3 s | 16.9 s | 0.8 GB | [{"model": "hf/unsloth-smollm2-135m-instruct-gguf:latest", "created_at": "2026-12-11T21:22:48.046973695Z", "done": true, "done_reason": "stop", "total_duration": 16834840814, "load_duration": 1832818701, "prompt_eval_count": 17, "prompt_eval_duration": 71646000, "eval_count": 10518, "eval_duration": 14928609000, "message": {"role": "assistant", "content": "Aye, good morrow, friend! Well, well! Well, well. Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! Well! … (19264 chars)"}}] |
+| hf_gguf_default_prompt | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 21 s | 25 s | 0.8 GB | [{"model": "hf/unsloth-smollm2-135m-instruct-gguf:latest", "created_at": "2026-12-11T21:22:06.571233204Z", "response": "Hi! I'm here!", "done": true, "done_reason": "stop", "total_duration": 24878254923, "load_duration": 690407, "prompt_eval_count": 15, "prompt_eval_duration": 23923825000, "eval_count": 7, "eval_duration": 952061000, "context": "<list of 21 int>"}] |
+| chat_completion | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 68.8 s | 0 s |  | [{"model": "smollm2:135m", "created_at": "2026-12-11T21:22:30.203661734Z", "done": true, "done_reason": "stop", "total_duration": 12223141, "load_duration": 642951, "prompt_eval_count": 38, "prompt_eval_duration": 3725000, "eval_count": 3, "eval_duration": 5162000, "message": {"role": "assistant", "content": "Hello!"}}] |
+| prompt_completion | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 61.3 s | 2.3 s | 0.9 GB | [{"model": "smollm2:135m", "created_at": "2026-12-11T21:22:25.826437392Z", "response": "Hello!", "done": true, "done_reason": "stop", "total_duration": 2243963043, "load_duration": 500469, "prompt_eval_count": 36, "prompt_eval_duration": 2237632000, "eval_count": 3, "eval_duration": 4306000, "context": "<list of 38 int>"}] |
+| streaming_chat | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 63.6 s | 2.4 s | 0.9 GB | ["{\"model\":\"smollm2:135m\",\"created_at\":\"2026-12-11T21:22:29.156959964Z\",\"message\":{\"role\":\"assistant\",\"content\":\"Count\"},\"done\":false}", "… 24 items"] |
+| options_passthrough | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 43.4 s | 15 s | 0.9 GB | [{"model": "smollm2:135m", "created_at": "2026-12-11T21:22:22.552380292Z", "response": "Once upon a time, there lived a brave dragon", "done": true, "done_reason": "length", "total_duration": 9069048979, "load_duration": 8980992258, "prompt_eval_count": 38, "prompt_eval_duration": 49957000, "eval_count": 10, "eval_duration": 35806000, "context": "<list of 48 int>"}] |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: Docker Hub API down
+made available on ADA_80_PRO; no job sent, it downloads its model at start
 
 ## Files changed from upstream
 
@@ -53,4 +53,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - model downloads without a revision (pin them where the code allows): handler.py:649 hf_hub_download()
 
-<!-- vet-row: | [Ollama](https://console.runpod.io/hub/runpod-workers/worker-ollama) | [runpod-workers/worker-ollama](runpod-workers/worker-ollama/VETTED.md) | v1.3.0 (`1848765`) | local OK, RunPod pending: Docker Hub API down | COMPLETED 6/6 | pending: Docker Hub API down | 2026-12-11 | -->
+<!-- vet-row: | [Ollama](https://console.runpod.io/hub/runpod-workers/worker-ollama) | [runpod-workers/worker-ollama](runpod-workers/worker-ollama/VETTED.md) | v1.3.0 (`1848765`) | local OK, RunPod pending: it downloads its model at start (made available) | COMPLETED 6/6 | made available on ADA_80_PRO; no job sent, it downloads its model at start | 2026-12-11 | -->
