@@ -14,8 +14,9 @@ A worker folder is vetted when all of this holds and its `VETTED.md` says so:
   changes stay mergeable.
 - **Every reference pinned.**
   - Base images by digest (`FROM image:tag@sha256:…`), the tag kept for reading.
-  - apt on Ubuntu reads `snapshot.ubuntu.com` at one moment, so `apt-get install`/`upgrade` resolve the same on every
-    build.
+  - apt reads `snapshot.ubuntu.com` (Ubuntu) or `snapshot.debian.org` (Debian) at one moment, so
+    `apt-get install`/`upgrade` resolve the same on every build. Other system package managers (apk, dnf, …) are
+    not pinned, and `VETTED.md` says so.
   - Every Python package the build installs, transitive ones included, is in `requirements.lock` with sha256 hashes and
     installed with `pip install --require-hashes --no-deps` before the worker's own install lines. Those lines stay as
     upstream wrote them; `PIP_CONSTRAINT`/`UV_CONSTRAINT` hold them to the locked versions, and the built image is
