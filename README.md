@@ -154,6 +154,7 @@ repository.
 - [runpod-workers/deep-cogito-cogito-671b-v2.1-FP8](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) (`runpod-workers/deep-cogito-cogito-671b-v2.1-fp8`)
 - [runpod-workers/worker-clipstral](https://github.com/runpod-workers/worker-clipstral) (`runpod-workers/worker-clipstral`)
 - [runpod-workers/worker-ollama](https://github.com/runpod-workers/worker-ollama) (`runpod-workers/worker-ollama`)
+- [runpod-workers/worker-vllm-omni](https://github.com/runpod-workers/worker-vllm-omni) (`runpod-workers/worker-vllm-omni`)
 <!-- nolicense:end -->
 
 ## Workers not included

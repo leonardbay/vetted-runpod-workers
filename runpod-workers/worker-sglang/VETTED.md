@@ -35,7 +35,7 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | PyTorch | 2.11.0+cu129 (CUDA 12.9) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.9 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.9) and torch's CUDA build (12.9) |
 | build time | SOURCE_DATE_EPOCH 1787336674 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/runpod-workers/worker-sglang:9dbb861` `sha256:dc0fb98c30e0d7cb54d331200736886b3ee99037821a2ac7b26018739d80f0f4`: 15.4 GB as zstd layers, 56.2GB unpacked with its layers | tools/vet |
+| image | `vetted/runpod-workers/worker-sglang:9dbb861` `sha256:62d795b4fd99f78c63cfa151543aefbc165b810e30927c9f6226f122aeb5c682`: 15.4 GB as zstd layers, 56.2GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -43,7 +43,7 @@ Endpoint: pool ADA_24, 100 GB container disk, workers 0 to 1, idle 5 s, 600 s to
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| basic_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 104.5 s | 0.3 s | 20.8 GB | [{"id": "b1c3b578d52e4cfc91ee0461399b5404", "object": "chat.completion", "created": 1797029140, "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "choices": [{"index": 0, "logprobs": null, "finish_reason": "stop", "matched_stop": 2, "message": {"role": "assistant", "content": "The capital of France is Paris.", "reasoning_content": null, "tool_calls": null}}], "usage": {"prompt_tokens": 37, "total_tokens": 45, "completion_tokens": 8, "prompt_tokens_details": null, "reasoning_tokens": 0}, "metadata": {"weight_version": "default"}}] |
+| basic_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 80.4 s | 0.8 s | 20.8 GB | [{"id": "5b19a0c8809047dea479547f0fe1b537", "object": "chat.completion", "created": 1797030997, "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct", "choices": [{"index": 0, "logprobs": null, "finish_reason": "stop", "matched_stop": 2, "message": {"role": "assistant", "content": "The capital of France is Paris.", "reasoning_content": null, "tool_calls": null}}], "usage": {"prompt_tokens": 37, "total_tokens": 45, "completion_tokens": 8, "prompt_tokens_details": null, "reasoning_tokens": 0}, "metadata": {"weight_version": "default"}}] |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
