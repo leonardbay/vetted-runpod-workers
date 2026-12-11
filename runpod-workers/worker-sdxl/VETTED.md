@@ -1,6 +1,6 @@
 # runpod-workers/worker-sdxl: vetted
 
-Status: broken: the local run of tests.json failed
+Status: fixed
 
 RunPod Hub listing SDXL (Stable Diffusion XL) (`cm9szk5ne000008jlditc5uwv`), release 2.1.1 = [dc33cd3](https://github.com/runpod-workers/worker-sdxl/commit/dc33cd35670931052db111db02eedc9a5290970a) of 2025-07-31T07:20:58Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -36,7 +36,7 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | PyTorch | 2.7.0+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.1) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1753946458 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/runpod-workers/worker-sdxl:dc33cd3` `sha256:890d0abd367d88ef5e9d28429d13199ea0afa6e83cd34a48c50b6d08446c5b1c`: 19.0 GB as zstd layers, 42.2GB unpacked with its layers | tools/vet |
+| image | `vetted/runpod-workers/worker-sdxl:dc33cd3` `sha256:ab8671a9deab63606b065d0054e6e749af841eabfec2e0f66a9aace8c5648402`: 19.0 GB as zstd layers, 42.2GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -44,11 +44,15 @@ Endpoint: pool ADA_24, 20 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| basic_test | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 17.5 s | 4.7 s | 5.9 GB | worker 7weraycc7dhtj2 exited with code 1 |
+| basic_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 17.9 s | 10.9 s | 6.3 GB | {"seed": 1337, "images": ["<png 1024x1024, 1427 KB>"], "image_url": "<png 1024x1024, 1427 KB>"} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| basic_test | COMPLETED | RunPod ADA_24 | 0 s | 331 s |  | {"seed": 1337, "image_url": "<png 1024x1024, 1431 KB>", "images": ["<png 1024x1024, 1431 KB>"]} |
 
 ## Files changed from upstream
 
@@ -63,6 +67,5 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 ## Open points
 
 - 2 Pythons in the image: /usr/bin/python3.10, /usr/bin/python3.11
-- the local run of basic_test ended FAILED; the worker's log ends: data: {"line":"\r  0%|          | 0/20 [00:00\u003c?, ?it/s]CUDA error (/__w/xformers/xformers/third_party/flash-attention/hopper/flash_fwd_launch_template.h:175): no kernel image is available for execution on the device","source":"container","ts":"2026-12-11T20:27:32.910280189Z"} 
 
-<!-- vet-row: | [SDXL (Stable Diffusion XL)](https://console.runpod.io/hub/runpod-workers/worker-sdxl) | [runpod-workers/worker-sdxl](runpod-workers/worker-sdxl/VETTED.md) | 2.1.1 (`dc33cd3`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-11 | -->
+<!-- vet-row: | [SDXL (Stable Diffusion XL)](https://console.runpod.io/hub/runpod-workers/worker-sdxl) | [runpod-workers/worker-sdxl](runpod-workers/worker-sdxl/VETTED.md) | 2.1.1 (`dc33cd3`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 | -->
