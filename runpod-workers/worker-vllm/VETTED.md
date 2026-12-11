@@ -27,7 +27,7 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | PyTorch | 2.14.0 (CUDA 13.0) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 13.0 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (13.0) and torch's CUDA build (13.0) |
 | build time | SOURCE_DATE_EPOCH 1796145913 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/runpod-workers/worker-vllm:61e9ee7` `sha256:d3361c62bce1a54e21f5cea5ed97305959d7a818c5539481d5753e171cbd2c96`: 8.2 GB as zstd layers, 26.9GB unpacked with its layers | tools/vet |
+| image | `vetted/runpod-workers/worker-vllm:61e9ee7` `sha256:6aef22ddb2e4c1b6cbaed4b45ce5641d70cceaf5b00500d7fd172ad49c7080a8`: 8.2 GB as zstd layers, 26.9GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -35,8 +35,8 @@ Endpoint: pool ADA_80_PRO, 150 GB container disk, workers 0 to 1, idle 5 s, 600 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| basic_inference_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 186.7 s | 0.1 s |  | [{"id": "cmpl-9e0b3b22e4269880", "object": "text_completion", "created": 1797030203, "model": "HuggingFaceTB/SmolLM2-135M-Instruct", "service_tier": null, "system_fingerprint": "vllm-0.34.0-c7403d11", "kv_transfer_params": null, "ec_transfer_params": null, "metrics": null, "choices": [{"index": 0, "text": "\nAI is an example of constructive design.\nAI is more accurate.\n", "logprobs": null, "finish_reason": "length", "stop_reason": null, "token_ids": null, "prompt_logprobs": null, "prompt_token_ids": null, "routed_experts": null, "weight_versions": null}], "usage": {"prompt_tokens": 8, "total_tokens": 24, "completion_tokens": 16, "completion_tokens_details": null}}] |
-| openai_messages_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 185.5 s | 0.1 s |  | [{"id": "chatcmpl-8fa7d06b3b449cf0", "object": "chat.completion", "created": 1797030203, "model": "HuggingFaceTB/SmolLM2-135M-Instruct", "service_tier": null, "system_fingerprint": "vllm-0.34.0-c7403d11", "prompt_logprobs": null, "prompt_token_ids": null, "prompt_text": null, "kv_transfer_params": null, "ec_transfer_params": null, "metrics": null, "choices": [{"index": 0, "logprobs": null, "finish_reason": "stop", "stop_reason": null, "token_ids": null, "routed_experts": null, "weight_versions": null, "message": {"role": "assistant", "refusal": null, "audio": null, "function_call": null, "reasoning": null, "content": "A neural network is a type of machine learning model inspired by the human |
+| basic_inference_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 148.6 s | 0.1 s |  | [{"id": "cmpl-8597ea70567d9a4a", "object": "text_completion", "created": 1797030608, "model": "HuggingFaceTB/SmolLM2-135M-Instruct", "service_tier": null, "system_fingerprint": "vllm-0.34.0-c7403d11", "kv_transfer_params": null, "ec_transfer_params": null, "metrics": null, "choices": [{"index": 0, "text": "\nAI is an example of constructive design.\nAI is more accurate.\n", "logprobs": null, "finish_reason": "length", "stop_reason": null, "token_ids": null, "prompt_logprobs": null, "prompt_token_ids": null, "routed_experts": null, "weight_versions": null}], "usage": {"prompt_tokens": 8, "total_tokens": 24, "completion_tokens": 16, "completion_tokens_details": null}}] |
+| openai_messages_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 148 s | 0.1 s |  | [{"id": "chatcmpl-907d787f5f2d9100", "object": "chat.completion", "created": 1797030608, "model": "HuggingFaceTB/SmolLM2-135M-Instruct", "service_tier": null, "system_fingerprint": "vllm-0.34.0-c7403d11", "prompt_logprobs": null, "prompt_token_ids": null, "prompt_text": null, "kv_transfer_params": null, "ec_transfer_params": null, "metrics": null, "choices": [{"index": 0, "logprobs": null, "finish_reason": "stop", "stop_reason": null, "token_ids": null, "routed_experts": null, "weight_versions": null, "message": {"role": "assistant", "refusal": null, "audio": null, "function_call": null, "reasoning": null, "content": "A neural network is a type of machine learning model inspired by the human |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -47,7 +47,6 @@ pending: it downloads its model at start
 - `Dockerfile`
 - `.runpod/hub.json`
 - `.runpod/tests.json`
-- `src/main.py`
 
 Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
