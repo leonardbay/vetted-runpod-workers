@@ -203,12 +203,14 @@ if [ -z "$build_failed" ] && [ ! -f "$folder/requirements.lock" ]; then
     freeze "$ref_image" "$py_path" > "$run_dir/ref-freeze.json"
     base=$(jqc -r '[.[] | select(.internal|not)] | last | .ref' < "$run_dir/refs.json")
     base_pinned=$(grep -o "${base//./\\.}@sha256:[0-9a-f]*" "$dockerfile" | head -1) || base_pinned=$base
+    had_base=; docker image inspect "$base_pinned" >/dev/null 2>&1 && had_base=1
     docker pull -q "$base_pinned" >/dev/null
     if docker run --rm --network none --entrypoint sh "$base_pinned" -c "[ -x $py_path ]" 2>/dev/null; then
       freeze "$base_pinned" "$py_path" > "$run_dir/base-freeze.json"
     else
       echo '{"dists": []}' > "$run_dir/base-freeze.json"
     fi
+    [ -n "$had_base" ] || docker image rm "$base_pinned" >/dev/null 2>&1 || true
     py lockin.py "$run_in/ref-freeze.json" "$run_in/base-freeze.json" "$source_note" > "$folder/requirements.lock.in"
     "$TOOLS/lock" "$folder"
     if [ -z "$freeze_from" ]; then
