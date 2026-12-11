@@ -83,7 +83,7 @@ tools/vet <listing-id>
    `vetted/<owner>/<repo>:<upstream short commit>` to lanGPU's registry and checks the image: installed versions
    against the lock, the number of Pythons, PyTorch's CUDA build, the CUDA floor, model downloads without a revision;
 5. creates the lanGPU endpoint `vetted-<owner>-<repo>` (pool, disk and env from hub.json and tests.json, the CUDA
-   floor, workers 0 to 1, idle 5 s) and sends every `tests.json` input with `policy.cloud: never`;
+   floor, workers 0 to 1, idle 5 s, as long to start as the longest `tests.json` timeout and at least 600 s) and sends every `tests.json` input with `policy.cloud: never`;
 6. when all of them completed: Make available on RunPod (`POST /v2/serverless/<id>/runpod/prepare`) and the same inputs
    one at a time with `policy.cloud: force` (`--no-runpod` skips this), so only the first carries the reserve for
    RunPod's first start of the image. When lanGPU refuses for its RunPod daily or monthly cap,
