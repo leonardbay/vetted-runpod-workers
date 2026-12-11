@@ -67,6 +67,9 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 ## Open points
 
-None.
+- The base image is Debian (python:3.10.14-slim, bookworm), so the snapshot.ubuntu.com line is a no-op here and the
+  apt packages are not pinned: tools/vet pins Ubuntu's archive only.
+- A1111 fetches the `openai/clip-vit-large-patch14` tokenizer and config from Hugging Face at `main` when it loads an
+  SD 1.x model; pinning that needs a change inside A1111's code, not this worker's.
 
 <!-- vet-row: | [Automatic1111 Stable Diffusion web UI](https://console.runpod.io/hub/runpod-workers/worker-a1111) | [runpod-workers/worker-a1111](runpod-workers/worker-a1111/VETTED.md) | 1.0.6 (`022c309`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 | -->
