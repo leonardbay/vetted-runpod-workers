@@ -8,8 +8,9 @@
 #   docker build --platform linux/amd64 -t worker-decide .
 #   docker run --gpus all -e TRANSPORT=http -p 8000:8000 -v hf:/runpod-volume worker-decide
 
-ARG BASE_IMAGE=nvidia/cuda:13.0.1-base-ubuntu24.04
+ARG BASE_IMAGE=nvidia/cuda:13.0.1-base-ubuntu24.04@sha256:f8ef28f579ea42a44b415d2c5d46f788e6a9b395c6c83f2929416e1fc192c143
 FROM ${BASE_IMAGE}
+RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do [ ! -f "$f" ] || sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/20261211T164500Z/#' "$f"; done
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
@@ -25,6 +26,12 @@ COPY requirements-oracle.txt pyproject.toml ./
 COPY deciders ./deciders
 COPY worker ./worker
 COPY handler.py ./
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /usr/bin/python3 ] || { echo "vetted: /usr/bin/python3 is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /usr/bin/python3 -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /usr/bin/python3 -m pip install --no-cache-dir --no-deps --require-hashes -r /vetted/requirements.lock; \
+    else uv pip install --python /usr/bin/python3 --break-system-packages --no-deps --require-hashes -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN python3 -m pip install -r requirements-oracle.txt \
     && python3 -m pip install ".[worker]"
 # Fail the build, not the first cold start, if the pins drifted.

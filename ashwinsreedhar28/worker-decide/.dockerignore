@@ -8,3 +8,6 @@ tests
 docs
 scripts
 test_input.json
+UPSTREAM
+VETTED.md
+!requirements.lock
