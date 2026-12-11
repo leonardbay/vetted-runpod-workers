@@ -40,7 +40,8 @@ fi
   printf '# Pins with a local version (+cuXXX) are hashed from the PyTorch index, the rest from PyPI.\n'
   for idx in $indexes; do printf -- '--extra-index-url %s\n' "$idx"; done
   printf '\n'
-  cat "$work"/pypi.txt "$work"/local.txt 2>/dev/null | grep -vE '^(#|--)' | sed '/^\s*$/d'
+  touch "$work/pypi.txt" "$work/local.txt"
+  cat "$work/pypi.txt" "$work/local.txt" | grep -vE '^(#|--)' | sed '/^\s*$/d'
 } > "$ROOT/$folder/requirements.lock"
 
 missing=$(awk '/^[A-Za-z0-9]/ && !/\\$/ {print $1}' "$ROOT/$folder/requirements.lock")
