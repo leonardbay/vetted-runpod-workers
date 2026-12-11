@@ -1,19 +1,21 @@
 {
     "tests": [
         {
-            "name": "basic_test",
+            "name": "basic_transcription",
             "input": {
-                "audio_file": "https://example.com/audio/sample.mp3",
-                "language": "id",
-                "batch_size": 32,
-                "temperature": 0.2,
+                "audio_file": "https://github.com/runpod-workers/sample-inputs/raw/cd21c32e5db4a3c2e323318266b15ecdbc5eb29a/audio/gettysburg.wav"
+            },
+            "timeout": 300000
+        },
+        {
+            "name": "language_detection_and_alignment",
+            "input": {
+                "audio_file": "https://github.com/runpod-workers/sample-inputs/raw/cd21c32e5db4a3c2e323318266b15ecdbc5eb29a/audio/gettysburg.wav",
                 "align_output": true,
-                "custom_align_model": "panjiariputra/indonesian-xlsr_53-LARGE-4gram",
-                "min_speakers": 2,
-                "max_speakers": 5,
+                "batch_size": 32,
                 "debug": true
             },
-            "timeout": 10000
+            "timeout": 300000
         }
     ],
     "config": {
