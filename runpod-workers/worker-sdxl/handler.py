@@ -55,7 +55,6 @@ class ModelHandler:
         ).to("cuda")
         
         # Enable memory optimizations
-        base_pipe.enable_xformers_memory_efficient_attention()
         base_pipe.enable_model_cpu_offload()
 
         return base_pipe
@@ -81,7 +80,6 @@ class ModelHandler:
         ).to("cuda")
         
         # Enable memory optimizations
-        refiner_pipe.enable_xformers_memory_efficient_attention()
         refiner_pipe.enable_model_cpu_offload()
 
         return refiner_pipe
