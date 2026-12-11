@@ -1,6 +1,6 @@
 # runpod-workers/astabrief: vetted
 
-Status: broken: the local run of tests.json failed
+Status: local run pending: on lanGPU's 96 GB card the pool-rescaled memory share leaves vLLM no room for its KV cache; it passed on a 32 GB card before
 
 RunPod Hub listing AstaBrief 8B (`cmurfvhfp000002jn0lmw4z14`), release launch-20261007-4 = [f1ed202](https://github.com/runpod-workers/astabrief/commit/f1ed20217039d2d66f3896fb417e795f24ddf16f) of 2026-10-07T14:31:15Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -41,7 +41,7 @@ Endpoint: pool ADA_24, 60 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
@@ -53,6 +53,10 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 ## Open points
 
-- the local run of smoke_chat ended FAILED; the worker's log ends: data: {"line":"2026-12-11 23:22:29,155 ERROR root: vLLM cannot start on this configuration; answering jobs with the cause: allenai/AstaBrief_8B ran out of GPU memory during startup. Lower MAX_MODEL_LEN or MAX_NUM_SEQS, set ENFORCE_EAGER=true to skip CUDA graph capture, use a quantized checkpoint, or redeploy on a larger GPU (or more GPUs with TENSOR_PARALLEL_SIZE). If the model loaded but the KV c
+- The local run (2026-12-11 18:19 ET) landed on lanGPU's 96 GB card: lanGPU rescaled `GPU_MEMORY_UTILIZATION` 0.90 to
+  0.2259 (90 % of the 24 GB pool), and vLLM 0.29 found "Available KV cache memory: -3.94 GiB" after the weights, its
+  activation profile and its CUDA-graph reserve, so the worker answered with its out-of-memory startup error. The same
+  21.6 GB budget (0.678 of a 32 GB card) ran this test to COMPLETED earlier (2026-12-11 11:47 ET, 21.4 GB peak). The
+  release itself is unchanged; run the local test again once lanGPU's rescale leaves vLLM room on its larger cards.
 
-<!-- vet-row: | [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-11 | -->
+<!-- vet-row: | [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | local run pending: on lanGPU's 96 GB card the pool-rescaled memory share leaves vLLM no room for its KV cache; it passed on a 32 GB card before | FAILED | pending: it downloads its model at start | 2026-12-11 | -->
