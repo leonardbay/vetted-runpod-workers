@@ -4,6 +4,8 @@ Status: works as-is
 
 RunPod Hub listing waifu2x (`cmiqkhugn000002le8v5lflmz`), release v1.2b = [f6d9b11](https://github.com/LarveyOfficial/waifu2x-runpod/commit/f6d9b11011e8510fd644ab60f883598e78f49a05) of 2026-05-21T21:23:02Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
+Upstream licence: none (no licence file in the repository); see "Workers without a licence" in the repository's README. Our additions in this folder are MIT, as the repository's LICENSE.
+
 ## Changes and why
 - None beyond the pins below. PyTorch 2.7.1+cu128 stays as the release asks for it: its CUDA 12.8 build runs on
   Blackwell.
@@ -20,7 +22,7 @@ RunPod Hub listing waifu2x (`cmiqkhugn000002le8v5lflmz`), release v1.2b = [f6d9b
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (11.8) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1779398582 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/larveyofficial/waifu2x-runpod:f6d9b11` `sha256:c72856783838e0c03d024d66c9287362f2b5a56047c828ef32de82f5e170348c`: 4.7 GB as zstd layers, 14.1GB unpacked with its layers | tools/vet |
+| image | `vetted/larveyofficial/waifu2x-runpod:f6d9b11` `sha256:dd98e8eaf3076d0bf6ec8456443782e04f352faf06407b57d6d93255dfcaf7bd`: 4.7 GB as zstd layers, 14.1GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -28,7 +30,7 @@ Endpoint: pool AMPERE_16, 20 GB container disk, workers 0 to 1, idle 5 s.
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| basic_image_upscale | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 2.4 s | 9 s | 1 GB | "<png 1004x720, 434 KB>" |
+| basic_image_upscale | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 3 s | 124.9 s | 1.5 GB | "<png 1004x720, 434 KB>" |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -36,7 +38,14 @@ lanGPU counts the start of a RunPod job (worker start, image pull, model load) i
 
 | Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| basic_image_upscale | COMPLETED | RunPod AMPERE_16 | 0 s | 192.3 s |  | "<png 1004x720, 434 KB>" |
+| basic_image_upscale | COMPLETED | RunPod AMPERE_16 | 0 s | 373.4 s |  | "<png 1004x720, 434 KB>" |
+
+## Files changed from upstream
+
+- `Dockerfile`
+- `.runpod/hub.json`
+
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`, `VETTED.md.new`.
 
 ## Open points
 
