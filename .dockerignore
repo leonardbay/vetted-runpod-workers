@@ -1,0 +1,8 @@
+.git
+.github
+.runpod
+README.md
+LICENSE
+test_input.json
+__pycache__
+*.pyc

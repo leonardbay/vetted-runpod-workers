@@ -1,0 +1,53 @@
+{
+  "tests": [
+    {
+      "name": "native_chat_completion",
+      "input": {
+        "messages": [
+          { "role": "user", "content": "Reply with exactly one word: ping" }
+        ],
+        "sampling_params": {
+          "max_tokens": 16,
+          "temperature": 0
+        }
+      },
+      "timeout": 600000
+    },
+    {
+      "name": "native_text_completion",
+      "input": {
+        "prompt": "The capital of France is",
+        "sampling_params": {
+          "max_tokens": 8,
+          "temperature": 0
+        }
+      },
+      "timeout": 300000
+    },
+    {
+      "name": "openai_route_chat_completion",
+      "input": {
+        "openai_route": "/v1/chat/completions",
+        "openai_input": {
+          "messages": [
+            { "role": "user", "content": "Say hello in three words." }
+          ],
+          "max_tokens": 16,
+          "temperature": 0
+        }
+      },
+      "timeout": 300000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA B200",
+    "gpuCount": 1,
+    "allowedCudaVersions": ["13.0", "13.2"],
+    "env": [
+      { "key": "MODEL_NAME", "value": "Qwen/Qwen3-0.6B" },
+      { "key": "SERVED_MODEL_NAME", "value": "qwen3-0.6b" },
+      { "key": "MAX_MODEL_LEN", "value": "8192" },
+      { "key": "TENSOR_PARALLEL_SIZE", "value": "1" }
+    ]
+  }
+}
