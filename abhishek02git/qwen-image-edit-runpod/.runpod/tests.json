@@ -1,0 +1,23 @@
+{
+  "tests": [
+    {
+      "name": "basic_image_edit_test",
+      "input": {
+        "prompt": "Turn this cat into a dog",
+        "image_url": "https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/diffusers/cat.png"
+      },
+      "timeout": 30000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA A100 80GB PCIe",
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "HF_MODEL",
+        "value": "Qwen/Qwen-Image-Edit-2509"
+      }
+    ],
+    "minCudaVersion": "12.8"
+  }
+}

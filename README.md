@@ -135,12 +135,18 @@ users and RunPod customers, and we are prepared to swiftly remove any of them up
 repository.
 
 <!-- nolicense:begin -->
+- [abhishek02git/qwen-image-edit-runpod](https://github.com/abhishek02git/qwen-image-edit-runpod) (`abhishek02git/qwen-image-edit-runpod`)
 - [adalouslife/anonimlifeforlife](https://github.com/adalouslife/anonimlifeforlife) (`adalouslife/anonimlifeforlife`)
+- [ashwinsreedhar28/worker-decide](https://github.com/ashwinsreedhar28/worker-decide) (`ashwinsreedhar28/worker-decide`)
+- [ChStark/glm-ocr-runpod](https://github.com/ChStark/glm-ocr-runpod) (`chstark/glm-ocr-runpod`)
 - [Clication/runpod-serverless-apisr-upscaler](https://github.com/Clication/runpod-serverless-apisr-upscaler) (`clication/runpod-serverless-apisr-upscaler`)
 - [ELABS-AI/sana-runpod-worker](https://github.com/ELABS-AI/sana-runpod-worker) (`elabs-ai/sana-runpod-worker`)
 - [Eximius-Labs/ember](https://github.com/Eximius-Labs/ember) (`eximius-labs/ember`)
 - [Eximius-Labs/tremor-g1](https://github.com/Eximius-Labs/tremor-g1) (`eximius-labs/tremor-g1`)
 - [Eximius-Labs/tremor](https://github.com/Eximius-Labs/tremor) (`eximius-labs/tremor`)
+- [fortumblr007/generate_video](https://github.com/fortumblr007/generate_video) (`fortumblr007/generate_video`)
+- [gfratmct/runpod-wan2.1-video-generation](https://github.com/gfratmct/runpod-wan2.1-video-generation) (`gfratmct/runpod-wan2.1-video-generation`)
+- [hamonj555/porco-di-d](https://github.com/hamonj555/porco-di-d) (`hamonj555/porco-di-d`)
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
 - [runpod-workers/astabrief](https://github.com/runpod-workers/astabrief) (`runpod-workers/astabrief`)
 - [runpod-workers/deep-cogito-cogito-671b-v2.1-FP8](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) (`runpod-workers/deep-cogito-cogito-671b-v2.1-fp8`)
@@ -152,14 +158,22 @@ repository.
 <!-- status:begin -->
 | Listing | Folder | Release | Status | Local run | RunPod run | Vetted |
 |---|---|---|---|---|---|---|
+| [Qwen Image Edit](https://console.runpod.io/hub/abhishek02git/qwen-image-edit-runpod) | [abhishek02git/qwen-image-edit-runpod](abhishek02git/qwen-image-edit-runpod/VETTED.md) | v1.0.5 (`d14f43b`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Anonimlifeforlife](https://console.runpod.io/hub/adalouslife/anonimlifeforlife) | [adalouslife/anonimlifeforlife](adalouslife/anonimlifeforlife/VETTED.md) | v.1.7.1 (`d0a76e3`) | not runnable locally: CPU listing: lanGPU runs GPU endpoints (built and pinned) | - | - | 2026-12-11 |
+| [Clef-flash Decisions](https://console.runpod.io/hub/ashwinsreedhar28/worker-decide) | [ashwinsreedhar28/worker-decide](ashwinsreedhar28/worker-decide/VETTED.md) | v0.1.0 (`ce5017b`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
 | [Wan2.2 TI2V Serverless](https://console.runpod.io/hub/averystormknight-hue/Wan22-t2v-runpod) | [averystormknight-hue/wan22-t2v-runpod](averystormknight-hue/wan22-t2v-runpod/VETTED.md) | v0.1.4 (`81fc204`) | broken: its workflow needs node WanVideoEnhancedBlockSwap, which the ComfyUI-WanVideoWrapper it installs (bf1d77f) lacks | FAILED | - | 2026-12-11 |
+| [MiniGPT4 RunPod](https://console.runpod.io/hub/azzarett/MiniGPT4-RunPod) | [azzarett/minigpt4-runpod](azzarett/minigpt4-runpod/VETTED.md) | v2.0.1 (`b5055ac`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start; made available on ADA_24 | 2026-12-11 |
 | [TokenSpeed](https://console.runpod.io/hub/cannibal3004/worker-tokenspeed) | [cannibal3004/worker-tokenspeed](cannibal3004/worker-tokenspeed/VETTED.md) | v0.1.3 (`b49d1c3`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod: not made available) | - | - | 2026-12-11 |
+| [GLM-OCR Serverless](https://console.runpod.io/hub/ChStark/glm-ocr-runpod) | [chstark/glm-ocr-runpod](chstark/glm-ocr-runpod/VETTED.md) | v2.0.1 (`1194451`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [APISR and Real-CUGAN 4x Anime Upscaler](https://console.runpod.io/hub/Clication/runpod-serverless-apisr-upscaler) | [clication/runpod-serverless-apisr-upscaler](clication/runpod-serverless-apisr-upscaler/VETTED.md) | 0.0.8 (`d9ddd6e`) | works as-is | COMPLETED 9/9 | COMPLETED 9/9 | 2026-12-11 |
+| [voxcpm Runpod](https://console.runpod.io/hub/earetaurus/runpod-voxcpm) | [earetaurus/runpod-voxcpm](earetaurus/runpod-voxcpm/VETTED.md) | v1.3c (`7bc3564`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Sana 0.6B Text-to-Image](https://console.runpod.io/hub/ELABS-AI/sana-runpod-worker) | [elabs-ai/sana-runpod-worker](elabs-ai/sana-runpod-worker/VETTED.md) | v1.0.3 (`15a568d`) | local OK, RunPod pending: Docker Hub API down | COMPLETED 2/2 | pending: Docker Hub API down | 2026-12-11 |
 | [Ember — thermal embedding](https://console.runpod.io/hub/Eximius-Labs/ember) | [eximius-labs/ember](eximius-labs/ember/VETTED.md) | v0.1.1 (`159bd50`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
 | [Tremor — motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor) | [eximius-labs/tremor](eximius-labs/tremor/VETTED.md) | v0.1.0 (`fb7249f`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
 | [Tremor-G1 — Unitree G1 motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor-g1) | [eximius-labs/tremor-g1](eximius-labs/tremor-g1/VETTED.md) | v0.1.0 (`480cf42`) | local OK, RunPod pending: Docker Hub API down; it downloads its model at start | COMPLETED 2/2 | pending: Docker Hub API down; it downloads its model at start | 2026-12-11 |
+| [[fortumblr007] Wan2.2 + 4step LoRA](https://console.runpod.io/hub/fortumblr007/generate_video) | [fortumblr007/generate_video](fortumblr007/generate_video/VETTED.md) | generate_video_ksampler_v1.19 (`e3dcddc`) | broken: 4 of its LoRA files come from Hugging Face repositories that are now disabled (HTTP 401) | - | - | 2026-12-11 |
+| [Runpod Wan2.1 Video Generation](https://console.runpod.io/hub/gfratmct/runpod-wan2.1-video-generation) | [gfratmct/runpod-wan2.1-video-generation](gfratmct/runpod-wan2.1-video-generation/VETTED.md) | v1.0.1-alpha (`6389406`) | broken: it uploads every video to a Supabase project of its own and fails jobs without one; tests.json has placeholder credentials (pinned, not built) | - | - | 2026-12-11 |
+| [Mocky Standard Effects](https://console.runpod.io/hub/hamonj555/porco-di-d) | [hamonj555/porco-di-d](hamonj555/porco-di-d/VETTED.md) | 1.0.3 (`b237df5`) | broken: its one test runs a placeholder effect that returns the input, a 759-byte MP4 with no streams | FAILED | - | 2026-12-11 |
 | [Qwen-Image-2.1](https://console.runpod.io/hub/kodxana/qwen-image-2.1-worker) | [kodxana/qwen-image-2.1-worker](kodxana/qwen-image-2.1-worker/VETTED.md) | v.0.0.1 (`164c9cd`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | fixed | COMPLETED 1/1 | FAILED | 2026-12-11 |
