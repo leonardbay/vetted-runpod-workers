@@ -133,30 +133,29 @@ def run_inference(
 
     t_start = time.time()
 
-    # Run inference — use autocast for mixed precision
+    # Run inference
     with torch.inference_mode():
-        with torch.cuda.amp.autocast(enabled=True):
-            pipe_kwargs = dict(
-                prompt=prompt,
-                negative_prompt=negative_prompt or "",
-                height=height,
-                width=width,
-                num_inference_steps=num_inference_steps,
-                guidance_scale=guidance_scale,
-                num_images_per_prompt=1,
-                generator=generator,
-                use_resolution_binning=True,
-            )
-            # pag_guidance_scale is only supported by SanaPAGPipeline, not the
-            # base SanaPipeline. Pass it only if the loaded pipeline accepts it.
-            try:
-                import inspect
+        pipe_kwargs = dict(
+            prompt=prompt,
+            negative_prompt=negative_prompt or "",
+            height=height,
+            width=width,
+            num_inference_steps=num_inference_steps,
+            guidance_scale=guidance_scale,
+            num_images_per_prompt=1,
+            generator=generator,
+            use_resolution_binning=True,
+        )
+        # pag_guidance_scale is only supported by SanaPAGPipeline, not the
+        # base SanaPipeline. Pass it only if the loaded pipeline accepts it.
+        try:
+            import inspect
 
-                if "pag_guidance_scale" in inspect.signature(pipe.__call__).parameters:
-                    pipe_kwargs["pag_guidance_scale"] = pag_guidance_scale
-            except (TypeError, ValueError):
-                pass
-            images = pipe(**pipe_kwargs).images
+            if "pag_guidance_scale" in inspect.signature(pipe.__call__).parameters:
+                pipe_kwargs["pag_guidance_scale"] = pag_guidance_scale
+        except (TypeError, ValueError):
+            pass
+        images = pipe(**pipe_kwargs).images
 
     wall_time = time.time() - t_start
     print(f"[Done] Generation took {wall_time:.1f}s", flush=True)
