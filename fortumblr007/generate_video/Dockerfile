@@ -1,10 +1,10 @@
 # Use specific version of nvidia cuda image
 # FROM wlsdml1114/my-comfy-models:v1 as model_provider
-ARG BASE_IMAGE=wlsdml1114/multitalk-base:1.8
+ARG BASE_IMAGE=wlsdml1114/multitalk-base:1.8@sha256:688751b229aa7555be762f61775fa8cac8d9858d9feca74dd1879d8c17399518
 FROM ${BASE_IMAGE} AS runtime
 
-ARG WAN_HIGH_NOISE_MODEL_URI=hf://Comfy-Org/Wan_2.2_ComfyUI_Repackaged/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors
-ARG WAN_LOW_NOISE_MODEL_URI=hf://Comfy-Org/Wan_2.2_ComfyUI_Repackaged/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors
+ARG WAN_HIGH_NOISE_MODEL_URI=hf://Comfy-Org/Wan_2.2_ComfyUI_Repackaged@ee6f4a40737a995bf5818954cfce6d59443b0f04/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors
+ARG WAN_LOW_NOISE_MODEL_URI=hf://Comfy-Org/Wan_2.2_ComfyUI_Repackaged@ee6f4a40737a995bf5818954cfce6d59443b0f04/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors
 ARG WAN_HIGH_NOISE_MODEL_SHA256=6122e79d55e0f235698d11d657f3b196c5273c830da00b2b013c5a048d5e6a42
 ARG WAN_LOW_NOISE_MODEL_SHA256=5471a457b6ac404202a5fbe6c11595a3d5641fc766b00f38763f72303fffc21e
 # Rebuild the large model layers instead of restoring the slow remote cache.
@@ -17,17 +17,17 @@ RUN pip install runpod websocket-client
 WORKDIR /
 
 RUN git clone https://github.com/comfyanonymous/ComfyUI.git && \
-    cd /ComfyUI && \
+    cd /ComfyUI && git checkout 7f7fd918ed0815c5d5ef2ccfe44bfc8e72cfd217 && \
     pip install -r requirements.txt
 
 RUN cd /ComfyUI/custom_nodes && \
     git clone https://github.com/Comfy-Org/ComfyUI-Manager.git && \
-    cd ComfyUI-Manager && \
+    cd ComfyUI-Manager && git checkout 66446e45013e728672479c643f02ad255ca0e171 && \
     pip install -r requirements.txt
 
 RUN cd /ComfyUI/custom_nodes && \
     git clone https://github.com/kijai/ComfyUI-KJNodes && \
-    cd ComfyUI-KJNodes && \
+    cd ComfyUI-KJNodes && git checkout d7641533d6634eb05f8570c980fce8fc8528dc7b && \
     pip install -r requirements.txt
 
 RUN cd /ComfyUI/custom_nodes && \
@@ -40,13 +40,13 @@ RUN cd /ComfyUI/custom_nodes/ComfyUI-Frame-Interpolation && \
     
 RUN cd /ComfyUI/custom_nodes && \
     git clone https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite && \
-    cd ComfyUI-VideoHelperSuite && \
+    cd ComfyUI-VideoHelperSuite && git checkout 4d907bee61e92c2e65af3bd6383a4e4d356126d1 && \
     pip install -r requirements.txt
 
-RUN hf download "hf://Comfy-Org/Wan_2.1_ComfyUI_repackaged/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" --local-dir /tmp/wan-text-encoder --force-download && \
+RUN hf download "hf://Comfy-Org/Wan_2.1_ComfyUI_repackaged@123acf1cc74bccbb9bfff8ac1ee72edc08c2341d/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" --local-dir /tmp/wan-text-encoder --force-download && \
     install -m 0644 /tmp/wan-text-encoder/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors /ComfyUI/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors && \
     rm -rf /tmp/wan-text-encoder
-RUN hf download "hf://Comfy-Org/Wan_2.2_ComfyUI_Repackaged/split_files/vae/wan_2.1_vae.safetensors" --local-dir /tmp/wan-vae --force-download && \
+RUN hf download "hf://Comfy-Org/Wan_2.2_ComfyUI_Repackaged@ee6f4a40737a995bf5818954cfce6d59443b0f04/split_files/vae/wan_2.1_vae.safetensors" --local-dir /tmp/wan-vae --force-download && \
     install -m 0644 /tmp/wan-vae/split_files/vae/wan_2.1_vae.safetensors /ComfyUI/models/vae/wan_2.1_vae.safetensors && \
     rm -rf /tmp/wan-vae
 RUN echo "Wan model refresh: ${MODEL_REFRESH}" && \
@@ -54,10 +54,10 @@ RUN echo "Wan model refresh: ${MODEL_REFRESH}" && \
     install -m 0644 /tmp/wan-low/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors /ComfyUI/models/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors && \
     echo "${WAN_LOW_NOISE_MODEL_SHA256}  /ComfyUI/models/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors" | sha256sum -c - && \
     rm -rf /tmp/wan-low
-RUN hf download "hf://Comfy-Org/Wan_2.2_ComfyUI_Repackaged/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors" --local-dir /tmp/wan-high-lora --force-download && \
+RUN hf download "hf://Comfy-Org/Wan_2.2_ComfyUI_Repackaged@ee6f4a40737a995bf5818954cfce6d59443b0f04/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors" --local-dir /tmp/wan-high-lora --force-download && \
     install -m 0644 /tmp/wan-high-lora/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors /ComfyUI/models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors && \
     rm -rf /tmp/wan-high-lora
-RUN hf download "hf://Comfy-Org/Wan_2.2_ComfyUI_Repackaged/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors" --local-dir /tmp/wan-low-lora --force-download && \
+RUN hf download "hf://Comfy-Org/Wan_2.2_ComfyUI_Repackaged@ee6f4a40737a995bf5818954cfce6d59443b0f04/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors" --local-dir /tmp/wan-low-lora --force-download && \
     install -m 0644 /tmp/wan-low-lora/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors /ComfyUI/models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors && \
     rm -rf /tmp/wan-low-lora
 RUN hf download "hf://Paolo222/DPaint@9f4f60c46049c67492dc9e2dbf3aa73fe2d7bbec/WAN22_assume_the_position_high.safetensors" --local-dir /tmp/assume-high --force-download && \
