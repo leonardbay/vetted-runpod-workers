@@ -1,0 +1,9 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+requests
+packaging
+runpod
+torch==2.7.1+cu128
+torchvision==0.22.1+cu128
+tqdm
