@@ -39,6 +39,12 @@ def media(raw):
         return "wav"
     if raw[:3] == b"ID3" or raw[:2] in (b"\xff\xfb", b"\xff\xf3"):
         return "mp3"
+    if raw[4:8] == b"ftyp" and raw[8:12] in (b"avif", b"avis"):
+        i = raw.find(b"ispe")
+        if i > 0 and len(raw) >= i + 16:
+            w, h = struct.unpack(">II", raw[i + 8:i + 16])
+            return "avif %dx%d" % (w, h)
+        return "avif"
     if raw[4:8] == b"ftyp":
         return "mp4"
     if raw[:6] in (b"GIF87a", b"GIF89a"):
