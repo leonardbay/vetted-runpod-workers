@@ -56,6 +56,8 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 ## Open points
 
-None.
+- Only the default `MODEL_TYPE` (flux1-dev-fp8) downloads at a fixed revision; the Dockerfile's other model types
+  (sdxl, sd3, flux1-schnell, flux1-dev, z-image-turbo) still download from `main`.
+- comfy-cli's workspace venv `/comfyui/.venv` (ComfyUI's install by comfy-cli, ComfyUI-Manager) isn't locked.
 
 <!-- vet-row: | [ComfyUI](https://console.runpod.io/hub/runpod-workers/worker-comfyui) | [runpod-workers/worker-comfyui](runpod-workers/worker-comfyui/VETTED.md) | 5.11.0 (`b7574c8`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 | -->
