@@ -1,0 +1,23 @@
+{
+  "title": "Tremor — motion embedding",
+  "description": "Search body-worn accelerometer motion in natural language. Tremor maps a short 3-axis motion window into the fusion-embedding text space.",
+  "type": "serverless",
+  "category": "embedding",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 30,
+    "gpuCount": 1,
+    "gpuIds": "ADA_24,AMPERE_24",
+    "allowedCudaVersions": ["12.8", "12.7", "12.6", "12.5", "12.4"],
+    "env": [
+      { "key": "MODEL_REPO",
+        "input": { "type": "huggingface", "name": "Tremor model repo",
+          "description": "Hugging Face repo id for the Tremor projector checkpoint",
+          "default": "EximiusLabs/fusion-embedding-2-tremor" } },
+      { "key": "MODEL_REVISION",
+        "input": { "name": "Model revision", "type": "string",
+          "description": "Hugging Face tag or commit to pin for the Tremor checkpoint",
+          "default": "", "advanced": true } }
+    ]
+  }
+}
