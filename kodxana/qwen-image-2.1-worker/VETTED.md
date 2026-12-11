@@ -53,7 +53,7 @@ Each changed file that can hold a comment says so at its top and points here; fo
 - `.runpod/hub.json`
 - `.runpod/tests.json`
 
-Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`, `VETTED.md.new`.
+Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
