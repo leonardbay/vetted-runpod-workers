@@ -1,7 +1,8 @@
 torch==2.8.0
+torchaudio==2.8.0
 numpy
 runpod
 soundfile
 transformers
-voxcpm
+voxcpm==1.0.5
 requests
