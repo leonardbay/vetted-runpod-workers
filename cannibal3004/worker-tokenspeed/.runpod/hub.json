@@ -1,0 +1,470 @@
+{
+  "title": "TokenSpeed",
+  "description": "Deploy OpenAI-compatible LLM endpoints powered by TokenSpeed, the speed-of-light inference engine for agentic workloads on NVIDIA Blackwell GPUs",
+  "type": "serverless",
+  "category": "language",
+  "iconUrl": "https://lightseek.org/assets/images/logo.png",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 200,
+    "gpuCount": 1,
+    "gpuIds": "BLACKWELL_180",
+    "allowedCudaVersions": ["13.0", "13.1", "13.2"],
+    "presets": [
+      {
+        "name": "GPT-OSS 20B (1x B200)",
+        "defaults": {
+          "MODEL_NAME": "openai/gpt-oss-20b",
+          "SERVED_MODEL_NAME": "gpt-oss-20b",
+          "TENSOR_PARALLEL_SIZE": "1",
+          "MAX_MODEL_LEN": "131072",
+          "CHUNKED_PREFILL_SIZE": "8192",
+          "REASONING_PARSER": "base"
+        }
+      },
+      {
+        "name": "GPT-OSS 120B (4x B200)",
+        "defaults": {
+          "MODEL_NAME": "openai/gpt-oss-120b",
+          "SERVED_MODEL_NAME": "gpt-oss-120b",
+          "TENSOR_PARALLEL_SIZE": "4",
+          "MAX_MODEL_LEN": "131072",
+          "KV_CACHE_DTYPE": "fp8",
+          "CHUNKED_PREFILL_SIZE": "8192",
+          "MAX_NUM_SEQS": "256",
+          "REASONING_PARSER": "base"
+        }
+      },
+      {
+        "name": "DeepSeek V4-Flash (4x B200)",
+        "defaults": {
+          "MODEL_NAME": "deepseek-ai/DeepSeek-V4-Flash",
+          "SERVED_MODEL_NAME": "deepseek-v4-flash",
+          "TRUST_REMOTE_CODE": "true",
+          "DATA_PARALLEL_SIZE": "4",
+          "ENABLE_EXPERT_PARALLEL": "true",
+          "KV_CACHE_DTYPE": "fp8_e4m3",
+          "MOE_BACKEND": "mega_moe",
+          "MAX_MODEL_LEN": "80000",
+          "MAX_TOTAL_TOKENS": "163840",
+          "CHUNKED_PREFILL_SIZE": "8192",
+          "GPU_MEMORY_UTILIZATION": "0.9",
+          "TOKENSPEED_EXTRA_ARGS": "--attention-use-fp4-indexer-cache --enable-mixed-batch"
+        }
+      }
+    ],
+    "env": [
+      {
+        "key": "MODEL_NAME",
+        "input": {
+          "name": "Model",
+          "type": "huggingface",
+          "description": "Hugging Face model repo to serve, e.g. openai/gpt-oss-20b",
+          "required": true
+        }
+      },
+      {
+        "key": "SERVED_MODEL_NAME",
+        "input": {
+          "name": "Served Model Name",
+          "type": "string",
+          "description": "Model name reported by the OpenAI-compatible API (defaults to MODEL_NAME)",
+          "advanced": true
+        }
+      },
+      {
+        "key": "HF_TOKEN",
+        "input": {
+          "name": "Hugging Face Token",
+          "type": "string",
+          "description": "Token for gated or private models",
+          "advanced": true
+        }
+      },
+      {
+        "key": "TENSOR_PARALLEL_SIZE",
+        "input": {
+          "name": "Tensor Parallel Size",
+          "type": "number",
+          "description": "Number of GPUs for tensor parallelism (match your GPU count per worker)",
+          "default": 1
+        }
+      },
+      {
+        "key": "DATA_PARALLEL_SIZE",
+        "input": {
+          "name": "Data Parallel Size",
+          "type": "number",
+          "description": "Number of data-parallel replicas",
+          "advanced": true
+        }
+      },
+      {
+        "key": "ENABLE_EXPERT_PARALLEL",
+        "input": {
+          "name": "Enable Expert Parallel",
+          "type": "boolean",
+          "description": "Enable expert parallelism for MoE models",
+          "default": false,
+          "advanced": true
+        }
+      },
+      {
+        "key": "EXPERT_PARALLEL_SIZE",
+        "input": {
+          "name": "Expert Parallel Size",
+          "type": "number",
+          "description": "Explicit expert-parallel size (--ep-size)",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MAX_MODEL_LEN",
+        "input": {
+          "name": "Max Model Length",
+          "type": "string",
+          "description": "Maximum context length in tokens (defaults to the model's config)",
+          "advanced": true
+        }
+      },
+      {
+        "key": "GPU_MEMORY_UTILIZATION",
+        "input": {
+          "name": "GPU Memory Utilization",
+          "type": "number",
+          "description": "Fraction of GPU memory reserved for the engine",
+          "default": 0.9,
+          "step": 0.01,
+          "advanced": true
+        }
+      },
+      {
+        "key": "MAX_NUM_SEQS",
+        "input": {
+          "name": "Max Concurrent Sequences",
+          "type": "string",
+          "description": "Maximum number of concurrently active sequences",
+          "advanced": true
+        }
+      },
+      {
+        "key": "CHUNKED_PREFILL_SIZE",
+        "input": {
+          "name": "Chunked Prefill Size",
+          "type": "string",
+          "description": "Scheduler per-iteration token budget (-1 disables chunked prefill)",
+          "default": "8192",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MAX_TOTAL_TOKENS",
+        "input": {
+          "name": "Max Total Tokens",
+          "type": "string",
+          "description": "Override the calculated KV token pool size",
+          "advanced": true
+        }
+      },
+      {
+        "key": "DTYPE",
+        "input": {
+          "name": "Data Type",
+          "type": "string",
+          "description": "Model weight/activation dtype",
+          "options": [
+            { "label": "auto", "value": "auto" },
+            { "label": "bfloat16", "value": "bfloat16" },
+            { "label": "float16", "value": "float16" }
+          ],
+          "default": "auto",
+          "advanced": true
+        }
+      },
+      {
+        "key": "QUANTIZATION",
+        "input": {
+          "name": "Quantization",
+          "type": "string",
+          "description": "Weight quantization mode",
+          "options": [
+            { "label": "None", "value": "" },
+            { "label": "FP8", "value": "fp8" },
+            { "label": "NVFP4", "value": "nvfp4" },
+            { "label": "W8A8 FP8", "value": "w8a8_fp8" },
+            { "label": "compressed-tensors", "value": "compressed-tensors" }
+          ],
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "KV_CACHE_DTYPE",
+        "input": {
+          "name": "KV Cache Data Type",
+          "type": "string",
+          "description": "KV cache precision, e.g. fp8 or fp8_e4m3",
+          "advanced": true
+        }
+      },
+      {
+        "key": "ATTENTION_BACKEND",
+        "input": {
+          "name": "Attention Backend",
+          "type": "string",
+          "description": "Attention kernel backend",
+          "options": [
+            { "label": "Default", "value": "" },
+            { "label": "MHA", "value": "mha" },
+            { "label": "FlashAttention 3", "value": "fa3" },
+            { "label": "FlashAttention 4", "value": "fa4" },
+            { "label": "Triton", "value": "triton" },
+            { "label": "FlashInfer", "value": "flashinfer" },
+            { "label": "TRT-LLM MLA", "value": "trtllm_mla" },
+            { "label": "TokenSpeed MLA", "value": "tokenspeed_mla" }
+          ],
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MOE_BACKEND",
+        "input": {
+          "name": "MoE Backend",
+          "type": "string",
+          "description": "MoE kernel backend, e.g. mega_moe",
+          "advanced": true
+        }
+      },
+      {
+        "key": "SAMPLING_BACKEND",
+        "input": {
+          "name": "Sampling Backend",
+          "type": "string",
+          "description": "Sampling backend",
+          "options": [
+            { "label": "Default", "value": "" },
+            { "label": "greedy", "value": "greedy" },
+            { "label": "flashinfer", "value": "flashinfer" },
+            { "label": "flashinfer_full", "value": "flashinfer_full" },
+            { "label": "triton", "value": "triton" },
+            { "label": "triton_full", "value": "triton_full" }
+          ],
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "REASONING_PARSER",
+        "input": {
+          "name": "Reasoning Parser",
+          "type": "string",
+          "description": "Parser for reasoning models, e.g. base, kimi_k25",
+          "advanced": true
+        }
+      },
+      {
+        "key": "TOOL_CALL_PARSER",
+        "input": {
+          "name": "Tool Call Parser",
+          "type": "string",
+          "description": "OpenAI-compatible tool-call extraction parser",
+          "advanced": true
+        }
+      },
+      {
+        "key": "SPECULATIVE_ALGORITHM",
+        "input": {
+          "name": "Speculative Algorithm",
+          "type": "string",
+          "description": "Speculative decoding method",
+          "options": [
+            { "label": "None", "value": "" },
+            { "label": "EAGLE3", "value": "EAGLE3" },
+            { "label": "MTP", "value": "MTP" },
+            { "label": "DFLASH", "value": "DFLASH" },
+            { "label": "DSPARK", "value": "DSPARK" }
+          ],
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "SPECULATIVE_DRAFT_MODEL_PATH",
+        "input": {
+          "name": "Speculative Draft Model",
+          "type": "string",
+          "description": "Draft model repo/path for speculative decoding",
+          "advanced": true
+        }
+      },
+      {
+        "key": "SPECULATIVE_NUM_STEPS",
+        "input": {
+          "name": "Speculative Num Steps",
+          "type": "string",
+          "description": "Number of speculative draft steps",
+          "advanced": true
+        }
+      },
+      {
+        "key": "SPECULATIVE_CONFIG",
+        "input": {
+          "name": "Speculative Config (JSON)",
+          "type": "string",
+          "description": "Full speculative decoding configuration as JSON; overrides individual flags",
+          "advanced": true
+        }
+      },
+      {
+        "key": "ENABLE_PREFIX_CACHING",
+        "input": {
+          "name": "Prefix Caching",
+          "type": "string",
+          "description": "Set 'true' or 'false' to force prefix caching on/off; empty uses the engine default",
+          "advanced": true
+        }
+      },
+      {
+        "key": "ENABLE_KVSTORE",
+        "input": {
+          "name": "Enable KV Store Host Tier",
+          "type": "boolean",
+          "description": "Re-enable TokenSpeed's pinned host-RAM KV tier (off by default: it pins 2x the device KV pool at startup, slowing cold starts)",
+          "default": false,
+          "advanced": true
+        }
+      },
+      {
+        "key": "ENFORCE_EAGER",
+        "input": {
+          "name": "Enforce Eager",
+          "type": "boolean",
+          "description": "Disable device graph capture (slower, lower memory)",
+          "default": false,
+          "advanced": true
+        }
+      },
+      {
+        "key": "TRUST_REMOTE_CODE",
+        "input": {
+          "name": "Trust Remote Code",
+          "type": "boolean",
+          "description": "Allow custom model code from Hugging Face",
+          "default": false,
+          "advanced": true
+        }
+      },
+      {
+        "key": "LOAD_FORMAT",
+        "input": {
+          "name": "Load Format",
+          "type": "string",
+          "description": "Weight load format",
+          "options": [
+            { "label": "auto", "value": "auto" },
+            { "label": "safetensors", "value": "safetensors" },
+            { "label": "pt", "value": "pt" },
+            { "label": "instanttensor", "value": "instanttensor" },
+            { "label": "dummy", "value": "dummy" }
+          ],
+          "default": "auto",
+          "advanced": true
+        }
+      },
+      {
+        "key": "REVISION",
+        "input": {
+          "name": "Model Revision",
+          "type": "string",
+          "description": "Model branch, tag, or commit to load",
+          "advanced": true
+        }
+      },
+      {
+        "key": "CHAT_TEMPLATE",
+        "input": {
+          "name": "Chat Template",
+          "type": "string",
+          "description": "Built-in template name or file path",
+          "advanced": true
+        }
+      },
+      {
+        "key": "STREAM_INTERVAL",
+        "input": {
+          "name": "Stream Interval",
+          "type": "string",
+          "description": "Streaming buffer interval in tokens",
+          "advanced": true
+        }
+      },
+      {
+        "key": "TOKENSPEED_EXTRA_ARGS",
+        "input": {
+          "name": "Extra TokenSpeed Args",
+          "type": "string",
+          "description": "Additional flags appended verbatim to `tokenspeed serve`",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MAX_CONCURRENCY",
+        "input": {
+          "name": "Max Concurrency",
+          "type": "number",
+          "description": "Max concurrent requests per worker (the engine queues internally)",
+          "default": 30,
+          "advanced": true
+        }
+      },
+      {
+        "key": "SERVER_STARTUP_TIMEOUT",
+        "input": {
+          "name": "Server Startup Timeout (s)",
+          "type": "number",
+          "description": "Seconds to wait for the engine to become ready (includes model download)",
+          "default": 1200,
+          "advanced": true
+        }
+      },
+      {
+        "key": "RAW_OPENAI_OUTPUT",
+        "input": {
+          "name": "Raw OpenAI Output",
+          "type": "boolean",
+          "description": "Stream raw SSE chunks on OpenAI routes (required for OpenAI SDK compatibility)",
+          "default": true,
+          "advanced": true
+        }
+      },
+      {
+        "key": "BASE_PATH",
+        "input": {
+          "name": "Weights Cache Path",
+          "type": "string",
+          "description": "Where model weights are cached; a network volume mounts at /runpod-volume",
+          "default": "/runpod-volume",
+          "advanced": true
+        }
+      },
+      {
+        "key": "LOG_LEVEL",
+        "input": {
+          "name": "Log Level",
+          "type": "string",
+          "description": "Engine log level",
+          "options": [
+            { "label": "Default", "value": "" },
+            { "label": "debug", "value": "debug" },
+            { "label": "info", "value": "info" },
+            { "label": "warning", "value": "warning" },
+            { "label": "error", "value": "error" }
+          ],
+          "default": "",
+          "advanced": true
+        }
+      }
+    ]
+  }
+}

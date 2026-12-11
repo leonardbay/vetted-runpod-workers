@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python syntax check
+        run: python -m py_compile handler.py src/config.py src/engine.py src/routes.py
+
+      - name: Validate .runpod JSON files
+        run: |
+          python - <<'PY'
+          import json
+
+          hub = json.load(open(".runpod/hub.json"))
+          for field in ("title", "description", "type", "category", "config"):
+              assert field in hub, f"hub.json missing {field}"
+          cfg = hub["config"]
+          for field in ("runsOn", "containerDiskInGb", "gpuCount", "gpuIds"):
+              assert field in cfg, f"hub.json config missing {field}"
+
+          tests = json.load(open(".runpod/tests.json"))
+          assert tests["tests"], "tests.json has no tests"
+          for t in tests["tests"]:
+              assert "name" in t and "input" in t, f"malformed test: {t}"
+
+          print("hub.json and tests.json OK")
+          PY
+
+      - name: Dockerfile presence check
+        run: test -f Dockerfile && grep -q "lightseekorg/tokenspeed" Dockerfile
