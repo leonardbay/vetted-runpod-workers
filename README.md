@@ -111,4 +111,5 @@ and its CPU cap. Merging branches conflicts only in the table below: take either
 <!-- status:begin -->
 | Listing | Folder | Release | Status | Local run | RunPod run | Vetted |
 |---|---|---|---|---|---|---|
+| [Faster Whisper](https://console.runpod.io/hub/runpod-workers/worker-faster_whisper) | [runpod-workers/worker-faster_whisper](runpod-workers/worker-faster_whisper/VETTED.md) | 1.0.10 (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 <!-- status:end -->
