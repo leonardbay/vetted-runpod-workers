@@ -1,0 +1,23 @@
+{
+  "tests": [
+    {
+      "name": "basic_test",
+      "input": {
+        "model": "BAAI/bge-small-en-v1.5",
+        "input": "Hello, world!"
+      },
+      "timeout": 10000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA RTX A5000",
+    "gpuCount": 1,
+    "minCudaVersion": "12.8",
+    "env": [
+      {
+        "key": "MODEL_NAMES",
+        "value": "BAAI/bge-small-en-v1.5"
+      }
+    ]
+  }
+}
