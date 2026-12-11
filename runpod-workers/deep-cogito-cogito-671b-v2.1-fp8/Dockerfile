@@ -1,4 +1,4 @@
-FROM runpod/worker-v1-vllm:v2.11.0
+FROM runpod/worker-v1-vllm:v2.11.0@sha256:073d411568c542222e9b633a2b8f3f409a8a5835e497ea8f0be11204fc17fed7
 RUN pip install vllm>=0.11.0
 # Setup environment variables
 ARG MODEL_NAME="deepcogito/cogito-671b-v2.1-FP8"
