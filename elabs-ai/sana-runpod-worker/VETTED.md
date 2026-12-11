@@ -1,6 +1,6 @@
 # ELABS-AI/sana-runpod-worker: vetted
 
-Status: fixed
+Status: local OK, RunPod pending: Docker Hub API down
 
 RunPod Hub listing Sana 0.6B Text-to-Image (`cmpx62t5i000007kz6s8tbdu8`), release v1.0.3 = [15a568d](https://github.com/ELABS-AI/sana-runpod-worker/commit/15a568db0db7387d592d111ebfd1a6561a5d2644) of 2026-06-02T23:26:17Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -38,12 +38,12 @@ Endpoint: pool ADA_24, 40 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| text_to_image_default | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 7.2 s | 4 s | 9.2 GB | {"prompt": "a neon cyberpunk cat on a rooftop at night, cinematic", "seed": 374969113, "wall_time_s": 0.9, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1501 KB>"} |
-| text_to_image_fast | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 10.3 s | 0.6 s | 9.2 GB | {"prompt": "a golden retriever puppy in a meadow, soft light, bokeh", "seed": 42, "wall_time_s": 0.2, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1395 KB>"} |
+| text_to_image_default | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 7.1 s | 3.5 s | 9.2 GB | {"prompt": "a neon cyberpunk cat on a rooftop at night, cinematic", "seed": 374969113, "wall_time_s": 0.9, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1501 KB>"} |
+| text_to_image_fast | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 9.7 s | 0.5 s | 9.2 GB | {"prompt": "a golden retriever puppy in a meadow, soft light, bokeh", "seed": 42, "wall_time_s": 0.2, "width": 1024, "height": 1024, "image_b64": "<png 1024x1024, 1395 KB>"} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: Make available failed
+pending: Docker Hub API down
 
 ## Files changed from upstream
 
@@ -59,4 +59,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [Sana 0.6B Text-to-Image](https://console.runpod.io/hub/ELABS-AI/sana-runpod-worker) | [elabs-ai/sana-runpod-worker](elabs-ai/sana-runpod-worker/VETTED.md) | v1.0.3 (`15a568d`) | fixed | COMPLETED 2/2 | not run: Make available failed | 2026-12-11 | -->
+<!-- vet-row: | [Sana 0.6B Text-to-Image](https://console.runpod.io/hub/ELABS-AI/sana-runpod-worker) | [elabs-ai/sana-runpod-worker](elabs-ai/sana-runpod-worker/VETTED.md) | v1.0.3 (`15a568d`) | local OK, RunPod pending: Docker Hub API down | COMPLETED 2/2 | pending: Docker Hub API down | 2026-12-11 | -->
