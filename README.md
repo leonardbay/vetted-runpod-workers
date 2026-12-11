@@ -91,20 +91,19 @@ tools/vet <listing-id>
    RunPod's first start of the image. When lanGPU refuses for its RunPod daily or monthly cap,
    the worker is marked "local OK, RunPod pending: cap" and every later `tools/vet` skips RunPod until
    `$VET_STATE/runpod-capped` is removed; `--runpod-pending <why>` skips it the same way for another reason (e.g.
-   Docker Hub down) and marks the worker "local OK, RunPod pending: <why>"; `--no-runpod-jobs <why>` makes it
-   available but sends no job (e.g. a worker that downloads its model at start) and marks it the same way;
+   Docker Hub down, or a worker that downloads its model at start) and marks the worker "local OK, RunPod pending:
+   <why>". A worktree holds one RunPod twin at a time (RunPod counts every twin against the account's workers);
 7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool; URLs, registry addresses and cost figures
    in quoted errors and logs replaced) and the worker's row below, the run record to `VET_RUNS`, and commits;
-8. deletes the endpoint (with its RunPod twin), the registry tag and the local image, unless the folder is in
-   `VET_KEEP`; when the RunPod step is pending or Make available failed, only the local image goes, so the RunPod
-   step can be done later.
+8. deletes the endpoint with its RunPod twin, the registry tag and the local image, unless the folder is in
+   `VET_KEEP`; when the RunPod step is pending or Make available failed, the registry tag stays, so the RunPod step
+   can be done later.
 
 When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
 folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet keeps that section), and run
 `tools/vet <listing-id>` again: it continues from what is there. Workers that need more GPU than the local GPUs have
-are built, pinned and made available on RunPod (their endpoint and twin stay), but no job is sent: they are marked
-"not runnable locally" and run on RunPod by hand. Workers whose container disk is over `VET_MAX_BUILD_GB` are not
-built.
+are built and pinned, their registry tag stays, and they are marked "not runnable locally" with their RunPod step
+pending, for one pass at the end. Workers whose container disk is over `VET_MAX_BUILD_GB` are not built.
 
 A worker that still doesn't work as released after that isn't included: its folder is removed and a line in
 `not-included.tsv` (repository, listing, release, the commit of our last attempt, the reason) puts it in "Workers not
