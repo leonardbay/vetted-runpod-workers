@@ -28,6 +28,7 @@ logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("handler")
 
 MODEL_PATH = "zai-org/GLM-OCR"
+MODEL_REVISION = "2e85a62840ccac27daa451df36c736c4636b8628"
 MAX_IMAGE_SIDE = int(os.getenv("MAX_IMAGE_SIDE", "768"))
 MAX_NEW_TOKENS = int(os.getenv("MAX_NEW_TOKENS", "100"))
 
@@ -41,9 +42,10 @@ def load_model():
     log.info("Loading GLM-OCR model (bfloat16, cuda)...")
     t0 = time.time()
 
-    processor = AutoProcessor.from_pretrained(MODEL_PATH)
+    processor = AutoProcessor.from_pretrained(MODEL_PATH, revision=MODEL_REVISION)
     model = AutoModelForImageTextToText.from_pretrained(
         MODEL_PATH,
+        revision=MODEL_REVISION,
         torch_dtype=torch.bfloat16,
     ).to("cuda")
 

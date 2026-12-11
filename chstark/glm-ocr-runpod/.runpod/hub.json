@@ -4,6 +4,7 @@
   "type": "serverless",
   "category": "image",
   "config": {
+    "minCudaVersion": "12.8",
     "runsOn": "GPU",
     "containerDiskInGb": 30,
     "env": [
