@@ -66,17 +66,17 @@ api GET /library/hub/listings
 jqc -c --arg id "$listing" '.listings[] | select(.id == $id)' < "$API_BODY" > "$run_dir/listing.json"
 [ -s "$run_dir/listing.json" ] || die "lanGPU lists no listing $listing"
 api GET "/library/hub/commit?listing=$listing"
-tag_moved=
-if [ "$API_CODE" = 409 ] && grep -q "doesn't build a moved tag" "$API_BODY"; then
+tag_unusable=
+if { [ "$API_CODE" = 409 ] && grep -q "doesn't build a moved tag" "$API_BODY"; } || { [ "$API_CODE" = 502 ] && grep -qE "has no tag [^ ]+ on GitHub" "$API_BODY"; }; then
   built=$(jqc -r '.release.commit // ""' < "$run_dir/listing.json")
-  [[ $built =~ ^[0-9a-f]{7,40}$ ]] || die "GET /library/hub/commit: HTTP 409 $(cat "$API_BODY")"
+  [[ $built =~ ^[0-9a-f]{7,40}$ ]] || die "GET /library/hub/commit: HTTP $API_CODE $(cat "$API_BODY")"
   full=$(curl -s --max-time 20 ${GITHUB_TOKEN:+-K <(printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN")} \
     "https://api.github.com/repos/$(jqc -r '"\(.owner)/\(.repo)"' < "$run_dir/listing.json")/commits/$built" | jqc -r '.sha // ""' 2>/dev/null) || full=
-  [[ $full =~ ^[0-9a-f]{40}$ && $full == "$built"* ]] || die "the listing's tag has moved and GitHub doesn't know $built: $(cat "$API_BODY")"
-  tag_moved=$(jqc -r '.detail // ""' < "$API_BODY")
-  jqc -c --arg c "$full" '{tag: .release.tag, commit: $c, moved: true}' < "$run_dir/listing.json" > "$API_BODY"
+  [[ $full =~ ^[0-9a-f]{40}$ && $full == "$built"* ]] || die "lanGPU can't use the listing's tag and GitHub doesn't know $built: $(cat "$API_BODY")"
+  tag_unusable=$(jqc -r '.detail // ""' < "$API_BODY")
+  jqc -c --arg c "$full" '{tag: .release.tag, commit: $c, tag_unusable: true}' < "$run_dir/listing.json" > "$API_BODY"
   API_CODE=200
-  log "the tag has moved; bringing in the commit RunPod built, $full"
+  log "lanGPU can't use the tag; bringing in the commit RunPod built, $full"
 fi
 [ "$API_CODE" = 200 ] || die "GET /library/hub/commit: HTTP $API_CODE $(cat "$API_BODY")"
 cp "$API_BODY" "$run_dir/commit.json"
@@ -128,7 +128,7 @@ dockerfile=$(dockerfile_of "$folder")
 [ -f "$dockerfile" ] || die "$folder has no Dockerfile"
 hub=$folder/.runpod/hub.json tests=$folder/.runpod/tests.json
 notes=()
-[ -z "$tag_moved" ] || notes+=("the tag $tag has moved since RunPod built it; this folder is the commit RunPod built, and lanGPU's Hub Get builds it only with this folder set as the listing's source (lanGPU: $(printf %s "$tag_moved" | public))")
+[ -z "$tag_unusable" ] || notes+=("lanGPU can't build this release from its tag $tag; this folder is the commit RunPod built, and lanGPU's Hub Get builds it only with this folder set as the listing's source (lanGPU: $(printf %s "$tag_unusable" | public))")
 
 # --- pins: base images by digest, apt by snapshot
 py rewrite.py refs "$dockerfile" > "$run_dir/refs.json"
