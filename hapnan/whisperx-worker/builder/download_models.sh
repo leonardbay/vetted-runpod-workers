@@ -1,4 +1,5 @@
 #!/bin/bash
+# Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why.
 set -e  # Exit immediately if a command exits with a non-zero status
 
 # Define cache and model directories
