@@ -13,7 +13,7 @@ SNAPSHOT_MARK = "snapshot.ubuntu.com"
 def instructions(lines):
     out, i = [], 0
     while i < len(lines):
-        text = lines[i].strip()
+        text = lines[i].strip().lstrip("\ufeff")
         if not text or text.startswith("#"):
             i += 1
             continue
@@ -21,7 +21,7 @@ def instructions(lines):
         while body.rstrip().endswith("\\") and i + 1 < len(lines):
             i += 1
             body = body.rstrip()[:-1] + " " + lines[i].rstrip("\n")
-        kw = body.split(None, 1)[0].upper()
+        kw = body.lstrip("\ufeff").split(None, 1)[0].upper()
         for tag in HEREDOC_RE.findall(body) if kw in ("RUN", "COPY", "ADD") else []:
             while i + 1 < len(lines) and lines[i + 1].strip() != tag:
                 i += 1

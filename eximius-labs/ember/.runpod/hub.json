@@ -1,0 +1,35 @@
+{
+  "title": "Ember — thermal embedding",
+  "description": "Thermal-infrared image embeddings from Ember, a sense pack on fusion-embedding-2. Same code, one extra modality. Thermal images and their captions land in a shared L2-normalized space.",
+  "type": "serverless",
+  "category": "embedding",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 30,
+    "gpuCount": 1,
+    "gpuIds": "ADA_24,AMPERE_24",
+    "minCudaVersion": "12.8",
+    "env": [
+      { "key": "FE2_REPO",
+        "input": { "type": "huggingface", "name": "FE2 base repo",
+          "description": "Hugging Face repo id for the fusion-embedding-2 base checkpoint",
+          "default": "EximiusLabs/fusion-embedding-2-2b-preview" } },
+      { "key": "FE2_REVISION",
+        "input": { "name": "FE2 revision", "type": "string",
+          "description": "Hugging Face tag or commit to pin for the base",
+          "default": "b91c1c22defec1e16ec3269a827ba6cbb3e18cf1", "advanced": true } },
+      { "key": "PACK_REPO",
+        "input": { "type": "huggingface", "name": "Ember pack repo",
+          "description": "Hugging Face repo id for the thermal adapter pack",
+          "default": "EximiusLabs/fusion-embedding-2-ember" } },
+      { "key": "PACK_REVISION",
+        "input": { "name": "Pack revision", "type": "string",
+          "description": "Hugging Face tag or commit to pin for the thermal pack",
+          "default": "24da67acd76b105f20cd9a737d4d44dbeab8e418", "advanced": true } },
+      { "key": "HF_TOKEN",
+        "input": { "name": "HF token", "type": "string",
+          "description": "Optional Hugging Face token for faster, rate-limit-free weight downloads on cold start",
+          "default": "", "advanced": true } }
+    ]
+  }
+}
