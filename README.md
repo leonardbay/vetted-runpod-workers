@@ -127,7 +127,7 @@ users and RunPod customers, and we are prepared to swiftly remove any of them up
 repository.
 
 <!-- nolicense:begin -->
-None.
+- [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
 <!-- nolicense:end -->
 
 ## Status
