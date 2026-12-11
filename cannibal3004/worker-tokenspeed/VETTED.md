@@ -22,7 +22,7 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | PyTorch | 2.11.0 (CUDA 13.0) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 13.0 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (13.0) |
 | build time | SOURCE_DATE_EPOCH 1788465527 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/cannibal3004/worker-tokenspeed:b49d1c3` `sha256:2e64df7d0c2b63a5b39b860124c619f7b08cdf31c4a091d4b2ac9126d031dc40`: 6.6 GB as zstd layers, 14.6GB unpacked with its layers | tools/vet |
+| image | `vetted/cannibal3004/worker-tokenspeed:b49d1c3` `sha256:5b8242bfc1723757a7344fcd2053e62af6bbb76a3d4b19021b41f0cc145509e7`: 6.6 GB as zstd layers, 14.6GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -30,7 +30,7 @@ needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+not made available: lanGPU refused the endpoint
 
 ## Files changed from upstream
 
@@ -43,6 +43,6 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 ## Open points
 
-None.
+- creating endpoint vetted-cannibal3004-worker-tokenspeed: HTTP 400 {"detail":"unknown gpu pool BLACKWELL_180; RunPod's pools are: ADA_24, ADA_48_PRO, ADA_80_PRO, AMPERE_16, AMPERE_24, AMPERE_48, AMPERE_80, HOPPER_141, LANGPU_1, LANGPU_10, LANGPU_11, LANGPU_12, LANGPU_13, LANGPU_14, LANGPU_15, LANGPU_16, LANGPU_17, LANGPU_18, LANGPU_19, LANGPU_2, LANGPU_20, LANGPU_2
 
-<!-- vet-row: | [TokenSpeed](https://console.runpod.io/hub/cannibal3004/worker-tokenspeed) | [cannibal3004/worker-tokenspeed](cannibal3004/worker-tokenspeed/VETTED.md) | v0.1.3 (`b49d1c3`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned) | - | - | 2026-12-11 | -->
+<!-- vet-row: | [TokenSpeed](https://console.runpod.io/hub/cannibal3004/worker-tokenspeed) | [cannibal3004/worker-tokenspeed](cannibal3004/worker-tokenspeed/VETTED.md) | v0.1.3 (`b49d1c3`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned) | - | not made available: lanGPU refused the endpoint | 2026-12-11 | -->
