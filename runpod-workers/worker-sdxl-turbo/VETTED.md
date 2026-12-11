@@ -28,7 +28,7 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | PyTorch | 2.7.0+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.1) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1755077752 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/runpod-workers/worker-sdxl-turbo:8b93a56` `sha256:20827a915615cf9d703d310436baf5c40554d49a131b32e555fb2746bf23ebcc`: 12.2 GB as zstd layers, 28.7GB unpacked with its layers | tools/vet |
+| image | `vetted/runpod-workers/worker-sdxl-turbo:8b93a56` `sha256:01f89cb3c29f6210c076d9fa072c54ffb091495fe5d6b6970ace38a2e1a08d16`: 12.2 GB as zstd layers, 29.3GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -36,12 +36,17 @@ Endpoint: pool ADA_24, 50 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| basic_turbo_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 10.9 s | 0.6 s | 7.5 GB | {"generation_time": 0.5271682739257812, "images": [{"seed": 1337, "image": "<png 512x512, 405 KB>"}], "parameters": {"prompt": "a majestic steampunk dragon soaring through a cloudy sky, intricate clockwork details, golden hour lighting, highly detailed", "negative_prompt": "blurry, low quality, deformed, ugly, text, watermark, signature", "width": 512, "height": 512, "num_inference_steps": 1, "guidance_scale": 0.0, "seed": 1337}} |
-| multi_step_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 10.4 s | 0.3 s | 9.5 GB | {"generation_time": 0.19608306884765625, "images": [{"seed": 42, "image": "<png 512x512, 390 KB>"}], "parameters": {"prompt": "a beautiful landscape with mountains and lake, photorealistic", "negative_prompt": null, "width": 512, "height": 512, "num_inference_steps": 4, "guidance_scale": 0.0, "seed": 42}} |
+| basic_turbo_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 12.7 s | 0.2 s |  | {"generation_time": 0.12166380882263184, "images": [{"seed": 1337, "image": "<png 512x512, 405 KB>"}], "parameters": {"prompt": "a majestic steampunk dragon soaring through a cloudy sky, intricate clockwork details, golden hour lighting, highly detailed", "negative_prompt": "blurry, low quality, deformed, ugly, text, watermark, signature", "width": 512, "height": 512, "num_inference_steps": 1, "guidance_scale": 0.0, "seed": 1337}} |
+| multi_step_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 10.6 s | 1.1 s | 9.5 GB | {"generation_time": 0.7849578857421875, "images": [{"seed": 42, "image": "<png 512x512, 390 KB>"}], "parameters": {"prompt": "a beautiful landscape with mountains and lake, photorealistic", "negative_prompt": null, "width": 512, "height": 512, "num_inference_steps": 4, "guidance_scale": 0.0, "seed": 42}} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: Make available failed
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| basic_turbo_test | COMPLETED | RunPod ADA_24 | 0 s | 469.5 s |  | {"generation_time": 0.7832651138305664, "images": [{"seed": 1337, "image": "<png 512x512, 405 KB>"}], "parameters": {"guidance_scale": 0, "height": 512, "negative_prompt": "blurry, low quality, deformed, ugly, text, watermark, signature", "num_inference_steps": 1, "prompt": "a majestic steampunk dragon soaring through a cloudy sky, intricate clockwork details, golden hour lighting, highly detailed", "seed": 1337, "width": 512}} |
+| multi_step_test | COMPLETED | RunPod ADA_24 | 0 s | 21.7 s |  | {"generation_time": 0.7068679332733154, "images": [{"seed": 42, "image": "<png 512x512, 390 KB>"}], "parameters": {"guidance_scale": 0, "height": 512, "negative_prompt": null, "num_inference_steps": 4, "prompt": "a beautiful landscape with mountains and lake, photorealistic", "seed": 42, "width": 512}} |
 
 ## Files changed from upstream
 
@@ -57,4 +62,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - 2 Pythons in the image: /usr/bin/python3.10, /usr/bin/python3.11
 
-<!-- vet-row: | [SDXL-turbo (Stable Diffusion XL turbo)](https://console.runpod.io/hub/runpod-workers/worker-sdxl-turbo) | [runpod-workers/worker-sdxl-turbo](runpod-workers/worker-sdxl-turbo/VETTED.md) | 1.1.1 (`8b93a56`) | fixed | COMPLETED 2/2 | not run: Make available failed | 2026-12-11 | -->
+<!-- vet-row: | [SDXL-turbo (Stable Diffusion XL turbo)](https://console.runpod.io/hub/runpod-workers/worker-sdxl-turbo) | [runpod-workers/worker-sdxl-turbo](runpod-workers/worker-sdxl-turbo/VETTED.md) | 1.1.1 (`8b93a56`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 | -->
