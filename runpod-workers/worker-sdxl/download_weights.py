@@ -36,14 +36,16 @@ def get_diffusion_pipelines():
     pipe = fetch_pretrained_model(
         StableDiffusionXLPipeline,
         "stabilityai/stable-diffusion-xl-base-1.0",
+        revision="462165984030d82259a11f4367a4eed129e94a7b",
         **common_args,
     )
     vae = fetch_pretrained_model(
-        AutoencoderKL, "madebyollin/sdxl-vae-fp16-fix", **{"torch_dtype": torch.float16}
+        AutoencoderKL, "madebyollin/sdxl-vae-fp16-fix", revision="207b116dae70ace3637169f1ddd2434b91b3a8cd", **{"torch_dtype": torch.float16}
     )
     refiner = fetch_pretrained_model(
         StableDiffusionXLImg2ImgPipeline,
         "stabilityai/stable-diffusion-xl-refiner-1.0",
+        revision="5d4cfe854c9a9a87939ff3653551c2b3c99a4356",
         **common_args,
     )
 

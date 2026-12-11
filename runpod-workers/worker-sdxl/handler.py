@@ -38,12 +38,14 @@ class ModelHandler:
         # Load VAE from cache using identifier
         vae = AutoencoderKL.from_pretrained(
             "madebyollin/sdxl-vae-fp16-fix",
+            revision="207b116dae70ace3637169f1ddd2434b91b3a8cd",
             torch_dtype=torch.float16,
             local_files_only=True,
         )
         # Load Base Pipeline from cache using identifier
         base_pipe = StableDiffusionXLPipeline.from_pretrained(
             "stabilityai/stable-diffusion-xl-base-1.0",
+            revision="462165984030d82259a11f4367a4eed129e94a7b",
             vae=vae,
             torch_dtype=torch.float16,
             variant="fp16",
@@ -62,12 +64,14 @@ class ModelHandler:
         # Load VAE from cache using identifier
         vae = AutoencoderKL.from_pretrained(
             "madebyollin/sdxl-vae-fp16-fix",
+            revision="207b116dae70ace3637169f1ddd2434b91b3a8cd",
             torch_dtype=torch.float16,
             local_files_only=True,
         )
         # Load Refiner Pipeline from cache using identifier
         refiner_pipe = StableDiffusionXLImg2ImgPipeline.from_pretrained(
             "stabilityai/stable-diffusion-xl-refiner-1.0",
+            revision="5d4cfe854c9a9a87939ff3653551c2b3c99a4356",
             vae=vae,
             torch_dtype=torch.float16,
             variant="fp16",
