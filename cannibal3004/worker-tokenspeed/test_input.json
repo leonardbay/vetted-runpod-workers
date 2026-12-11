@@ -1,0 +1,11 @@
+{
+  "input": {
+    "messages": [
+      { "role": "user", "content": "Reply with exactly one word: ping" }
+    ],
+    "sampling_params": {
+      "max_tokens": 16,
+      "temperature": 0
+    }
+  }
+}

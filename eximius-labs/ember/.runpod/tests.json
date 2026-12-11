@@ -1,0 +1,22 @@
+{
+  "tests": [
+    {
+      "name": "text_embedding_smoke",
+      "input": { "input": { "text": "a person crossing a dark road" } },
+      "timeout": 1800000
+    },
+    {
+      "name": "thermal_embedding_from_url",
+      "input": { "thermal": "https://huggingface.co/EximiusLabs/fusion-embedding-2-ember/resolve/24da67acd76b105f20cd9a737d4d44dbeab8e418/assets/fe2_ember_overview.png" },
+      "timeout": 1800000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "env": [
+      { "key": "FE2_REPO", "value": "EximiusLabs/fusion-embedding-2-2b-preview" },
+      { "key": "PACK_REPO", "value": "EximiusLabs/fusion-embedding-2-ember" }
+    ]
+  }
+}

@@ -10,6 +10,7 @@ Vets one RunPod Hub listing end to end: brings in the listed commit, pins it, bu
 editing the folder: it continues from what is already there.
 
   --no-runpod            skip the RunPod step
+  --runpod-pending WHY   skip the RunPod step for now: status "local OK, RunPod pending: WHY", endpoint and registry tag kept
   --freeze-from IMAGE    lock the Python versions this image holds, instead of a probe build of the release
   --apt-snapshot TS      Ubuntu snapshot for apt (YYYYMMDDTHHMMSSZ); default: --freeze-from's build time, else now
   --pool POOL            the GPU pool when the listing names none (default ADA_24)
@@ -22,10 +23,11 @@ EOF
 
 [ $# -ge 1 ] || usage
 listing=$1; shift
-no_runpod= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only=
+no_runpod= runpod_pending= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only=
 while [ $# -gt 0 ]; do
   case $1 in
     --no-runpod) no_runpod=1 ;;
+    --runpod-pending) runpod_pending=$2; shift ;;
     --pins-only) pins_only=1 ;;
     --freeze-from) freeze_from=$2; shift ;;
     --apt-snapshot) snapshot=$2; shift ;;
@@ -270,9 +272,11 @@ fi
 endpoint_id= local_ok= local_rows=() record_rows=()
 ep_name="vetted-${folder//\//-}"
 pool=$pool_override
-[ -n "$pool" ] || pool=$(jqc -r '.marks.pool // "ADA_24"' < "$run_dir/listing.json")
+[ -n "$pool" ] || pool=$(jqc -r '.marks.pool // (if .marks.kind == "runpod" then .config.gpuIds[0] else null end) // "ADA_24"' < "$run_dir/listing.json")
 count=$(jqc -r '.marks.count // .config.gpuCount // 1' < "$run_dir/listing.json")
 excluded=$(jqc -c '.marks.excluded // []' < "$run_dir/listing.json")
+init_s=600
+[ ! -f "$tests" ] || init_s=$(jqc -r '[600, (([.tests[]?.timeout // 0] | max // 0) / 1000 | ceil)] | max' < "$tests")
 touch "$run_dir/gpus.tsv"
 
 note_gpus() {
@@ -351,10 +355,10 @@ if [ -z "$build_failed" ] && { [ -z "$not_local" ] || [ -n "$too_big" ]; }; then
   test_env='{}'
   [ ! -f "$tests" ] || test_env=$(cat "$tests" | jqc -c '[.config.env[]? | select(.value != null and .value != "") | {(.key): (.value | tostring)}] | add // {}')
   jqc -n -c --arg name "$ep_name" --arg image "$pull_ref" --argjson disk "$disk" --argjson env "$env_json" --argjson tenv "$test_env" \
-    --arg pool "$pool" --argjson count "$count" --argjson excl "$excluded" --arg floor "$floor" \
+    --arg pool "$pool" --argjson count "$count" --argjson excl "$excluded" --arg floor "$floor" --argjson init "$init_s" \
     '{name: $name, image: $image, disk: $disk, env: ($env + $tenv),
       gpu: ({pools: [$pool], count: $count, excludedTypes: $excl} + (if $floor != "" then {minCudaVersion: $floor, allowedCudaVersions: []} else {} end)),
-      workers: {min: 0, max: 1, idleTimeout: 5}}' > "$run_dir/endpoint-body.json"
+      workers: {min: 0, max: 1, idleTimeout: 5, initTimeout: $init}}' > "$run_dir/endpoint-body.json"
   if [ -n "$endpoint_id" ]; then
     api PATCH "/v2/serverless/$endpoint_id" "$run_dir/endpoint-body.json"
   else
@@ -396,6 +400,8 @@ runpod_state= runpod_detail= runpod_rows=() runpod_pool=$pool
 if [ -n "$local_ok" ] || { [ -n "$too_big" ] && [ -n "$endpoint_id" ]; }; then
   if [ -n "$no_runpod" ]; then
     runpod_state="skipped (--no-runpod)"
+  elif [ -n "$runpod_pending" ]; then
+    runpod_state="pending: $runpod_pending"
   elif [ -f "$capped_marker" ]; then
     runpod_state="pending: cap" runpod_detail="lanGPU refused an earlier job of this batch for its RunPod cap"
   else
@@ -480,7 +486,7 @@ elif [ -n "$not_local" ]; then
   status="not runnable locally: $not_local (built and pinned)"
 elif [ -n "$local_ok" ]; then
   status=$([ -n "$changed_other" ] && echo fixed || echo "works as-is")
-  case $runpod_state in "pending: cap"*) status="local OK, RunPod pending: cap" ;; esac
+  case $runpod_state in "pending: "*) status="local OK, RunPod $runpod_state" ;; esac
 else
   status="broken: the local run of tests.json failed"
 fi
@@ -527,7 +533,7 @@ row="| [$title](https://console.runpod.io/hub/$owner/$repo) | [$folder]($folder/
   [ -n "$image_digest" ] && printf '| image | `%s` `%s`: %s GB as zstd layers, %s unpacked with its layers | tools/vet |\n' "$(image_name "$folder"):$short" "$image_digest" "$(awk "BEGIN{printf \"%.1f\", ${image_bytes:-0}/1e9}")" "${image_disk:-?}"
   printf '\n## Local run (lanGPU, policy.cloud never)\n\n'
   if [ ${#local_rows[@]} -gt 0 ]; then
-    printf 'Endpoint: pool %s, %s GB container disk, workers 0 to 1, idle 5 s.\n\n' "$pool" "$disk"
+    printf 'Endpoint: pool %s, %s GB container disk, workers 0 to 1, idle 5 s, %s s to start.\n\n' "$pool" "$disk" "$init_s"
     printf '| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |\n|---|---|---|---|---|---|---|\n'
     printf '%s\n' "${local_rows[@]}"
   else
@@ -554,9 +560,14 @@ cp "$run_dir/VETTED.md" "$vetted"
 "$TOOLS/status" >/dev/null
 
 # --- clean up a worker not in VET_KEEP
-if [ -n "$too_big" ] && [ -z "$no_cleanup" ]; then
+runpod_later=
+case $runpod_state in "pending: "*|"not run: Make available"*|"not run: lanGPU refused Make available"*) [ -z "$endpoint_id" ] || runpod_later=1 ;; esac
+if [ -n "$no_cleanup" ]; then
+  :
+elif [ -n "$too_big" ] || { [ -n "$runpod_later" ] && ! kept "$folder"; }; then
   docker image rm -f "$push_ref" "$pull_ref" >/dev/null 2>&1 || true
-elif ! kept "$folder" && [ -z "$no_cleanup" ]; then
+  [ -z "$runpod_later" ] || log "endpoint $endpoint_id and its registry tag kept for the RunPod step ($runpod_state)"
+elif ! kept "$folder"; then
   if [ -n "$endpoint_id" ]; then
     api DELETE "/v2/serverless/$endpoint_id"
     log "endpoint $endpoint_id deleted: HTTP $API_CODE"
