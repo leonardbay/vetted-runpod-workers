@@ -28,8 +28,11 @@ A worker folder is vetted when all of this holds and its `VETTED.md` says so:
   `NVIDIA_REQUIRE_CUDA` and PyTorch's CUDA build) instead of an `allowedCudaVersions` list: RunPod matches a list
   exactly, and an old list matches no host today.
 - **Reproducible build time.** Builds set `SOURCE_DATE_EPOCH` to the upstream commit's time (`committed=` in
-  `UPSTREAM`) and rewrite every layer timestamp to it, so the image date and file times don't change between rebuilds
-  (Python also writes hash-based `.pyc` files when it is set). Steps that fetch moving targets at build time still can.
+  `UPSTREAM`) and rewrite every layer timestamp to it, so the image date and file times don't change between rebuilds.
+  Byte-identical images also need every step to leave nothing time-dependent behind: in a no-cache rebuild of the
+  infinity worker, 11 of its 14 layers came out identical; the three made by `apt-get` and `pip` differed only in
+  caches those tools wrote during the build (ldconfig's `aux-cache`, pip's HTTP cache under `/root/.cache/pip`), so
+  clearing those in the same steps is what is left to do.
 - **It runs.** The worker's own `.runpod/tests.json` inputs complete on a local GPU through lanGPU
   (`policy.cloud: never`), and only then on RunPod through lanGPU (Make available, then `policy.cloud: force`).
 
