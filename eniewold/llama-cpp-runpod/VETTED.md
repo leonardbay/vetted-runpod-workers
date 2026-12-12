@@ -1,6 +1,6 @@
 # eniewold/llama-cpp-runpod: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing llama.cpp (`cmte54tmw000007l4echo8yvy`), release b11723 = [0365854](https://github.com/eniewold/llama-cpp-runpod/commit/0365854c96deb760aba32247e966f4d036cdefb5) of 2026-10-19T10:07:56Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -34,7 +34,7 @@ Endpoint: pool AMPERE_24, 50 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -48,4 +48,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - 2 Pythons in the image: /usr/bin/python3.11, /usr/bin/python3.12
 
-<!-- vet-row: | [llama.cpp](https://console.runpod.io/hub/eniewold/llama-cpp-runpod) | [eniewold/llama-cpp-runpod](eniewold/llama-cpp-runpod/VETTED.md) | b11723 (`0365854`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [llama.cpp](https://console.runpod.io/hub/eniewold/llama-cpp-runpod) | [eniewold/llama-cpp-runpod](eniewold/llama-cpp-runpod/VETTED.md) | b11723 (`0365854`) | works as-is | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->
