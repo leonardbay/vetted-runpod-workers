@@ -71,10 +71,10 @@ py() {
 public() { sed -E "s#https?://[^ \"')]+#<url>#g; s#[$][0-9]+([.][0-9]+)?#<cost>#g; s#${REGISTRY_PUSH//./\\.}#<registry>#g; s#${REGISTRY_PULL//./\\.}#<registry>#g"; }
 
 capped_marker=$VET_STATE/runpod-capped
-twin_lock=$VET_STATE/twin-lock.$(printf %s "$ROOT" | cksum | cut -d' ' -f1)
+twin_lock=$VET_STATE/twin-lock
 take_twin_lock() {
   until mkdir "$twin_lock" 2>/dev/null; do
-    log "another RunPod step of this worktree holds a twin; waiting ($twin_lock)"
+    log "another RunPod step (any agent's) holds the twin lock; waiting ($twin_lock)"
     sleep 30
   done
   trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$API_BODY" "$VET_STATE/active/$$"' EXIT
