@@ -75,7 +75,7 @@ RUN git clone https://github.com/ashleykleynhans/runpod-worker-inswapper.git && 
     git checkout 0dbe21c8d3755688ecb34119e1d56616f9514f08 && \
     pip3 install -r requirements.txt && \
     pip3 uninstall -y onnxruntime && \
-    pip3 install onnxruntime-gpu==1.26.0 && \
+    pip3 install --force-reinstall --no-deps onnxruntime-gpu==1.26.0 && \
     mv /workspace/models_cache/checkpoints /workspace/runpod-worker-inswapper/checkpoints
 
 # Install CodeFormer
