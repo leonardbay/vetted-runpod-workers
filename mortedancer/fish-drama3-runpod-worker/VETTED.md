@@ -1,6 +1,6 @@
 # mortedancer/fish-drama3-runpod-worker: vetted
 
-Status: broken: the pinned build fails: ERROR: failed to build: failed to solve: process "/bin/sh -c uv pip install --python /app/.venv/bin/python --no-config --no-deps --require-hashes --reinstall -r /vetted/fish-speech-cu128.lock" did not complete successfully: exit code: 1
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing Fish Audio Drama 3 TTS (fish-speech api_server) (`cmwzjs5iz000007jy5iw9dy30`), release v0.1.5 = [9b08dd6](https://github.com/mortedancer/fish-drama3-runpod-worker/commit/9b08dd64ac8f585cc0737b9bc41f9942d35ebefd) of 2026-11-30T23:06:21Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -27,15 +27,23 @@ Upstream licence: NOASSERTION, kept as brought in (LICENSE-FISH-AUDIO NOTICE); t
 |---|---|---|
 | base image | `fishaudio/fish-speech:server-cuda@sha256:b5d72a2f39aa3e08c897140c5f381171d2aac57779cb3ef416a0324b445772a0` | the tag the release names, resolved to its digest |
 | Python packages | requirements.lock: 108 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v0.1.5 with only the base image and apt pinned, 2026-12-11 20:18:03 ET |
+| Python | 3.12.3 (/usr/bin/python3.12) | the image |
+| CUDA floor | minCudaVersion 12.9 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.9) and torch's CUDA build (-) |
 | build time | SOURCE_DATE_EPOCH 1796079981 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/mortedancer/fish-drama3-runpod-worker:9b08dd6` `sha256:88213dbde73dd8915ec232885b84636c1115b1f29356ca8b69fa25346bd6eedd`: 12.9 GB as zstd layers, 39.6GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the pinned build fails: ERROR: failed to build: failed to solve: process "/bin/sh -c uv pip install --python /app/.venv/bin/python --no-config --no-deps --require-hashes --reinstall -r /vetted/fish-speech-cu128.lock" did not complete successfully: exit code: 1
+Endpoint: pool ADA_48_PRO, 30 GB container disk, workers 0 to 1, idle 5 s, 3600 s to start, 3600 s per job.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| download_weights | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.1 s | 154.7 s |  | {"status": "downloaded", "path": "/tmp/checkpoints/drama-3", "repo": "fishaudio/drama-3", "bytes": 41502580655, "elapsed_s": 154.4} |
+| tts_default_voice_sample_01 | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 155.1 s | 34.1 s | 42.2 GB | {"format": "wav", "sample_rate": 44100, "duration_sec": 3.204, "seed_used": 917294972, "gen_time_s": 1.97, "vram_peak_gb": 50.4, "cold_start": true, "server_load_s": 32.0, "server_wait_s": 32.042, "text_chars": 54, "references": 0, "model": "fishaudio/drama-3", "worker_version": "0.1.5", "audio_base64": "<wav, 276 KB>"} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
@@ -50,4 +58,4 @@ Added by vetted-runpod-workers (MIT): `fish-speech-cu128.lock`, `requirements.lo
 
 None.
 
-<!-- vet-row: | [Fish Audio Drama 3 TTS (fish-speech api_server)](https://console.runpod.io/hub/mortedancer/fish-drama3-runpod-worker) | [mortedancer/fish-drama3-runpod-worker](mortedancer/fish-drama3-runpod-worker/VETTED.md) | v0.1.5 (`9b08dd6`) | broken: the pinned build fails: ERROR: failed to build: failed to solve: process "/bin/sh -c uv pip install --python /app/.venv/bin/python --no-config --no-deps --require-hashes --reinstall -r /vetted/fish-speech-cu128.lock" did not complete successfully: exit code: 1 | - | - | 2026-12-11 | -->
+<!-- vet-row: | [Fish Audio Drama 3 TTS (fish-speech api_server)](https://console.runpod.io/hub/mortedancer/fish-drama3-runpod-worker) | [mortedancer/fish-drama3-runpod-worker](mortedancer/fish-drama3-runpod-worker/VETTED.md) | v0.1.5 (`9b08dd6`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 | -->
