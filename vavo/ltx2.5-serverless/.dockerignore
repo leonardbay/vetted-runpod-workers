@@ -36,3 +36,6 @@ AGENTS.md
 .runpod
 package.json
 pnpm-lock.yaml
+UPSTREAM
+VETTED.md
+!requirements.lock

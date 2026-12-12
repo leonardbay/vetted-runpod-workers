@@ -1,6 +1,6 @@
 # vavo/LTX2.5-serverless: vetted
 
-Status: not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have; the listed release doesn't build: W: Failed to fetch <url>  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 185.125.189.69 443]
+Status: not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have; the pinned build fails: ERROR: ResolutionImpossible: for help visit <url>
 
 RunPod Hub listing LTX 2.5 ComfyUI Worker (`cmsubvu0u000007jv05829v4r`), release v5.8.7 = [26a9e5b](https://github.com/vavo/LTX2.5-serverless/commit/26a9e5b7b88db76d66c0480ce561f7e98d6a1b81) of 2026-08-15T13:24:00Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -16,6 +16,7 @@ None beyond the pins below.
 |---|---|---|
 | base image | `ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
+| Python packages | requirements.lock: 200 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v5.8.7 with only the base image and apt pinned, 2026-12-12 01:43:30 ET |
 | build time | SOURCE_DATE_EPOCH 1786800240 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
 
 ## Local run (lanGPU, policy.cloud never)
@@ -29,11 +30,12 @@ not run: the local run did not complete
 ## Files changed from upstream
 
 - `Dockerfile`
+- `.dockerignore`
 
-Added by vetted-runpod-workers (MIT): `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
 None.
 
-<!-- vet-row: | [LTX 2.5 ComfyUI Worker](https://console.runpod.io/hub/vavo/LTX2.5-serverless) | [vavo/ltx2.5-serverless](vavo/ltx2.5-serverless/VETTED.md) | v5.8.7 (`26a9e5b`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have; the listed release doesn't build: W: Failed to fetch <url>  Certificate verification failed: The certificate is NOT trusted. The certificate issuer is unknown.  Could not handshake: Error in the certificate verification. [IP: 185.125.189.69 443] | - | - | 2026-12-12 | -->
+<!-- vet-row: | [LTX 2.5 ComfyUI Worker](https://console.runpod.io/hub/vavo/LTX2.5-serverless) | [vavo/ltx2.5-serverless](vavo/ltx2.5-serverless/VETTED.md) | v5.8.7 (`26a9e5b`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have; the pinned build fails: ERROR: ResolutionImpossible: for help visit <url> | - | - | 2026-12-12 | -->
