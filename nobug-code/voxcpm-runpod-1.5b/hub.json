@@ -5,6 +5,7 @@
   "category": "audio",
   "iconUrl": "https://raw.githubusercontent.com/OpenBMB/VoxCPM/main/assets/voxcpm_logo.png",
   "config": {
+    "minCudaVersion": "13.2",
     "runsOn": "GPU",
     "containerDiskInGb": 20,
     "presets": [
