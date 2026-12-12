@@ -4,7 +4,7 @@
       "name": "qwen3_vl_4b_caption_smoke",
       "input": {
         "model_id": "Qwen/Qwen3-VL-4B-Instruct",
-        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-qwen-vl-caption/main/examples/datasets/tiny_images.zip",
+        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-qwen-vl-caption/6554e44bb179abcaff223ac34a4206809458c015/examples/datasets/tiny_images.zip",
         "mode": "caption",
         "length": "medium",
         "language": "en",
