@@ -48,6 +48,14 @@
       {
         "key": "VOLUME_AUTOPOPULATE",
         "value": "true"
+      },
+      {
+        "key": "VOLUME_ROOT",
+        "value": "/tmp"
+      },
+      {
+        "key": "MODELS_ROOT",
+        "value": "/tmp/models"
       }
     ],
     "minCudaVersion": "12.8"
