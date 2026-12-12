@@ -85,7 +85,7 @@ capped_marker=$VET_STATE/runpod-capped
 twin_lock=$VET_STATE/twin-lock
 take_twin_lock() {
   until mkdir "$twin_lock" 2>/dev/null; do
-    log "another RunPod step of this worktree holds a twin; waiting ($twin_lock)"
+    log "another RunPod step holds the twin lock; waiting ($twin_lock)"
     sleep 30
   done
   trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$API_BODY" "$VET_STATE/active/$$"' EXIT
@@ -273,7 +273,7 @@ fi
 # --- lock: the Python versions of a reference image
 if [ -n "$runpod_only" ]; then
   grep -q '^<!-- vet-row: ' "$folder/VETTED.md" 2>/dev/null || die "--runpod-only needs a folder vetted before: $folder/VETTED.md has no row"
-  code=$(registry HEAD "/v2/$(image_name "$folder")/manifests/$short" -o /dev/null -w '%{http_code}' -H 'Accept: application/vnd.oci.image.manifest.v1+json') || code=000
+  code=$(registry HEAD "/v2/$(image_name "$folder")/manifests/$short" -I -o /dev/null -w '%{http_code}' --max-time 60 -H 'Accept: application/vnd.oci.image.manifest.v1+json') || code=000
   [ "$code" = 200 ] || die "--runpod-only: the registry has no tag $push_ref (HTTP $code)"
 fi
 if [ -z "$build_failed" ] && [ -z "$runpod_only" ] && [ ! -f "$folder/requirements.lock" ]; then
