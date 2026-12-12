@@ -20,10 +20,11 @@ RUN python3 /pin_models.py \
     ivrit-ai/whisper-large-v3-turbo-ct2@72ad623a37947395efcc3933132353790e5a12f5 \
     ivrit-ai/yi-whisper-large-v3-turbo-ct2@cddb73c5ea83e4354a3926682a59c3b063f5a98e \
     mobiuslabsgmbh/faster-whisper-large-v3-turbo@0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf \
+    speechbrain/spkrec-ecapa-voxceleb@0f99f2d0ebe89ac095bcc5903c4dd8f72b367286 \
+    --cache-dir "~/.cache/torch/pyannote" \
     ivrit-ai/pyannote-speaker-diarization-3.1@38f6d53531ff4519f895b18fd3f67424b81415db \
     ivrit-ai/pyannote-segmentation-3.0@2a6b1347edb11dcf022a5b87162739a07232c90d \
-    pyannote/wespeaker-voxceleb-resnet34-LM@837717ddb9ff5507820346191109dc79c958d614 \
-    speechbrain/spkrec-ecapa-voxceleb@0f99f2d0ebe89ac095bcc5903c4dd8f72b367286
+    pyannote/wespeaker-voxceleb-resnet34-LM@837717ddb9ff5507820346191109dc79c958d614
 ENV HF_HUB_OFFLINE=1
 
 RUN python3 -c 'import faster_whisper; m = faster_whisper.WhisperModel("ivrit-ai/whisper-large-v3-turbo-ct2")'
