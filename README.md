@@ -212,6 +212,7 @@ repository.
 - [SvenBrnn/runpod-worker-ollama](https://github.com/SvenBrnn/runpod-worker-ollama) (`svenbrnn/runpod-worker-ollama`)
 - [ujwaltheja/ImageGen](https://github.com/ujwaltheja/ImageGen) (`ujwaltheja/imagegen`)
 - [ujwaltheja/VideoGen](https://github.com/ujwaltheja/VideoGen) (`ujwaltheja/videogen`)
+- [Varshneyhars/Qwen3-ASR](https://github.com/Varshneyhars/Qwen3-ASR) (`varshneyhars/qwen3-asr`)
 - [wlsdml1114/Flux-krea_Runpod_hub](https://github.com/wlsdml1114/Flux-krea_Runpod_hub) (`wlsdml1114/flux-krea_runpod_hub`)
 - [wlsdml1114/Flux-tontext_Runpod_hub](https://github.com/wlsdml1114/Flux-tontext_Runpod_hub) (`wlsdml1114/flux-tontext_runpod_hub`)
 - [wlsdml1114/generate_video](https://github.com/wlsdml1114/generate_video) (`wlsdml1114/generate_video`)
@@ -220,6 +221,7 @@ repository.
 - [wlsdml1114/qwen_image_edit](https://github.com/wlsdml1114/qwen_image_edit) (`wlsdml1114/qwen_image_edit`)
 - [wlsdml1114/upscale_interpolation_runpod_hub](https://github.com/wlsdml1114/upscale_interpolation_runpod_hub) (`wlsdml1114/upscale_interpolation_runpod_hub`)
 - [wlsdml1114/Wan_Animate_Runpod_hub](https://github.com/wlsdml1114/Wan_Animate_Runpod_hub) (`wlsdml1114/wan_animate_runpod_hub`)
+- [yevhenii-lebediev-quarks-tech/runpod-worker-ollama](https://github.com/yevhenii-lebediev-quarks-tech/runpod-worker-ollama) (`yevhenii-lebediev-quarks-tech/runpod-worker-ollama`)
 <!-- nolicense:end -->
 
 ## Workers not included
@@ -286,7 +288,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [FLUX.2 klein](https://console.runpod.io/hub/gevondyanerik/runpod-worker-flux2) | [gevondyanerik/runpod-worker-flux2](gevondyanerik/runpod-worker-flux2/VETTED.md) | v1.0.3 (`64766ba`) | fixed | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [Redbus RunPod Worker Ollama](https://console.runpod.io/hub/guilecc/redbus-runpod-worker-ollama) | [guilecc/redbus-runpod-worker-ollama](guilecc/redbus-runpod-worker-ollama/VETTED.md) | v1.0.0 (`c3d7886`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [Mocky Standard Effects](https://console.runpod.io/hub/hamonj555/porco-di-d) | [hamonj555/porco-di-d](hamonj555/porco-di-d/VETTED.md) | 1.0.3 (`b237df5`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
-| [Bonsai 2 27B Serverless](https://console.runpod.io/hub/hexadi/bonsai2-runpod-serverless) | [hexadi/bonsai2-runpod-serverless](hexadi/bonsai2-runpod-serverless/VETTED.md) | v0.1.3 (`f56b50d`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
+| [Bonsai 2 27B Serverless](https://console.runpod.io/hub/hexadi/bonsai2-runpod-serverless) | [hexadi/bonsai2-runpod-serverless](hexadi/bonsai2-runpod-serverless/VETTED.md) | v0.1.3 (`f56b50d`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 |
 | [Audiobook TTS - Qwen3-TTS 1.7B](https://console.runpod.io/hub/huchukato/runpod-audiobook) | [huchukato/runpod-audiobook](huchukato/runpod-audiobook/VETTED.md) | v0.1.1 (`988aed8`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [LTX 2.5 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-ltx-25) | [huchukato/runpod-ltx-25](huchukato/runpod-ltx-25/VETTED.md) | v1.0.14 (`0d2d776`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 |
 | [MiniMax H3 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-minimax-h3) | [huchukato/runpod-minimax-h3](huchukato/runpod-minimax-h3/VETTED.md) | v1.1.20 (`42f5f56`) | fixed | COMPLETED 2/2 | FAILED | 2026-12-12 |

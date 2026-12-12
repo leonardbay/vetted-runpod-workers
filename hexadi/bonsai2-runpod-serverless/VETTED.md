@@ -1,6 +1,6 @@
 # hexadi/bonsai2-runpod-serverless: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Bonsai 2 27B Serverless (`cmumt74a3000007jp04al0m42`), release v0.1.3 = [f56b50d](https://github.com/hexadi/bonsai2-runpod-serverless/commit/f56b50daab393ea2709ac45c37d5fcd97f53a4d7) of 2026-09-29T17:25:31Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -43,7 +43,12 @@ Endpoint: pool ADA_24, 20 GB container disk, workers 0 to 1, idle 5 s, 900 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| bonsai2_text_generation | COMPLETED | RunPod ADA_24 | 0 s | 32.3 s |  | {"created": 1797088272, "id": "chatcmpl-xNP6LTedPsfmRcst41zV54hccR1lXCgP", "model": "/models/Ternary-Bonsai-2-27B-PTQ1_0.gguf", "object": "chat.completion", "system_fingerprint": "b1-cefef7c", "choices": [{"finish_reason": "stop", "index": 0, "message": {"content": "Bonsai 2 is running", "reasoning_content": "The user wants me to reply with exactly the text: \"Bonsai 2 is running\"\n", "role": "assistant"}}], "timings": {"cache_n": 0, "predicted_ms": 295.422, "predicted_n": 31, "predicted_per_second": 101.54964762272274, "predicted_per_token_ms": 9.8474, "prompt_ms": 378.873, "prompt_n": 20, "prompt_per_second": 52.7881374497523, "prompt_per_token_ms": 18.943649999999998}, "usage": {"complet |
+| bonsai2_chat_messages | COMPLETED | RunPod ADA_24 | 0 s | 42.8 s |  | {"created": 1797088315, "id": "chatcmpl-3kzB9oKrZwJOTJUbCxhZYJEpdk3zAaso", "model": "/models/Ternary-Bonsai-2-27B-PTQ1_0.gguf", "object": "chat.completion", "system_fingerprint": "b1-cefef7c", "choices": [{"finish_reason": "stop", "index": 0, "message": {"content": "The chat-completions handler works.", "reasoning_content": "The user wants me to reply with one short sentence confirming that the chat-completions handler works. This is a simple confirmation request.\n", "role": "assistant"}}], "timings": {"cache_n": 0, "predicted_ms": 365.386, "predicted_n": 39, "predicted_per_second": 103.99960589623029, "predicted_per_token_ms": 9.61542105263158, "prompt_ms": 362.473, "prompt_n": 25, "prompt |
 
 ## Files changed from upstream
 
@@ -59,4 +64,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Bonsai 2 27B Serverless](https://console.runpod.io/hub/hexadi/bonsai2-runpod-serverless) | [hexadi/bonsai2-runpod-serverless](hexadi/bonsai2-runpod-serverless/VETTED.md) | v0.1.3 (`f56b50d`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Bonsai 2 27B Serverless](https://console.runpod.io/hub/hexadi/bonsai2-runpod-serverless) | [hexadi/bonsai2-runpod-serverless](hexadi/bonsai2-runpod-serverless/VETTED.md) | v0.1.3 (`f56b50d`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 | -->
