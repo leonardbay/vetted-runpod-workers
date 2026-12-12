@@ -134,6 +134,17 @@ Nothing runs on the host but git, docker and curl: Python, uv and jq run in thro
 Several people or agents can vet at once, each in its own `git worktree` and branch; they share the BuildKit builder
 and its CPU cap. Merging branches conflicts only in the generated lists below: take either side and run `tools/status`.
 
+## Known patterns
+
+**A later install moves a package that an earlier step pinned.** For example, a1111's gradio wants websockets below 12
+and its later `pip install runpod` moves it on; longcat's `requirements.txt` pins psutil 6.0.0 and its later runpod
+install wants 7.2.2. The lock records the final state, so under its constraints the earlier step can't resolve
+(`ResolutionImpossible`). Fix it in the folder and say so in `VETTED.md`. Either run the earlier step without the
+lock's constraints (`env -u PIP_CONSTRAINT pip install …`), which lets the later step put the locked version back as
+the release always did, or pin the drifting package to the version that was current when the release came out (e.g.
+flux2's transformers 5.16.1), when the drift breaks the worker. `tools/vet` doesn't do this by itself: it could hide a
+real conflict.
+
 ## Licence
 
 Our own additions are under the MIT licence in [LICENSE](LICENSE): the tools, the `UPSTREAM` and `VETTED.md` files,
