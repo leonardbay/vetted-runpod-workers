@@ -1,0 +1,28 @@
+{
+	"name": "mineru-runpod-docs",
+	"private": true,
+	"version": "0.0.1",
+	"type": "module",
+	"scripts": {
+		"dev": "astro dev",
+		"start": "astro dev",
+		"build": "astro build",
+		"postbuild": "node scripts/postbuild-rss.mjs",
+		"preview": "astro preview",
+		"astro": "astro",
+		"check-links": "remark --ext mdx --frail --quiet --no-stdout src/content/"
+	},
+	"dependencies": {
+		"@astrojs/sitemap": "^3.7.3",
+		"@astrojs/starlight": "^0.41.1",
+		"astro": "^7.0.4",
+		"sharp": "^0.35.2",
+		"starlight-blog": "^0.27.0"
+	},
+	"devDependencies": {
+		"remark-cli": "^12.0.1",
+		"remark-frontmatter": "^5.0.0",
+		"remark-mdx": "^3.1.1",
+		"remark-validate-links": "^13.1.0"
+	}
+}

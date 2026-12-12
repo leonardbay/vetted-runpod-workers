@@ -1,0 +1,258 @@
+{
+  "title": "MinerU PDF Parser",
+  "description": "Convert PDFs, images, and Office documents into clean Markdown and structured JSON using MinerU's vision-language model.",
+  "type": "serverless",
+  "category": "language",
+  "iconUrl": "https://raw.githubusercontent.com/sergeyshmakov/mineru-runpod/main/.runpod/icon.png",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 50,
+    "gpuCount": 1,
+    "gpuIds": "ADA_24,AMPERE_24,AMPERE_48",
+    "minCudaVersion": "12.9",
+    "env": [
+      {
+        "key": "HF_TOKEN",
+        "input": {
+          "name": "HuggingFace token",
+          "type": "huggingface",
+          "description": "Only needed for gated or private models on Hugging Face. The default MinerU model is public, so most users can skip this.",
+          "required": false
+        }
+      },
+      {
+        "key": "MINERU_MODEL_SOURCE",
+        "input": {
+          "name": "MinerU model source",
+          "type": "string",
+          "description": "Where MinerU pulls weights from. Use Hugging Face by default, ModelScope for a faster mirror in China, or Local for offline setups.",
+          "default": "huggingface",
+          "options": [
+            { "label": "HuggingFace (default)", "value": "huggingface" },
+            { "label": "ModelScope (faster in China)", "value": "modelscope" },
+            { "label": "Local (advanced — needs mineru.json)", "value": "local" }
+          ],
+          "advanced": true
+        }
+      },
+      {
+        "key": "MINERU_VL_MODEL_NAME",
+        "input": {
+          "name": "VLM model override",
+          "type": "string",
+          "description": "Override the VLM model name. Only applies to the http-client backends. The auto-engine backends always load MinerU's default model.",
+          "default": "opendatalab/MinerU2.5-Pro-2605-1.2B",
+          "advanced": true
+        }
+      },
+      {
+        "key": "BUCKET_ENDPOINT_URL",
+        "input": {
+          "name": "S3 endpoint URL (optional)",
+          "type": "string",
+          "description": "Endpoint URL for an S3-compatible bucket. Only needed when callers request large outputs via S3. Works with AWS S3, Cloudflare R2, Backblaze B2, and MinIO.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "BUCKET_NAME",
+        "input": {
+          "name": "S3 bucket name (optional)",
+          "type": "string",
+          "description": "Name of the S3-compatible bucket to upload to. Only needed when callers request large outputs via S3.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "BUCKET_ACCESS_KEY_ID",
+        "input": {
+          "name": "S3 access key ID (optional)",
+          "type": "string",
+          "description": "Access key ID for the S3-compatible bucket. Only needed when callers request large outputs via S3. Stored on the worker, never exposed to jobs.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "BUCKET_SECRET_ACCESS_KEY",
+        "input": {
+          "name": "S3 secret access key (optional)",
+          "type": "string",
+          "description": "Secret access key for the S3-compatible bucket. Only needed when callers request large outputs via S3. Stored on the worker, never exposed to jobs.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MINERU_MAX_CONCURRENCY",
+        "input": {
+          "name": "Max concurrent jobs per worker",
+          "type": "string",
+          "description": "Concurrent jobs per worker. Default 1 is safe everywhere. See the scaling guide before raising on smaller GPUs.",
+          "default": "1",
+          "advanced": true
+        }
+      },
+      {
+        "key": "REFRESH_WORKER_AFTER_JOBS",
+        "input": {
+          "name": "Refresh worker after N jobs",
+          "type": "string",
+          "description": "Recycle the worker after this many successful jobs to release VRAM fragmentation. 0 (default) disables.",
+          "default": "0",
+          "advanced": true
+        }
+      },
+      {
+        "key": "REFRESH_WORKER_AFTER_PAGES",
+        "input": {
+          "name": "Refresh worker after N cumulative pages",
+          "type": "string",
+          "description": "Recycle the worker after this many cumulative pages. 0 (default) disables. Only bounded page slices contribute.",
+          "default": "0",
+          "advanced": true
+        }
+      },
+      {
+        "key": "LOG_FORMAT",
+        "input": {
+          "name": "Worker log format",
+          "type": "string",
+          "description": "Worker log output format. JSON is easier to filter in dashboards; text is human-readable for local development.",
+          "default": "json",
+          "options": [
+            { "label": "JSON (default)", "value": "json" },
+            { "label": "Text (human-readable)", "value": "text" }
+          ],
+          "advanced": true
+        }
+      },
+      {
+        "key": "MINERU_PROCESSING_WINDOW_SIZE",
+        "input": {
+          "name": "MinerU pipeline batch window (pages)",
+          "type": "string",
+          "description": "Pages per pipeline batch window. Lower reduces VRAM, higher trades VRAM for throughput. Pipeline backend only. Empty = default 64.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MINERU_PDF_RENDER_TIMEOUT",
+        "input": {
+          "name": "MinerU PDF render timeout (seconds)",
+          "type": "string",
+          "description": "Seconds before MinerU kills a hung PDF page render. Raise for very complex PDFs. Empty = default 300.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MINERU_PDF_RENDER_THREADS",
+        "input": {
+          "name": "MinerU PDF render threads",
+          "type": "string",
+          "description": "CPU threads for PDF rasterization. Raise on high-vCPU pods for image-heavy PDFs. Empty = default 4.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MINERU_SKIP_WARMUP",
+        "input": {
+          "name": "Skip eager warmup at boot",
+          "type": "string",
+          "description": "Set to 1/true/yes to bypass the eager warmup. Default off (warmup runs). Disable only for debugging cold-start ordering.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MINERU_WARMUP_BACKEND",
+        "input": {
+          "name": "Backend to warm at boot",
+          "type": "string",
+          "description": "Which backend the boot warmup loads. Should match the backend most callers will use. Default vlm-auto-engine.",
+          "default": "vlm-auto-engine",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MINERU_WARMUP_LANG",
+        "input": {
+          "name": "Language hint for boot warmup",
+          "type": "string",
+          "description": "Language hint passed to the warmup parse. Only meaningful for pipeline backend; VLM ignores lang. Default en.",
+          "default": "en",
+          "advanced": true
+        }
+      },
+      {
+        "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+        "input": {
+          "name": "OTLP/HTTP endpoint (telemetry trigger)",
+          "type": "string",
+          "description": "Base URL of an OTLP/HTTP backend (Axiom, Honeycomb, Tempo, etc.). Empty = telemetry off. The SDK appends /v1/traces, /v1/logs, /v1/metrics.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "OTEL_EXPORTER_OTLP_HEADERS",
+        "input": {
+          "name": "OTLP headers for traces+logs",
+          "type": "string",
+          "description": "Headers sent with traces+logs requests. CSV of key=value pairs. Example for Axiom: Authorization=Bearer xat-...,X-AXIOM-DATASET=my-events",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "OTEL_EXPORTER_OTLP_METRICS_HEADERS",
+        "input": {
+          "name": "OTLP headers for metrics only",
+          "type": "string",
+          "description": "Override headers for metrics export only. Set when your backend uses a separate metrics dataset (e.g. Axiom's x-axiom-metrics-dataset).",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "OTEL_EXPORTER_OTLP_PROTOCOL",
+        "input": {
+          "name": "OTLP transport",
+          "type": "string",
+          "description": "OTLP transport. http/protobuf is widely supported and required by Axiom metrics. Use http/json only if your backend lacks protobuf.",
+          "default": "http/protobuf",
+          "options": [
+            { "label": "http/protobuf (default)", "value": "http/protobuf" },
+            { "label": "http/json", "value": "http/json" }
+          ],
+          "advanced": true
+        }
+      },
+      {
+        "key": "OTEL_SERVICE_NAME",
+        "input": {
+          "name": "OTel service.name",
+          "type": "string",
+          "description": "Service name attached to every signal. Override if you deploy multiple endpoints into one backend and need to tell them apart in queries.",
+          "default": "mineru-runpod",
+          "advanced": true
+        }
+      },
+      {
+        "key": "OTEL_RESOURCE_ATTRIBUTES",
+        "input": {
+          "name": "Extra OTel resource attributes",
+          "type": "string",
+          "description": "Comma-separated extra resource attributes, e.g. deployment.environment=prod,team=ml. Merged with the built-in runpod.* and service.* attrs.",
+          "default": "",
+          "advanced": true
+        }
+      }
+    ]
+  }
+}

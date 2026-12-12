@@ -13,7 +13,8 @@ editing the folder: it continues from what is already there.
   --runpod-pending WHY   skip the RunPod step for now: status "local OK, RunPod pending: WHY"; the registry tag stays,
                          the endpoint goes
   --freeze-from IMAGE    lock the Python versions this image holds, instead of a probe build of the release
-  --apt-snapshot TS      Ubuntu snapshot for apt (YYYYMMDDTHHMMSSZ); default: --freeze-from's build time, else now
+  --apt-snapshot TS      the moment apt reads its snapshot archive at (YYYYMMDDTHHMMSSZ); default: VET_APT_SNAPSHOT,
+                         else --freeze-from's build time, else now
   --pool POOL            the GPU pool when the listing names none (default ADA_24)
   --no-cleanup           keep the endpoint and images of a worker not in VET_KEEP
   --pins-only            the code changes in the folder only pin things (status "works as-is", not "fixed")
@@ -75,6 +76,18 @@ api GET /library/hub/listings
 jqc -c --arg id "$listing" '.listings[] | select(.id == $id)' < "$API_BODY" > "$run_dir/listing.json"
 [ -s "$run_dir/listing.json" ] || die "lanGPU lists no listing $listing"
 api GET "/library/hub/commit?listing=$listing"
+tag_unusable=
+if { [ "$API_CODE" = 409 ] && grep -q "doesn't build a moved tag" "$API_BODY"; } || { [ "$API_CODE" = 502 ] && grep -qE "has no tag [^ ]+ on GitHub" "$API_BODY"; }; then
+  built=$(jqc -r '.release.commit // ""' < "$run_dir/listing.json")
+  [[ $built =~ ^[0-9a-f]{7,40}$ ]] || die "GET /library/hub/commit: HTTP $API_CODE $(cat "$API_BODY")"
+  full=$(curl -s --max-time 20 ${GITHUB_TOKEN:+-K <(printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN")} \
+    "https://api.github.com/repos/$(jqc -r '"\(.owner)/\(.repo)"' < "$run_dir/listing.json")/commits/$built" | jqc -r '.sha // ""' 2>/dev/null) || full=
+  [[ $full =~ ^[0-9a-f]{40}$ && $full == "$built"* ]] || die "lanGPU can't use the listing's tag and GitHub doesn't know $built: $(cat "$API_BODY")"
+  tag_unusable=$(jqc -r '.detail // ""' < "$API_BODY")
+  jqc -c --arg c "$full" '{tag: .release.tag, commit: $c, tag_unusable: true}' < "$run_dir/listing.json" > "$API_BODY"
+  API_CODE=200
+  log "lanGPU can't use the tag; bringing in the commit RunPod built, $full"
+fi
 [ "$API_CODE" = 200 ] || die "GET /library/hub/commit: HTTP $API_CODE $(cat "$API_BODY")"
 cp "$API_BODY" "$run_dir/commit.json"
 IFS=$'\t' read -r owner repo title tag commit < <(cat "$run_dir/listing.json" "$run_dir/commit.json" |
@@ -125,6 +138,7 @@ dockerfile=$(dockerfile_of "$folder")
 [ -f "$dockerfile" ] || die "$folder has no Dockerfile"
 hub=$folder/.runpod/hub.json tests=$folder/.runpod/tests.json
 notes=()
+[ -z "$tag_unusable" ] || notes+=("lanGPU can't build this release from its tag $tag; this folder is the commit RunPod built, and lanGPU's Hub Get builds it only with this folder set as the listing's source (lanGPU: $(printf %s "$tag_unusable" | public))")
 
 # --- pins: base images by digest, apt by snapshot
 py rewrite.py refs "$dockerfile" > "$run_dir/refs.json"
@@ -138,6 +152,8 @@ done < <(jqc -r '.[] | select(.internal|not) | select(.pinned|not) | select(.unr
 printf %s "$digests" | py rewrite.py pin "$dockerfile" > "$run_dir/pinned.json"
 while read -r u; do notes+=("FROM $u: a build argument without a default, not pinned"); done < <(jqc -r '.[] | select(.unresolved|length>0) | .raw' < "$run_dir/refs.json")
 
+[ -n "$snapshot" ] || snapshot=${VET_APT_SNAPSHOT:-}
+[ -z "$snapshot" ] || [[ $snapshot =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || die "an apt snapshot moment looks like 20261211T161600Z, not $snapshot"
 if [ -z "$snapshot" ] && [ -n "$freeze_from" ]; then
   created=$(docker image inspect "$freeze_from" --format '{{.Created}}' 2>/dev/null) || created=
   [ -z "$created" ] || snapshot=$(date -u -d "$created" +%Y%m%dT%H%M00Z 2>/dev/null) || snapshot=
@@ -191,6 +207,30 @@ handler_python() {
 
 freeze() {
   docker run --rm -i --network none --entrypoint "$2" "$1" -I - < "$TOOLS/lib/freeze.py"
+}
+
+os_id() {
+  local img=$1 had=1 id=
+  docker image inspect "$img" >/dev/null 2>&1 || { had=; docker pull -q "$img" >/dev/null 2>&1 || { echo unknown; return; }; }
+  id=$(docker run --rm --network none --entrypoint sh "$img" -c '. /etc/os-release 2>/dev/null; echo "${ID:-unknown}"' 2>/dev/null | tail -1) || id=
+  [ -n "$had" ] || docker image rm "$img" >/dev/null 2>&1 || true
+  echo "${id:-unknown}"
+}
+
+os_pin_rows() {
+  local ref apt img id
+  while IFS=$'\t' read -r ref apt; do
+    img=$ref
+    [[ $ref == *@sha256:* ]] || img=$(grep -oE "${ref//./\\.}@sha256:[0-9a-f]{64}" "$dockerfile" | head -1) || true
+    id=$(os_id "${img:-$ref}")
+    if [ "$apt" = true ] && grep -q snapshot.ubuntu.com "$dockerfile" && [ "$id" = ubuntu ]; then
+      printf '| apt (Ubuntu) | snapshot.ubuntu.com %s | the archive as it was then |\n' "$snapshot"
+    elif [ "$apt" = true ] && grep -q snapshot.debian.org "$dockerfile" && [ "$id" = debian ]; then
+      printf '| apt (Debian) | snapshot.debian.org %s | the archive as it was then |\n' "$snapshot"
+    else
+      printf '| system packages (%s) | not pinned | the tools pin only the Ubuntu and Debian archives |\n' "$id"
+    fi
+  done < <(jqc -r '.[] | select(.internal|not) | select(.apt or .os_pkgs) | "\(.ref)\t\(.apt)"' < "$run_dir/refs.json" | sort -u) | sort -u
 }
 
 build_failed=
@@ -568,6 +608,7 @@ log "status: $status"
 
 # --- VETTED.md and the README row
 vetted=$folder/VETTED.md
+os_rows=$(os_pin_rows)
 changes="None beyond the pins below."
 if [ -f "$vetted" ] && grep -q '^## Changes and why' "$vetted"; then
   changes=$(sed -n '/^## Changes and why/,/^<!-- generated by tools\/vet/p' "$vetted" | sed '1d;$d')
@@ -587,7 +628,7 @@ row="| [$title](https://console.runpod.io/hub/$owner/$repo) | [$folder]($folder/
   printf '<!-- generated by tools/vet below; edits there are overwritten -->\n\n'
   printf '## Pins\n\n| What | Pinned to | From |\n|---|---|---|\n'
   grep -oE '[^ =]+@sha256:[0-9a-f]{64}' "$dockerfile" | sort -u | sed 's/^/| base image | `/; s/$/` | the tag the release names, resolved to its digest |/' || true
-  grep -q snapshot.ubuntu.com "$dockerfile" && printf '| apt (Ubuntu) | snapshot.ubuntu.com %s | the archive as it was then |\n' "$snapshot"
+  [ -z "$os_rows" ] || printf '%s\n' "$os_rows"
   [ "$lock_count" -gt 0 ] && printf '| Python packages | requirements.lock: %s packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | %s |\n' "$lock_count" "$(grep -m1 '^# from ' "$folder/requirements.lock.in" | sed 's/^# from //' | public)"
   [ -n "$python_version" ] && printf '| Python | %s (%s) | the image |\n' "$python_version" "$pythons"
   [ -n "$torch" ] && printf '| PyTorch | %s (CUDA %s) | requirements.lock or the base image |\n' "$torch" "${cuda_torch:-?}"
@@ -640,9 +681,15 @@ else
   fi
   docker image rm -f "$push_ref" "$pull_ref" >/dev/null 2>&1 || true
 fi
+built_at=$(TZ=UTC date -d "@$epoch" +%Y-%m-%dT%H:%M:%SZ)
+for id in $(docker images --filter dangling=true -q --no-trunc | sort -u); do
+  [ "$(docker image inspect --format '{{.Created}}' "$id" 2>/dev/null)" = "$built_at" ] || continue
+  docker image rm "$id" >/dev/null 2>&1 && log "removed $id, an earlier build of this listing" || true
+done
 docker buildx prune --builder "$BUILDER" -f --max-used-space "${VET_BUILD_CACHE_GB:-300}gb" >/dev/null 2>&1 || true
 
 git add -A "$folder" README.md
+for f in UPSTREAM VETTED.md requirements.lock requirements.lock.in .dockerignore .runpod/tests.json; do [ ! -e "$folder/$f" ] || git add -f "$folder/$f"; done
 git commit -q -m "Vet $owner/$repo $tag: $status" && log "committed $(git rev-parse --short HEAD)"
 log "run record: $run_dir/record.md"
 case $status in "local OK, RunPod pending: cap") log "RunPod cap reached: tell the coordinator" ;; esac
