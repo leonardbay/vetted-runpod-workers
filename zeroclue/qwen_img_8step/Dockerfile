@@ -4,9 +4,9 @@ ARG BASE_IMAGE=nvidia/cuda:12.8.0-cudnn-runtime-ubuntu24.04
 # Stage 1: Base image with all dependencies
 FROM ${BASE_IMAGE} AS base
 
-ARG COMFYUI_VERSION=latest
+ARG COMFYUI_VERSION=0.19.3
 ARG CUDA_VERSION_FOR_COMFY
-ARG COMFY_CUSTOM_NODES=comfyui-image-saver
+ARG COMFY_CUSTOM_NODES=comfyui-image-saver@1.22.0
 ARG BUILD_VERSION=dev
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -33,7 +33,7 @@ RUN apt-get update && apt-get install -y \
 RUN apt-get autoremove -y && apt-get clean -y && rm -rf /var/lib/apt/lists/*
 
 # Install uv and create venv
-RUN wget -qO- https://astral.sh/uv/install.sh | sh \
+RUN wget -qO- https://astral.sh/uv/0.11.7/install.sh | sh \
     && ln -s /root/.local/bin/uv /usr/local/bin/uv \
     && ln -s /root/.local/bin/uvx /usr/local/bin/uvx \
     && uv venv /opt/venv

@@ -64,10 +64,10 @@ download_model() {
 
 # Model configuration (same as sequential)
 declare -A MODELS=(
-    ["diffusion_models/qwen_image_fp8_e4m3fn.safetensors"]="https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors|diffusion_models|qwen_image_fp8_e4m3fn.safetensors|Qwen Diffusion Model"
-    ["clip/qwen_2.5_vl_7b_fp8_scaled.safetensors"]="https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors|clip|qwen_2.5_vl_7b_fp8_scaled.safetensors|Qwen CLIP Model"
-    ["vae/qwen_image_vae.safetensors"]="https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors|vae|qwen_image_vae.safetensors|Qwen VAE Model"
-    ["loras/Qwen-Image-Lightning-8steps-V1.0.safetensors"]="https://huggingface.co/lightx2v/Qwen-Image-Lightning/resolve/main/Qwen-Image-Lightning-8steps-V1.0.safetensors|loras|Qwen-Image-Lightning-8steps-V1.0.safetensors|Qwen Lightning LoRA"
+    ["diffusion_models/qwen_image_fp8_e4m3fn.safetensors"]="https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors|diffusion_models|qwen_image_fp8_e4m3fn.safetensors|Qwen Diffusion Model"
+    ["clip/qwen_2.5_vl_7b_fp8_scaled.safetensors"]="https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors|clip|qwen_2.5_vl_7b_fp8_scaled.safetensors|Qwen CLIP Model"
+    ["vae/qwen_image_vae.safetensors"]="https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/vae/qwen_image_vae.safetensors|vae|qwen_image_vae.safetensors|Qwen VAE Model"
+    ["loras/Qwen-Image-Lightning-8steps-V1.0.safetensors"]="https://huggingface.co/lightx2v/Qwen-Image-Lightning/resolve/d468c534b360e0754c6bf9e38ed49e1e09cd2e2a/Qwen-Image-Lightning-8steps-V1.0.safetensors|loras|Qwen-Image-Lightning-8steps-V1.0.safetensors|Qwen Lightning LoRA"
 )
 
 # Parallel download function

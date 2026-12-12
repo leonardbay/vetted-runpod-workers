@@ -30,15 +30,30 @@ echo "worker-comfyui: Starting ComfyUI"
 # Allow operators to tweak verbosity; default is DEBUG.
 : "${COMFY_LOG_LEVEL:=DEBUG}"
 
+COMFY_POOL_ARGS=()
+if [ -n "${LANGPU_VRAM_MIB:-}" ]; then
+    card_mib="$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits -i 0 2>/dev/null | head -1 || true)"
+    case "${card_mib}" in
+        "" | *[!0-9]*) echo "worker-comfyui: could not read the GPU's memory, not fitting ComfyUI to the lanGPU pool" ;;
+        *)
+            if [ "${card_mib}" -gt "${LANGPU_VRAM_MIB}" ]; then
+                reserve_gb="$(awk -v c="${card_mib}" -v p="${LANGPU_VRAM_MIB}" 'BEGIN { printf "%.1f", (c - p) / 1024 }')"
+                echo "worker-comfyui: lanGPU pool ${LANGPU_VRAM_MIB} MiB on a ${card_mib} MiB GPU: --reserve-vram ${reserve_gb}"
+                COMFY_POOL_ARGS=(--reserve-vram "${reserve_gb}")
+            fi
+            ;;
+    esac
+fi
+
 # Serve the API and don't shutdown the container
 if [ "$SERVE_API_LOCALLY" == "true" ]; then
-    python -u /comfyui/main.py --disable-auto-launch --disable-metadata --listen --verbose "${COMFY_LOG_LEVEL}" --log-stdout &
+    python -u /comfyui/main.py --disable-auto-launch --disable-metadata --listen --verbose "${COMFY_LOG_LEVEL}" --log-stdout "${COMFY_POOL_ARGS[@]}" &
     echo $! > /tmp/comfyui.pid
 
     echo "worker-comfyui: Starting RunPod Handler"
     python -u /handler.py --rp_serve_api --rp_api_host=0.0.0.0
 else
-    python -u /comfyui/main.py --disable-auto-launch --disable-metadata --verbose "${COMFY_LOG_LEVEL}" --log-stdout &
+    python -u /comfyui/main.py --disable-auto-launch --disable-metadata --verbose "${COMFY_LOG_LEVEL}" --log-stdout "${COMFY_POOL_ARGS[@]}" &
     echo $! > /tmp/comfyui.pid
 
     echo "worker-comfyui: Starting RunPod Handler"

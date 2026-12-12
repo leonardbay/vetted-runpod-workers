@@ -45,7 +45,7 @@ download_model() {
         local tmp_dir
         tmp_dir=$(mktemp -d)
 
-        if hf download "$repo_id" "$file_path" --local-dir "$tmp_dir"; then
+        if hf download "$repo_id" "$file_path" --revision "${REVISIONS[$repo_id]}" --local-dir "$tmp_dir"; then
             local downloaded_file="$tmp_dir/$file_path"
             local target_dir="/comfyui/models/$relative_path"
             mkdir -p "$target_dir"
@@ -68,6 +68,10 @@ download_model() {
 }
 
 # Model configuration: repo_id|file_path_in_repo|target_subdir|display_name
+declare -A REVISIONS=(
+    ["Comfy-Org/Qwen-Image_ComfyUI"]="1f12b17be14c89b026c51a91d67c32f84bb047bc"
+    ["lightx2v/Qwen-Image-Lightning"]="d468c534b360e0754c6bf9e38ed49e1e09cd2e2a"
+)
 declare -A MODELS=(
     ["diffusion_models/qwen_image_fp8_e4m3fn.safetensors"]="Comfy-Org/Qwen-Image_ComfyUI|split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors|diffusion_models|Qwen Diffusion Model"
     ["clip/qwen_2.5_vl_7b_fp8_scaled.safetensors"]="Comfy-Org/Qwen-Image_ComfyUI|split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors|clip|Qwen CLIP Model"
