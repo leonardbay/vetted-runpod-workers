@@ -88,32 +88,41 @@ private() {
 }
 
 capped_marker=$VET_STATE/runpod-capped
-twin_lock=$VET_STATE/twin-lock
-twin_queue=$VET_STATE/twin-queue
-take_twin_lock() {
-  local oldest t said=
-  mkdir -p "$twin_queue"
-  twin_ticket=$twin_queue/$(date +%s%N).$$
-  : > "$twin_ticket"
-  trap 'rm -f "$twin_ticket" "$API_BODY" "$VET_STATE/active/$$"' EXIT
+declare -A lock_ticket=() lock_held=()
+release_locks() {
+  local n
+  for n in "${!lock_ticket[@]}"; do
+    [ -z "${lock_held[$n]:-}" ] || rmdir "$VET_STATE/$n-lock" 2>/dev/null || true
+    rm -f "${lock_ticket[$n]}"
+  done
+  rm -f "$API_BODY" "$VET_STATE/active/$$"
+}
+take_lock() {
+  local name=$1 queue=$VET_STATE/$1-queue oldest t said= ticket
+  mkdir -p "$queue"
+  ticket=$queue/$(date +%s%N).$$
+  : > "$ticket"
+  lock_ticket[$name]=$ticket
+  trap release_locks EXIT
   trap 'exit 143' TERM INT
   while :; do
     oldest=
-    for t in $(ls "$twin_queue" | sort); do
+    for t in $(ls "$queue" | sort); do
       if kill -0 "${t##*.}" 2>/dev/null; then oldest=$t; break; fi
-      rm -f "$twin_queue/$t"
+      rm -f "$queue/$t"
     done
-    [ "$oldest" = "${twin_ticket##*/}" ] && mkdir "$twin_lock" 2>/dev/null && break
-    [ -n "$said" ] || log "waiting for the twin lock, any agent's RunPod step goes first in queue order ($(ls "$twin_queue" | wc -l) queued in $twin_queue)"
+    [ "$oldest" = "${ticket##*/}" ] && mkdir "$VET_STATE/$name-lock" 2>/dev/null && break
+    [ -n "$said" ] || log "waiting for the $name lock, any agent's turn comes in queue order ($(ls "$queue" | wc -l) queued in $queue)"
     said=1
     sleep 10
   done
-  trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$twin_ticket" "$API_BODY" "$VET_STATE/active/$$"' EXIT
+  lock_held[$name]=1
 }
-release_twin_lock() {
-  rmdir "$twin_lock" 2>/dev/null || true
-  rm -f "$twin_ticket"
-  trap 'rm -f "$API_BODY" "$VET_STATE/active/$$"' EXIT
+release_lock() {
+  local name=$1
+  [ -z "${lock_held[$name]:-}" ] || rmdir "$VET_STATE/$name-lock" 2>/dev/null || true
+  rm -f "${lock_ticket[$name]:-}"
+  unset "lock_held[$name]" "lock_ticket[$name]"
 }
 stop() { [ "$stop_after" = "$1" ] && { log "stopping after $1 as asked"; exit 0; } || true; }
 
@@ -622,6 +631,7 @@ if [ -n "$local_ok" ]; then
   else
     deadline=$(( $(date +%s) + ${VET_PREPARE_DEADLINE_MIN:-300} * 60 ))
     while :; do
+      take_lock push
       api POST "/v2/serverless/$endpoint_id/runpod/prepare"
       cp "$API_BODY" "$run_dir/prepare-start.json"
       prepare_code=$API_CODE st=
@@ -639,6 +649,7 @@ if [ -n "$local_ok" ]; then
       else
         quota=$(grep -i 'workers quota' "$API_BODY" || true)
       fi
+      release_lock push
       [ -n "$quota" ] && [ "$(date +%s)" -lt "$deadline" ] || break
       log "RunPod's workers quota is full; Make available again in 5 min"
       sleep 300
@@ -648,9 +659,9 @@ if [ -n "$local_ok" ]; then
         twin_pool=$(jqc -r '.task.steps[]? | select(.id == "twin") | .detail // ""' < "$run_dir/prepare-final.json" | sed -n 's/.* on \([A-Z0-9_]*\)$/\1/p')
         runpod_pool=${twin_pool:-$pool}
         printf '\n### RunPod\n\n| Test | Job | Worker | Pool | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
-        take_twin_lock
+        take_lock twin
         run_tests force runpod
-        release_twin_lock
+        release_lock twin
         all=1 capped= cost_files=()
         for i in "${!JOB_IDS[@]}"; do
           f=$run_dir/job-${JOB_IDS[$i]}.json
