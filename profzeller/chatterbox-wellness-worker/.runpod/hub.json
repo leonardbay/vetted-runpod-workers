@@ -4,6 +4,7 @@
   "type": "serverless",
   "category": "audio",
   "config": {
+    "minCudaVersion": "12.8",
     "runsOn": "GPU",
     "containerDiskInGb": 20,
     "presets": [
