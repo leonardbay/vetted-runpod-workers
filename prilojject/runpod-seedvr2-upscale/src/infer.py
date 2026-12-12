@@ -454,6 +454,10 @@ def _get_runner(mod: ModuleType, model: str, sp_size: int):
     key = (model, sp_size)
     if _RUNNER is not None and _RUNNER_KEY == key:
         return _RUNNER
+    if os.environ.get("LANGPU_VRAM_MIB"):
+        import torch
+        card = torch.cuda.get_device_properties(0).total_memory
+        torch.cuda.set_per_process_memory_fraction(min(1.0, int(os.environ["LANGPU_VRAM_MIB"]) * 1024 ** 2 / card), 0)
     _prepare_distributed_env()
     _idempotent_init_torch(mod)
     install_flash_attn_sdpa_fallback()
