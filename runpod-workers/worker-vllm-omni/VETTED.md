@@ -1,6 +1,6 @@
 # runpod-workers/worker-vllm-omni: vetted
 
-Status: fixed
+Status: works as-is
 
 RunPod Hub listing vLLM-Omni (`cmtt7qn9y000006la4d75etdo`), release 0.1.6 = [714c23f](https://github.com/runpod-workers/worker-vllm-omni/commit/714c23fa1f7e28a3d755299cfeb6aa9e2a0b95c0) of 2026-10-28T16:18:03Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -48,4 +48,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - model downloads without a revision (pin them where the code allows): src/main.py:88 snapshot_download()
 
-<!-- vet-row: | [vLLM-Omni](https://console.runpod.io/hub/runpod-workers/worker-vllm-omni) | [runpod-workers/worker-vllm-omni](runpod-workers/worker-vllm-omni/VETTED.md) | 0.1.6 (`714c23f`) | fixed | COMPLETED 2/2 | not run: not prioritised | 2026-12-12 | -->
+<!-- vet-row: | [vLLM-Omni](https://console.runpod.io/hub/runpod-workers/worker-vllm-omni) | [runpod-workers/worker-vllm-omni](runpod-workers/worker-vllm-omni/VETTED.md) | 0.1.6 (`714c23f`) | works as-is | COMPLETED 2/2 | not run: not prioritised | 2026-12-12 | -->
