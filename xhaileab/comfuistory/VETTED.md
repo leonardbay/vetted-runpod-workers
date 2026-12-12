@@ -1,14 +1,16 @@
 # xHaileab/comfuiStory: vetted
 
-Status: broken: the worker keeps exiting at start (5 exits within 2 min of starting)
+Status: fixed
 
 RunPod Hub listing ComfyUI (Network Volume) (`cmhyix55v000002l7bqi295ll`), release V10 = [64c9967](https://github.com/xHaileab/comfuiStory/commit/64c99670b7d39f10d06f5bb1ed818bcad6d7231c) of 2025-11-14T21:13:24Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
 Upstream licence: AGPL-3.0, kept as brought in (LICENSE); the worker's code stays under it. Our additions in this folder are MIT, as the repository's LICENSE.
 
 ## Changes and why
-- `.runpod/tests.json` gets a real test, `lumina2_txt2img_from_volume`. The release's only test runs a workflow with
-  a single Note node, which loads no model. The worker brings no models of its own: `loras`, `vae`, `diffusion_models`
+- `.runpod/tests.json` gets a real test, `lumina2_txt2img_from_volume`, in place of the release's only test,
+  `minimal_start_test`. That one runs a workflow with a single Note node, which loads no model, and ComfyUI's API
+  refuses it: Note is a node of the web editor only ("Cannot execute because node Note does not exist",
+  2026-12-12). The worker brings no models of its own: `loras`, `vae`, `diffusion_models`
   and `text_encoders` are links into the network volume at `/runpod-volume`, where the user keeps theirs. So the local
   run attaches a lanGPU volume holding one small public model, the split files of `Comfy-Org/Lumina-Image-2` at
   `5b072540ef86` (the DiT in `diffusion_models`, Gemma 2 2B in `text_encoders`, the VAE in `vae`). The test
@@ -42,7 +44,7 @@ Upstream licence: AGPL-3.0, kept as brought in (LICENSE); the worker's code stay
 | PyTorch | 2.11.0+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.6) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1763154804 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/xhaileab/comfuistory:64c9967` `sha256:38e42903f48b6130b56095e5670da38b1635fa28adac29098d563afeb8a4c28c`: 12.5 GB as zstd layers, 39.1GB unpacked with its layers | tools/vet |
+| image | `vetted/xhaileab/comfuistory:64c9967` `sha256:0f3c43352454246ad449ed46d30b1cc90878494b26e2b2418faf99dda4cc3e90`: 12.5 GB as zstd layers, 39.1GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -50,12 +52,11 @@ Endpoint: pool LANGPU_24, 10 GB container disk, workers 0 to 1, idle 5 s, 900 s 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| minimal_start_test | CANCELLED | a GPU of pool LANGPU_24 | 0 s | 0 s |  |  |
-| lumina2_txt2img_from_volume | CANCELLED | a GPU of pool LANGPU_24 | 0 s | 0 s |  |  |
+| lumina2_txt2img_from_volume | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.4 s | 16.3 s | 13.3 GB | {"images": [{"filename": "vetted_00001_.png", "type": "base64", "data": "<png 1024x1024, 1169 KB>"}]} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+not run: needs a network volume with the user's models
 
 ## Files changed from upstream
 
@@ -68,6 +69,5 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 ## Open points
 
 - the CUDA floor rises from 12.6, the lowest CUDA version the release allows, to 12.8
-- the worker kept exiting within 2 min of starting; the last one's log ends: data: {"line":"{\"requestId\": null, \"message\": \"Fitness check failed: _disk_check | RuntimeError: Insufficient disk space: 332.52GB free (9.1%), 10.0% required\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T17:45:11.774266169Z"} data: {"line":"{\"requestId\": null, \"message\": \"Traceback: Traceback (most recent call last):\\n  File \\\"/opt/venv/lib/python3.12/site-packages/
 
-<!-- vet-row: | [ComfyUI (Network Volume)](https://console.runpod.io/hub/xHaileab/comfuiStory) | [xhaileab/comfuistory](xhaileab/comfuistory/VETTED.md) | V10 (`64c9967`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-12 | -->
+<!-- vet-row: | [ComfyUI (Network Volume)](https://console.runpod.io/hub/xHaileab/comfuiStory) | [xhaileab/comfuistory](xhaileab/comfuistory/VETTED.md) | V10 (`64c9967`) | fixed | COMPLETED 1/1 | not run: needs a network volume with the user's models | 2026-12-12 | -->
