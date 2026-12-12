@@ -10,3 +10,6 @@ venv/
 .env
 .runpod/
 builder/
+UPSTREAM
+VETTED.md
+!requirements.lock

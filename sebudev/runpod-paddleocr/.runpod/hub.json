@@ -12,10 +12,7 @@
 
     "gpuCount": 1,
     "gpuIds": "AMPERE_16,AMPERE_24",
-    "allowedCudaVersions": [
-      "12.8", "12.7", "12.6", "12.5", "12.4",
-      "12.3", "12.2", "12.1", "12.0", "11.8"
-    ],
+    "minCudaVersion": "12.9",
 
     "presets": [
       {
