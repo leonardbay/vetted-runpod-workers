@@ -8,6 +8,7 @@ LABEL org.opencontainers.image.licenses=MIT
 
 # Pick a folder, call it whatever you want - we call this project Juno.
 WORKDIR /opt/juno
+ENV PIP_IGNORE_INSTALLED=1
 
 # NOTICE: This variable will cause uv sync to uninstall system dependencies that are not in the pyproject.toml file.
 # This includes Jupyter, which is installed by default in the base image. 
@@ -25,4 +26,4 @@ ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN uv sync --no-dev
 
 COPY juno ./juno
-CMD ["python", "-m", "juno.handler", "--rp_serve_api", "--rp_api_host", "0.0.0.0"]
+CMD ["python", "-m", "juno.handler"]
