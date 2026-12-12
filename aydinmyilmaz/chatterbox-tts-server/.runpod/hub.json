@@ -5,6 +5,7 @@
   "category": "audio",
   "iconUrl": "https://avatars.githubusercontent.com/u/9999999?s=200",
   "config": {
+    "minCudaVersion": "12.8",
     "runsOn": "GPU",
     "containerDiskInGb": 20,
     "presets": [
