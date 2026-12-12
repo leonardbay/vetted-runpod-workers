@@ -1,0 +1,17 @@
+{
+  "title": "HunyuanVideo-Avatar API",
+  "description": "FastAPI API for Tencent HunyuanVideo Avatar — auto-downloads model and generates avatar videos from image + audio.",
+  "type": "serverless",
+  "category": "video",
+  "iconUrl": "https://avatars.githubusercontent.com/u/50753197?s=200&v=4",
+  "config": {
+    "runpod": "GPU",
+    "containerDiskInGb": 60
+  },
+  "presets": [
+    {
+      "name": "default",
+      "scale": "RTX_4090"
+    }
+  ]
+}
