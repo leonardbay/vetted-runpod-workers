@@ -99,9 +99,11 @@ tools/vet <listing-id>
    the worker is marked "local OK, RunPod pending: cap" and every later `tools/vet` skips RunPod until
    `$VET_STATE/runpod-capped` is removed; `--runpod-pending <why>` skips it the same way for another reason (e.g.
    Docker Hub down, or a worker that downloads its model at start) and marks the worker "local OK, RunPod pending:
-   <why>". A worktree holds one RunPod twin at a time (RunPod counts every twin against the account's workers);
+   <why>". One RunPod step runs at a time across all worktrees, taking a shared lock in queue order (RunPod counts
+   every twin against the account's workers, and lanGPU holds each first start's reserve against the cap);
 7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool; URLs, registry addresses and cost figures
-   in quoted errors and logs replaced) and the worker's row below, the run record to `VET_RUNS`, and commits;
+   in quoted errors and logs replaced, and PC names, `pc-…` ids and 14-character worker ids replaced anywhere in it
+   and in the commit message) and the worker's row below, the run record to `VET_RUNS`, and commits;
 8. deletes the endpoint with its RunPod twin, the registry tag and the local image, unless the folder is in
    `VET_KEEP`; when the RunPod step is pending or Make available failed, the registry tag stays, so the RunPod step
    can be done later. Earlier builds of the same listing left dangling in the image store go too (their build time
@@ -191,7 +193,11 @@ repository.
 - [KAJdev/waifu2x-runpod](https://github.com/KAJdev/waifu2x-runpod) (`kajdev/waifu2x-runpod`)
 - [Larsperceus/runpod-worker-ollama](https://github.com/Larsperceus/runpod-worker-ollama) (`larsperceus/runpod-worker-ollama`)
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
+- [Luke100000/runpod-worker-ollama](https://github.com/Luke100000/runpod-worker-ollama) (`luke100000/runpod-worker-ollama`)
 - [lukepiette/worker-ollama](https://github.com/lukepiette/worker-ollama) (`lukepiette/worker-ollama`)
+- [manyuanrong/comfyui](https://github.com/manyuanrong/comfyui) (`manyuanrong/comfyui`)
+- [napatswift/runpod-easyocr](https://github.com/napatswift/runpod-easyocr) (`napatswift/runpod-easyocr`)
+- [nobug-code/voxcpm-runpod-1.5B](https://github.com/nobug-code/voxcpm-runpod-1.5B) (`nobug-code/voxcpm-runpod-1.5b`)
 - [peteratnsight/whisperx-runpod](https://github.com/peteratnsight/whisperx-runpod) (`peteratnsight/whisperx-runpod`)
 - [profzeller/chatterbox-wellness-worker](https://github.com/profzeller/chatterbox-wellness-worker) (`profzeller/chatterbox-wellness-worker`)
 - [runpod-serverless-templates/qwen3.8-27b-q8_0](https://github.com/runpod-serverless-templates/qwen3.8-27b-q8_0) (`runpod-serverless-templates/qwen3.8-27b-q8_0`)
@@ -200,8 +206,10 @@ repository.
 - [runpod-workers/worker-clipstral](https://github.com/runpod-workers/worker-clipstral) (`runpod-workers/worker-clipstral`)
 - [runpod-workers/worker-ollama](https://github.com/runpod-workers/worker-ollama) (`runpod-workers/worker-ollama`)
 - [runpod-workers/worker-vllm-omni](https://github.com/runpod-workers/worker-vllm-omni) (`runpod-workers/worker-vllm-omni`)
+- [samirmirani/flux-schnell-runpod](https://github.com/samirmirani/flux-schnell-runpod) (`samirmirani/flux-schnell-runpod`)
 - [sebudev/runpod-paddleocr](https://github.com/sebudev/runpod-paddleocr) (`sebudev/runpod-paddleocr`)
 - [Sharkoon1/code-complexity-llm-performance](https://github.com/Sharkoon1/code-complexity-llm-performance) (`sharkoon1/code-complexity-llm-performance`)
+- [SvenBrnn/runpod-worker-ollama](https://github.com/SvenBrnn/runpod-worker-ollama) (`svenbrnn/runpod-worker-ollama`)
 - [wlsdml1114/Flux-krea_Runpod_hub](https://github.com/wlsdml1114/Flux-krea_Runpod_hub) (`wlsdml1114/flux-krea_runpod_hub`)
 - [wlsdml1114/Flux-tontext_Runpod_hub](https://github.com/wlsdml1114/Flux-tontext_Runpod_hub) (`wlsdml1114/flux-tontext_runpod_hub`)
 - [wlsdml1114/generate_video](https://github.com/wlsdml1114/generate_video) (`wlsdml1114/generate_video`)
@@ -238,6 +246,8 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [NathanWhite-hub/runpod-invokeai-serverless](https://github.com/NathanWhite-hub/runpod-invokeai-serverless) (InvokeAI Serverless) | v2.0.2 (`3180fa4`) | Generating needs InvokeAI models installed by hand into a network volume; the image ships none, no setting points it at public models, and its only test pings the server. | 2026-12-11 |
 | [nnivvvvvvvvvvvv/ofiam](https://github.com/nnivvvvvvvvvvvv/ofiam) (OFMIA Krea2 Worker) | v1.0.5 (`5a01eb9`) | Its workflows need models and LoRAs from the author's own network volume, which aren't publicly available; its only test renders a blank 64×64 image, so nothing of its purpose can run elsewhere. | 2026-12-11 |
 | [paxonlee/madgraph-serverless](https://github.com/paxonlee/madgraph-serverless) (MadGraph5_aMC@NLO) | v0.2.4 (`79756db`) | The repository is no longer available on GitHub. | 2026-12-11 |
+| [poiucoo/HunyuanVideo-Avatar](https://github.com/poiucoo/HunyuanVideo-Avatar) (HunyuanVideo-Avatar API) | v3.0.0 (`a817367`) | Its handler runs hymm_sp/inference.py with configs/hunyuan_avatar.yaml, but that file only defines a class, the repository has no configs folder, and nothing downloads the model weights, so no job can produce a video. | 2026-12-12 |
+| [PrunaAI/runpod-worker-FLUX.1-dev](https://github.com/PrunaAI/runpod-worker-FLUX.1-dev) (FLUX.1-dev-juiced) | 1.0.3 (`287a292`) | The repository isn't publicly available on GitHub. | 2026-12-12 |
 | [rachfop/worker-mochi](https://github.com/rachfop/worker-mochi) (Mochi Video Generator) | 0.05 (`446c9b6`) | Its handler uses ComfyUI's execution module without importing it (an undefined name), so the worker stops at start, and it returns videos only through UploadThing, with an UPLOADTHING_API_KEY that the listing doesn't ask for. | 2026-12-12 |
 | [sneaky2x/sneaky-imagen](https://github.com/sneaky2x/sneaky-imagen) (Sneaky Imagen) | v0.0.4 (`2a61ce9`) | Its build downloads its VAE from Civitai with an API token written into the repository; the listing doesn't ask users for one, and we don't reuse the author's credential. | 2026-12-12 |
 | [tanujdargan/runpod-worker-ollama](https://github.com/tanujdargan/runpod-worker-ollama) (Runpod Worker Ollama) | v2.0.0 (`4a4f16d`) | Its handler.py doesn't parse (an IndentationError at line 15, where part of a function is missing), so the worker exits at every start. | 2026-12-12 |
@@ -277,7 +287,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Bonsai 2 27B Serverless](https://console.runpod.io/hub/hexadi/bonsai2-runpod-serverless) | [hexadi/bonsai2-runpod-serverless](hexadi/bonsai2-runpod-serverless/VETTED.md) | v0.1.3 (`f56b50d`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
 | [Audiobook TTS - Qwen3-TTS 1.7B](https://console.runpod.io/hub/huchukato/runpod-audiobook) | [huchukato/runpod-audiobook](huchukato/runpod-audiobook/VETTED.md) | v0.1.1 (`988aed8`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [LTX 2.5 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-ltx-25) | [huchukato/runpod-ltx-25](huchukato/runpod-ltx-25/VETTED.md) | v1.0.14 (`0d2d776`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 |
-| [MiniMax H3 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-minimax-h3) | [huchukato/runpod-minimax-h3](huchukato/runpod-minimax-h3/VETTED.md) | v1.1.20 (`42f5f56`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 |
+| [MiniMax H3 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-minimax-h3) | [huchukato/runpod-minimax-h3](huchukato/runpod-minimax-h3/VETTED.md) | v1.1.20 (`42f5f56`) | fixed | COMPLETED 2/2 | FAILED | 2026-12-12 |
 | [Qwen Image 2.1 - Generate & Edit](https://console.runpod.io/hub/huchukato/runpod-qwen21) | [huchukato/runpod-qwen21](huchukato/runpod-qwen21/VETTED.md) | v1.1.1 (`368ccca`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 |
 | [Faster Whisper](https://console.runpod.io/hub/imuttley/worker-faster_whisper) | [imuttley/worker-faster_whisper](imuttley/worker-faster_whisper/VETTED.md) | latest (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [ivrit.ai speech-to-text inference](https://console.runpod.io/hub/ivrit-ai/runpod-serverless) | [ivrit-ai/runpod-serverless](ivrit-ai/runpod-serverless/VETTED.md) | 2026.05.31 (`fe85652`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 |
@@ -290,14 +300,19 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [K1: Qwen3-8B Inference](https://console.runpod.io/hub/kodxana/runpod-k1-qwen3-8b) | [kodxana/runpod-k1-qwen3-8b](kodxana/runpod-k1-qwen3-8b/VETTED.md) | v.0.0.1 (`d9e7b3e`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [NuExtract3](https://console.runpod.io/hub/kodxana/runpod-worker-nuextract3) | [kodxana/runpod-worker-nuextract3](kodxana/runpod-worker-nuextract3/VETTED.md) | v0.0.2 (`5ae9518`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [WhisperX Worker v2](https://console.runpod.io/hub/kodxana/whisperx-worker_v2) | [kodxana/whisperx-worker_v2](kodxana/whisperx-worker_v2/VETTED.md) | v1.0.7 (`cd51be6`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
-| [Chatterbox TTS](https://console.runpod.io/hub/krishvadhani19/chatterbox_runpods) | [krishvadhani19/chatterbox_runpods](krishvadhani19/chatterbox_runpods/VETTED.md) | v0.2.6 (`57850ff`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-12 |
+| [Chatterbox TTS](https://console.runpod.io/hub/krishvadhani19/chatterbox_runpods) | [krishvadhani19/chatterbox_runpods](krishvadhani19/chatterbox_runpods/VETTED.md) | v0.2.6 (`57850ff`) | fixed | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-12 |
 | [Runpod Worker Ollama](https://console.runpod.io/hub/Larsperceus/runpod-worker-ollama) | [larsperceus/runpod-worker-ollama](larsperceus/runpod-worker-ollama/VETTED.md) | 0.0.1 (`d92dc30`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Reflex: classify, route and extract JSON with GGUF models on scale-to-zero GPUs](https://console.runpod.io/hub/lateos-ai/reflex) | [lateos-ai/reflex](lateos-ai/reflex/VETTED.md) | v0.2.15-runpod-hub (`0591f57`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
+| [Runpod Worker Ollama](https://console.runpod.io/hub/Luke100000/runpod-worker-ollama) | [luke100000/runpod-worker-ollama](luke100000/runpod-worker-ollama/VETTED.md) | ollama@0.23.3-1 (`c950a81`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [Ollama](https://console.runpod.io/hub/lukepiette/worker-ollama) | [lukepiette/worker-ollama](lukepiette/worker-ollama/VETTED.md) | v1.0.9 (`f525a6b`) | fixed | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-12 |
 | [MinerU PDF Parser](https://console.runpod.io/hub/magictutor-ai/mineru-runpod) | [magictutor-ai/mineru-runpod](magictutor-ai/mineru-runpod/VETTED.md) | v1.8.0-magitutor.3 (`ed55e52`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Kera2](https://console.runpod.io/hub/manyuanrong/comfyui) | [manyuanrong/comfyui](manyuanrong/comfyui/VETTED.md) | 1.2.4 (`1d98e67`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [SEA-LION Gemma 4 vLLM](https://console.runpod.io/hub/marendra/sealionvllm) | [marendra/sealionvllm](marendra/sealionvllm/VETTED.md) | v1.0.5 (`e15919a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
+| [Runpod Worker Fish Speech](https://console.runpod.io/hub/mguinhos/runpod-worker-fish-speech) | [mguinhos/runpod-worker-fish-speech](mguinhos/runpod-worker-fish-speech/VETTED.md) | v0.0.4 (`115a1b6`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [Fish Audio Drama 3 TTS (fish-speech api_server)](https://console.runpod.io/hub/mortedancer/fish-drama3-runpod-worker) | [mortedancer/fish-drama3-runpod-worker](mortedancer/fish-drama3-runpod-worker/VETTED.md) | v0.1.5 (`9b08dd6`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
+| [Runpod EasyOCR (PDF)](https://console.runpod.io/hub/napatswift/runpod-easyocr) | [napatswift/runpod-easyocr](napatswift/runpod-easyocr/VETTED.md) | v0.1.4 (`70675af`) | fixed | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-12 |
+| [CosyVoice3 TTS Runpod](https://console.runpod.io/hub/nobug-code/voxcpm-runpod-1.5B) | [nobug-code/voxcpm-runpod-1.5b](nobug-code/voxcpm-runpod-1.5b/VETTED.md) | v1.0.0 (`0f9b1f5`) | fixed | COMPLETED 2/2 | FAILED | 2026-12-12 |
 | [Whisperx Runpod](https://console.runpod.io/hub/peteratnsight/whisperx-runpod) | [peteratnsight/whisperx-runpod](peteratnsight/whisperx-runpod/VETTED.md) | v1 (`1beaa39`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [Qwen-Image](https://console.runpod.io/hub/pqhaz3925/qwen-image) | [pqhaz3925/qwen-image](pqhaz3925/qwen-image/VETTED.md) | lora (`d564b1c`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 4/4 | pending: it downloads its model at start | 2026-12-12 |
 | [Diffusion-Pipe LoRA Trainer (SDXL, Wan, FLUX)](https://console.runpod.io/hub/prilojject/runpod-diffusion-pipe-trainer) | [prilojject/runpod-diffusion-pipe-trainer](prilojject/runpod-diffusion-pipe-trainer/VETTED.md) | v1.0.0 (`4f1dcb5`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
@@ -336,6 +351,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Juno: A vLLM Handler](https://console.runpod.io/hub/sayhijuno/juno-handler) | [sayhijuno/juno-handler](sayhijuno/juno-handler/VETTED.md) | 1.0.0 (`b1b2eee`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 | [PaddleOCR-VL-1.6 Serverless](https://console.runpod.io/hub/sebudev/runpod-paddleocr) | [sebudev/runpod-paddleocr](sebudev/runpod-paddleocr/VETTED.md) | v2.0.4 (`8d53d6d`) | fixed | COMPLETED 1/1 | FAILED | 2026-12-12 |
 | [LM-CC](https://console.runpod.io/hub/Sharkoon1/code-complexity-llm-performance) | [sharkoon1/code-complexity-llm-performance](sharkoon1/code-complexity-llm-performance/VETTED.md) | v0.1.20 (`e957f39`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
+| [OmniParser](https://console.runpod.io/hub/stoefln/OmniParser) | [stoefln/omniparser](stoefln/omniparser/VETTED.md) | runpod-v0.1.3 (`90a72ed`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 |
 | [llama.cpp inference](https://console.runpod.io/hub/sullivanmatt/inference-worker) | [sullivanmatt/inference-worker](sullivanmatt/inference-worker/VETTED.md) | server-cuda12-b8967 (`0fc5b3b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 | [TTS Serverless — Qwen3-TTS 1.7B RU-stress + GigaAM-v3 CTC (Russian voiceover)](https://console.runpod.io/hub/Super-Kuper/Comfy_tts) | [super-kuper/comfy_tts](super-kuper/comfy_tts/VETTED.md) | v0.7.1 (`4c2a70b`) | works as-is | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 |
 | [LTX 2.5 ComfyUI Worker](https://console.runpod.io/hub/vavo/LTX2.5-serverless) | [vavo/ltx2.5-serverless](vavo/ltx2.5-serverless/VETTED.md) | v5.8.7 (`26a9e5b`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod pending: one pass at the end) | - | pending: too big for the local GPUs, one pass at the end | 2026-12-12 |

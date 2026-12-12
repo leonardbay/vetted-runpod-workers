@@ -5,7 +5,7 @@
   "category": "audio",
   "iconUrl": "https://storage.googleapis.com/resemble-ai-docs-public-files/resemble_logo.svg",
   "config": {
-    "minCudaVersion": "12.4",
+    "minCudaVersion": "12.8",
     "runsOn": "GPU",
     "containerDiskInGb": 10,
     "gpuIds": "ADA_48_PRO",

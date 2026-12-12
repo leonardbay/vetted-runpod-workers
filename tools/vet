@@ -70,7 +70,18 @@ py() {
     -v "$TOOLS/lib:/vet:ro" -v "$ROOT:/r" -v "$VET_RUNS:/runs" -w /r "$UV_IMAGE" python3 -I "/vet/$script" "$@"
 }
 
-public() { sed -E "s#https?://[^ \"')]+#<url>#g; s#[$][0-9]+([.][0-9]+)?#<cost>#g; s#${REGISTRY_PUSH//./\\.}#<registry>#g; s#${REGISTRY_PULL//./\\.}#<registry>#g"; }
+public() { sed -E "s#https?://[^ \"')]+#<url>#g; s#[$][0-9]+([.][0-9]+)?#<cost>#g; s#${REGISTRY_PUSH//./\\.}#<registry>#g; s#${REGISTRY_PULL//./\\.}#<registry>#g" | private; }
+private() {
+  local n s=
+  while IFS= read -r n; do
+    [ -n "$n" ] || continue
+    s+="s#\\b$(printf %s "$n" | sed 's/[][\\.*^$+?(){}|#]/\\&/g')\\b#<pc>#gI;"
+  done <<<"$pc_names"
+  for n in "${owner:-}" "${repo:-}"; do
+    if [ -n "$n" ]; then s+="s#\\b($(printf %s "$n" | sed 's/[][\\.*^$+?(){}|#]/\\&/g'))\\b#QQKEEPQQ\\1#gI;"; fi
+  done
+  sed -E "${s}s#\\bpc-[a-z0-9]+\\b#<pc>#g; s#\\b([a-z]{14}|[0-9]{14})\\b#QQKEEPQQ\\1#g; s#(^|[^/A-Za-z0-9_])[a-z0-9]{14}([^/A-Za-z0-9_]|\$)#\\1<worker>\\2#g; s#(^|[^/A-Za-z0-9_])[a-z0-9]{14}([^/A-Za-z0-9_]|\$)#\\1<worker>\\2#g; s#QQKEEPQQ##g"
+}
 
 capped_marker=$VET_STATE/runpod-capped
 twin_lock=$VET_STATE/twin-lock
@@ -96,6 +107,10 @@ take_twin_lock() {
   trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$twin_ticket" "$API_BODY" "$VET_STATE/active/$$"' EXIT
 }
 stop() { [ "$stop_after" = "$1" ] && { log "stopping after $1 as asked"; exit 0; } || true; }
+
+api GET /load
+pc_names=
+[ "$API_CODE" != 200 ] || pc_names=$(jqc -r '.pcNames // {} | to_entries[] | .value' < "$API_BODY")
 
 # --- the listing and its commit, from lanGPU
 api GET /library/hub/listings
@@ -244,7 +259,7 @@ build_error() {
 handler_python() {
   local named
   named=$(docker image inspect "$1" --format '{{json .Config.Entrypoint}} {{json .Config.Cmd}}' | grep -oE '"/[^" ]*/python[0-9.]*"' | tr -d '"' | tr '\n' ' ') || true
-  docker run --rm --network none --entrypoint sh "$1" -c 'pys="'"$named"' $(command -v python python3) /opt/conda/bin/python /opt/venv/bin/python /usr/local/bin/python3 /usr/bin/python3"
+  docker run --rm --network none --entrypoint sh "$1" -c 'pys="'"$named"' $(command -v python python3) /opt/conda/bin/python /opt/venv/bin/python /app/.venv/bin/python /usr/local/bin/python3 /usr/bin/python3"
 check="import importlib.util,sys;sys.exit(importlib.util.find_spec(\"runpod\") is None)"
 for p in $pys; do [ -x "$p" ] && "$p" -c "$check" 2>/dev/null && { echo "$p"; exit 0; }; done
 for extra in $(find /opt /app /workspace /src -maxdepth 4 -path "*/runpod/__init__.py" 2>/dev/null | sed "s#/runpod/__init__.py##"); do
@@ -719,7 +734,7 @@ if [ -n "$runpod_only" ]; then
     /^## RunPod run / { while ((getline l < ENVIRON["RP"]) > 0) print l; skip = 1; next }
     /^## Files changed from upstream$/ { skip = 0 }
     /^## Open points$/ { print; print ""; while ((getline l < ENVIRON["OP"]) > 0) print l; print ""; print "<!-- vet-row: " ENVIRON["ROW"] " -->"; exit }
-    !skip { print }' "$vetted" > "$run_dir/VETTED.md"
+    !skip { print }' "$vetted" | private > "$run_dir/VETTED.md"
 else
 os_rows=$(os_pin_rows)
 changes="None beyond the pins below."
@@ -765,7 +780,7 @@ lock_count=$(grep -c '^[A-Za-z0-9]' "$folder/requirements.lock" 2>/dev/null) || 
   printf '\n## Open points\n\n'
   if [ ${#notes[@]} -gt 0 ]; then printf -- '- %s\n' "${notes[@]}"; else printf 'None.\n'; fi
   printf '\n<!-- vet-row: %s -->\n' "$row"
-} > "$run_dir/VETTED.md"
+} | private > "$run_dir/VETTED.md"
 fi
 cp "$run_dir/VETTED.md" "$vetted"
 if [ -f "$ROOT/not-included.tsv" ] && [[ $status != broken:* ]] && awk -F'\t' -v f="$folder" '$1 == f { n++ } END { exit !n }' "$ROOT/not-included.tsv"; then
@@ -802,7 +817,7 @@ docker buildx prune --builder "$BUILDER" -f --max-used-space "${VET_BUILD_CACHE_
 git add -A "$folder" README.md
 [ ! -f "$ROOT/not-included.tsv" ] || git add not-included.tsv
 for f in UPSTREAM VETTED.md requirements.lock requirements.lock.in .dockerignore .runpod/tests.json tests.json; do [ ! -e "$folder/$f" ] || git add -f "$folder/$f"; done
-git commit -q -m "Vet $owner/$repo $tag: $status" && log "committed $(git rev-parse --short HEAD)"
+git commit -q -m "Vet $owner/$repo $tag: $(printf %s "$status" | private)" && log "committed $(git rev-parse --short HEAD)"
 if [ -n "$not_included" ] && [[ $status == broken:* ]]; then
   "$TOOLS/not-included" "$folder" "$not_included"
 fi

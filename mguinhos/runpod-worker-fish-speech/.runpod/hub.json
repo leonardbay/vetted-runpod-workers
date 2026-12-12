@@ -1,0 +1,13 @@
+{
+  "title": "Runpod Worker Fish Speech",
+  "description": "Fish Speech S2 Pro TTS serverless worker. Synthesizes speech from text with optional voice cloning via reference audio.",
+  "type": "serverless",
+  "category": "audio",
+  "iconUrl": "https://avatars.githubusercontent.com/u/130341954",
+  "config": {
+    "minCudaVersion": "12.9",
+    "runsOn": "GPU",
+    "containerDiskInGb": 32,
+    "presets": []
+  }
+}
