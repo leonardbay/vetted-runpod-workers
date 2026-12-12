@@ -18,6 +18,7 @@ from .secret_utils import redact
 log = logging.getLogger(__name__)
 
 HF_REPO = "lj1995/VoiceConversionWebUI"
+HF_REVISION = "e6d0c1a17da07c33557852f9dfa2bd44cc75737d"
 UPSTREAM_SHA = "81eed5e8f68b6bed1789f682fe78cdd324495afc"
 
 # Expected sizes from the Researcher spec (HF API, main), used to reject truncated files.
@@ -92,7 +93,7 @@ def _download_file(repo_path: str, dest: str, token: str | None = None) -> str:
     path = hf_hub_download(
         repo_id=HF_REPO,
         filename=hub_name,
-        revision="main",
+        revision=HF_REVISION,
         token=token,
         local_dir=None,
     )
@@ -147,7 +148,7 @@ def ensure_mute(rvc_dir: str | None = None, token: str | None = None) -> str:
     cache = os.path.join(model_cache_dir(), MUTE_ZIP)
     if not os.path.isfile(cache) or os.path.getsize(cache) < MUTE_ZIP_SIZE * 0.9:
         from huggingface_hub import hf_hub_download
-        path = hf_hub_download(repo_id=HF_REPO, filename=MUTE_ZIP, revision="main", token=token)
+        path = hf_hub_download(repo_id=HF_REPO, filename=MUTE_ZIP, revision=HF_REVISION, token=token)
         os.makedirs(os.path.dirname(cache), exist_ok=True)
         shutil.copy2(path, cache)
     import zipfile
