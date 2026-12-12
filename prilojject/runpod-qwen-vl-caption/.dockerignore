@@ -20,3 +20,6 @@ PROGRESS.md
 _upstream/
 licenses_tmp/
 images_tmp/
+UPSTREAM
+VETTED.md
+!requirements.lock
