@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 . "$(dirname "$0")/lib/common.sh"
 
-if [ $# -ne 2 ]; then
+if [ $# -lt 2 ] || [ $# -gt 3 ]; then
   cat >&2 <<'USAGE'
-Usage: tools/not-included <folder> <reason>
+Usage: tools/not-included <folder> <reason> [<listing title>]
 Takes a worker that doesn't work as released out of the repository: removes its folder, records it in
 not-included.tsv with <reason> (one plain, factual sentence) and the commit of our last attempt, and rebuilds the
 README lists. Commit the folder's last attempt first; tools/vet --not-included does all of this at the end of a run
@@ -17,8 +17,10 @@ cd "$ROOT"
 [ -f "$folder/UPSTREAM" ] || die "$folder has no UPSTREAM"
 [ -z "$(git status --porcelain -- "$folder")" ] || die "$folder has uncommitted changes: commit the attempt first, so it stays on record"
 
-title=$(sed -nE 's#^<!-- vet-row: \| \[(.*)\]\(https://console\.runpod\.io/hub/.*#\1#p' "$folder/VETTED.md" 2>/dev/null | head -1)
-[ -n "$title" ] || title=$(sed -nE 's/^RunPod Hub listing (.*) \(`[a-z0-9]+`\), release .*/\1/p' "$folder/VETTED.md" 2>/dev/null | head -1)
+title=${3:-}
+[ -n "$title" ] || title=$(sed -nE 's#^<!-- vet-row: \| \[(.*)\]\(https://console\.runpod\.io/hub/.*#\1#p' "$folder/VETTED.md" 2>/dev/null | head -1) || true
+[ -n "$title" ] || title=$(sed -nE 's/^RunPod Hub listing (.*) \(`[a-z0-9]+`\), release .*/\1/p' "$folder/VETTED.md" 2>/dev/null | head -1) || true
+[ -n "$title" ] || title=$(upstream_get "$folder" repo | sed "s#.*/##")
 attempt=$(git log -1 --format=%h -- "$folder")
 tsv=$ROOT/not-included.tsv
 [ -f "$tsv" ] || printf '# folder\trepo\tlisting title\tlisting id\trelease\tcommit\tour last attempt\ttried\twhy it isn'"'"'t included\n' > "$tsv"
