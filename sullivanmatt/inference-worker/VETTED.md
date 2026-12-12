@@ -1,6 +1,6 @@
 # sullivanmatt/inference-worker: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing llama.cpp inference (`cmokkjryo000007ldcae712ba`), release server-cuda12-b8967 = [0fc5b3b](https://github.com/sullivanmatt/inference-worker/commit/0fc5b3b95173115c940b8ddd9d6bf7713d07fac9) of 2026-04-30T06:27:18Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -39,7 +39,11 @@ Endpoint: pool AMPERE_16, 32 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| execute_a_prompt | COMPLETED | RunPod AMPERE_16 | 0 s | 56.5 s |  | [{"created": 1797093378, "id": "chatcmpl-apw6rdVCCSSH0d5XXqiqzygQLzlo5Nhy", "model": "unsloth/gemma-3-270m-it-GGUF:IQ2_XXS", "object": "text_completion", "system_fingerprint": "b8967-fc2b0053f", "choices": [{"finish_reason": "length", "index": 0, "logprobs": null, "text": " What's the date?\n\nI'm happy to hear!\n\nI'm not going to.\n\nI'm happy to hear!\n\nI'm not going to.\n\nI'm happy to hear!\n\nI'm not going to.\n\nI'm happy to hear!\n\nI'm not going to.\n\nI'm happy to hear!\n\nI'm n… (1230 chars)"}], "timings": {"cache_n": 0, "predicted_ms": 1053.767, "predicted_n": 505, "predicted_per_second": 479.2330752433887, "predicted_per_token_ms": 2.086667326732673, "prompt_ms": 28.102, "pro |
 
 ## Files changed from upstream
 
@@ -54,4 +58,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - 2 Pythons in the image: /usr/bin/python3.11, /usr/bin/python3.12
 
-<!-- vet-row: | [llama.cpp inference](https://console.runpod.io/hub/sullivanmatt/inference-worker) | [sullivanmatt/inference-worker](sullivanmatt/inference-worker/VETTED.md) | server-cuda12-b8967 (`0fc5b3b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [llama.cpp inference](https://console.runpod.io/hub/sullivanmatt/inference-worker) | [sullivanmatt/inference-worker](sullivanmatt/inference-worker/VETTED.md) | server-cuda12-b8967 (`0fc5b3b`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
