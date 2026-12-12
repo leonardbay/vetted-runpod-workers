@@ -73,12 +73,6 @@
         "value": "--default-chat-template-kwargs '{\"enable_thinking\":false}'"
       }
     ],
-    "allowedCudaVersions": [
-      "13.0",
-      "13.1",
-      "13.2",
-      "13.3",
-      "13.4"
-    ]
+    "minCudaVersion": "13.0"
   }
 }

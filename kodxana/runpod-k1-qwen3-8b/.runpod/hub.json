@@ -8,13 +8,7 @@
     "containerDiskInGb": 60,
     "gpuCount": 1,
     "gpuIds": "ADA_24,AMPERE_24,AMPERE_48,-NVIDIA GeForce RTX 3090,-NVIDIA L4,-NVIDIA RTX A6000,-NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
-    "allowedCudaVersions": [
-      "13.0",
-      "13.1",
-      "13.2",
-      "13.3",
-      "13.4"
-    ],
+    "minCudaVersion": "13.0",
     "env": [
       {
         "key": "MODEL_NAME",
