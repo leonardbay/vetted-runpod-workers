@@ -11,17 +11,7 @@
     "containerDiskInGb": 50,
     "gpuIds": "ADA_80_PRO,AMPERE_80,AMPERE_48,ADA_80_PRO,BLACKWELL_180,HOPPER_141,BLACKWELL_96,AMPERE_80,ADA_48_PRO,AMPERE_48,ADA_24,ADA_32_PRO",
     "gpuCount": 1,
-    "allowedCudaVersions": [
-      "12.1",
-      "12.2",
-      "12.3",
-      "12.4",
-      "12.5",
-      "12.6",
-      "12.7",
-      "12.8",
-      "12.9"
-    ],
+    "minCudaVersion": "12.8",
     "presets": [
       {
         "name": "Qwen/Qwen3-8B",
