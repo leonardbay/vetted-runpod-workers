@@ -1,10 +1,10 @@
 # Video LoRA trainer (Wan 2.1 / Wan 2.2) for Runpod Serverless, built on kohya-ss/musubi-tuner.
 # No model weights are baked in: checkpoints are downloaded at job start and cached on the
 # network volume (/runpod-volume/video-lora/models) when one is attached.
-ARG BASE_IMAGE=pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime
+ARG BASE_IMAGE=pytorch/pytorch:2.14.1-cuda13.0-cudnn9-runtime
 FROM ${BASE_IMAGE}
 
-ARG MUSUBI_TUNER_REF=v0.3.6
+ARG MUSUBI_TUNER_REF=f8a1b03794a49239a3539015075f5123d6c07d66
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
@@ -22,9 +22,11 @@ RUN apt-get update \
         git ffmpeg ca-certificates libgl1 libglib2.0-0 build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-# kohya-ss/musubi-tuner pinned to a release tag (clone by tag, not SHA). Keep the
+# kohya-ss/musubi-tuner v0.3.6, by its commit. Keep the
 # base image's torch stack frozen so we do not upgrade CUDA/torch at install time.
-RUN git clone --depth 1 --branch ${MUSUBI_TUNER_REF} https://github.com/kohya-ss/musubi-tuner.git ${MUSUBI_TUNER_DIR} \
+RUN git init ${MUSUBI_TUNER_DIR} \
+    && git -C ${MUSUBI_TUNER_DIR} fetch --depth 1 https://github.com/kohya-ss/musubi-tuner.git ${MUSUBI_TUNER_REF} \
+    && git -C ${MUSUBI_TUNER_DIR} checkout FETCH_HEAD \
     && cd ${MUSUBI_TUNER_DIR} && git rev-parse HEAD > /opt/musubi-tuner.commit \
     && pip freeze | grep -iE '^(torch|torchvision|torchaudio|triton|nvidia-[a-z0-9-]+)==' > /tmp/constraints.txt \
     && cat /tmp/constraints.txt \

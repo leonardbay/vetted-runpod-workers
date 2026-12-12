@@ -30,6 +30,12 @@ WAN21_REPO = "Comfy-Org/Wan_2.1_ComfyUI_repackaged"
 WAN22_REPO = "Comfy-Org/Wan_2.2_ComfyUI_Repackaged"
 DIT_PREFIX = "split_files/diffusion_models"
 
+REVISIONS = {
+    "Wan-AI/Wan2.1-I2V-14B-720P": "8823af45fcc58a8aa999a54b04be9abc7d2aac98",
+    WAN21_REPO: "d6258323e18f14c60d37899da97ca555f3118259",
+    WAN22_REPO: "5df3a4a3ed0628002308022198249dbbbd045d09",
+}
+
 # name -> list of component keys used by this base_model
 # component values: (role, repo, filename, expected_size)
 
@@ -89,7 +95,7 @@ def components_for(cfg) -> dict[str, tuple[str, str, int]]:
 
 
 def hf_url(repo: str, filename: str) -> str:
-    return f"https://huggingface.co/{repo}/resolve/main/{filename}"
+    return f"https://huggingface.co/{repo}/resolve/{REVISIONS.get(repo, 'main')}/{filename}"
 
 
 def _assert_not_fp8_scaled(filename: str) -> None:
@@ -149,7 +155,7 @@ def _hf_download(repo: str, filename: str, dest_dir: str, expected: int | None, 
     for attempt in range(1, 4):
         try:
             path = os.path.realpath(hf_hub_download(
-                repo_id=repo, filename=filename, token=token, local_dir=dest_dir,
+                repo_id=repo, filename=filename, revision=REVISIONS.get(repo), token=token, local_dir=dest_dir,
             ))
             if expected and os.path.getsize(path) != expected:
                 # Incomplete / truncated: delete and retry.
