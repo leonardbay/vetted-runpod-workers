@@ -1,0 +1,23 @@
+{
+    "tests": [
+        {
+            "name": "tts_smoke",
+            "input": {
+                "text": "Ciao, questo è un test.",
+                "voice": "narratore",
+                "language": "it"
+            },
+            "timeout": 600000
+        }
+    ],
+    "config": {
+        "gpuTypeId": "NVIDIA GeForce RTX 4090",
+        "gpuCount": 1,
+        "allowedCudaVersions": [
+            "12.8",
+            "13.0",
+            "13.1",
+            "13.2"
+        ]
+    }
+}
