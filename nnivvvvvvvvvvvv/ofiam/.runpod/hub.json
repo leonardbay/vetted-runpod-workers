@@ -8,7 +8,7 @@
     "containerDiskInGb": 30,
     "gpuIds": "ADA_24,AMPERE_24,AMPERE_48",
     "gpuCount": 1,
-    "allowedCudaVersions": ["12.8"],
+    "minCudaVersion": "12.8",
     "env": [
       {
         "key": "OFMIA_STRICT_ASSETS",

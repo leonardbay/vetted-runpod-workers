@@ -10,3 +10,6 @@ models
 loras
 __pycache__
 
+UPSTREAM
+VETTED.md
+!requirements.lock
