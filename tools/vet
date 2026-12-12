@@ -95,6 +95,11 @@ take_twin_lock() {
   done
   trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$twin_ticket" "$API_BODY" "$VET_STATE/active/$$"' EXIT
 }
+release_twin_lock() {
+  rmdir "$twin_lock" 2>/dev/null || true
+  rm -f "$twin_ticket"
+  trap 'rm -f "$API_BODY" "$VET_STATE/active/$$"' EXIT
+}
 stop() { [ "$stop_after" = "$1" ] && { log "stopping after $1 as asked"; exit 0; } || true; }
 
 # --- the listing and its commit, from lanGPU
@@ -549,25 +554,37 @@ if [ -n "$local_ok" ]; then
   elif [ -f "$capped_marker" ]; then
     runpod_state="pending: cap" runpod_detail="lanGPU refused an earlier job of this batch for its RunPod cap"
   else
-    take_twin_lock
-    api POST "/v2/serverless/$endpoint_id/runpod/prepare"
-    cp "$API_BODY" "$run_dir/prepare-start.json"
-    if [[ $API_CODE =~ ^20 ]] || [ "$API_CODE" = 409 ]; then
-      deadline=$(( $(date +%s) + ${VET_PREPARE_DEADLINE_MIN:-300} * 60 ))
-      while :; do
-        api GET "/v2/serverless/$endpoint_id/runpod/prepare"
-        st=$(jqc -r 'if .task == null then "lost" else .task.state // "" end' < "$API_BODY" 2>/dev/null) || st=
-        printf '%s %s\n' "$(TZ=America/New_York date +%H:%M:%S)" "$(jqc -c '{state: .task.state, steps: [.task.steps[]? | "\(.id)=\(.state)"] | join(" "), error: .task.error}' < "$API_BODY" 2>/dev/null)" >> "$run_dir/prepare-progress.log"
-        case $st in done|failed|cancelled|lost) break ;; esac
-        [ "$(date +%s)" -lt "$deadline" ] || { st=timeout; break; }
-        sleep 30
-      done
-      cp "$API_BODY" "$run_dir/prepare-final.json"
+    deadline=$(( $(date +%s) + ${VET_PREPARE_DEADLINE_MIN:-300} * 60 ))
+    while :; do
+      api POST "/v2/serverless/$endpoint_id/runpod/prepare"
+      cp "$API_BODY" "$run_dir/prepare-start.json"
+      prepare_code=$API_CODE st=
+      if [[ $prepare_code =~ ^20 ]] || [ "$prepare_code" = 409 ]; then
+        while :; do
+          api GET "/v2/serverless/$endpoint_id/runpod/prepare"
+          st=$(jqc -r 'if .task == null then "lost" else .task.state // "" end' < "$API_BODY" 2>/dev/null) || st=
+          printf '%s %s\n' "$(TZ=America/New_York date +%H:%M:%S)" "$(jqc -c '{state: .task.state, steps: [.task.steps[]? | "\(.id)=\(.state)"] | join(" "), error: .task.error}' < "$API_BODY" 2>/dev/null)" >> "$run_dir/prepare-progress.log"
+          case $st in done|failed|cancelled|lost) break ;; esac
+          [ "$(date +%s)" -lt "$deadline" ] || { st=timeout; break; }
+          sleep 30
+        done
+        cp "$API_BODY" "$run_dir/prepare-final.json"
+        quota=$([ "$st" = failed ] && jqc -r '.task.error // ""' < "$API_BODY" | grep -i 'workers quota' || true)
+      else
+        quota=$(grep -i 'workers quota' "$API_BODY" || true)
+      fi
+      [ -n "$quota" ] && [ "$(date +%s)" -lt "$deadline" ] || break
+      log "RunPod's workers quota is full; Make available again in 5 min"
+      sleep 300
+    done
+    if [[ $prepare_code =~ ^20 ]] || [ "$prepare_code" = 409 ]; then
       if [ "$st" = done ]; then
         twin_pool=$(jqc -r '.task.steps[]? | select(.id == "twin") | .detail // ""' < "$run_dir/prepare-final.json" | sed -n 's/.* on \([A-Z0-9_]*\)$/\1/p')
         runpod_pool=${twin_pool:-$pool}
         printf '\n### RunPod\n\n| Test | Job | Worker | Pool | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
+        take_twin_lock
         run_tests force runpod
+        release_twin_lock
         all=1 capped= cost_files=()
         for i in "${!JOB_IDS[@]}"; do
           f=$run_dir/job-${JOB_IDS[$i]}.json
