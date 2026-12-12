@@ -1,6 +1,6 @@
 # ujwaltheja/ImageGen: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing ImageGen (`cmvytkogk000007jmgs9eh9zm`), release Level2 = [e4240af](https://github.com/ujwaltheja/ImageGen/commit/e4240af2b2038f802aa279e79f657346e57624a3) of 2026-11-02T06:12:09Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -37,7 +37,7 @@ Endpoint: pool ADA_24, 50 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -53,4 +53,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 - 4 Pythons in the image: /usr/bin/python3.10, /usr/bin/python3.11, /usr/bin/python3.12, /usr/bin/python3.13
 - model downloads without a revision (pin them where the code allows): handler.py:58 from_pretrained(MODEL_ID = 'black-forest-labs/FLUX.2-klein-4B')
 
-<!-- vet-row: | [ImageGen](https://console.runpod.io/hub/ujwaltheja/ImageGen) | [ujwaltheja/imagegen](ujwaltheja/imagegen/VETTED.md) | Level2 (`e4240af`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [ImageGen](https://console.runpod.io/hub/ujwaltheja/ImageGen) | [ujwaltheja/imagegen](ujwaltheja/imagegen/VETTED.md) | Level2 (`e4240af`) | fixed | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->
