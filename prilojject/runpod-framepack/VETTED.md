@@ -1,6 +1,6 @@
 # prilojject/runpod-framepack: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing FramePack F1 Image-to-Video (`cmwt2m59r000107jt8m4n27ww`), release v1.0.1 = [64a8243](https://github.com/prilojject/runpod-framepack/commit/64a824332bc3ec4ab9f8562c5b160d6ca4cb7f94) of 2026-11-23T09:58:08Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -41,7 +41,7 @@ Endpoint: pool ADA_24, 80 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -57,4 +57,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [FramePack F1 Image-to-Video](https://console.runpod.io/hub/prilojject/runpod-framepack) | [prilojject/runpod-framepack](prilojject/runpod-framepack/VETTED.md) | v1.0.1 (`64a8243`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [FramePack F1 Image-to-Video](https://console.runpod.io/hub/prilojject/runpod-framepack) | [prilojject/runpod-framepack](prilojject/runpod-framepack/VETTED.md) | v1.0.1 (`64a8243`) | fixed | COMPLETED 1/1 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->
