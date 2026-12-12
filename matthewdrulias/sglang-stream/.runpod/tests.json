@@ -9,7 +9,7 @@
         "max_tokens": 20,
         "temperature": 0.1
       },
-      "timeout": 300000
+      "timeout": 1200000
     }
   ],
   "config": {
