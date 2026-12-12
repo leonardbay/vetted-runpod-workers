@@ -53,7 +53,7 @@ ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN pip freeze | grep -iE '^(torch|torchvision|torchaudio|triton|nvidia-[a-z0-9-]+)==' > /tmp/constraints.txt \
     && cat /tmp/constraints.txt \
     && grep -v '^--no-binary=opencc' requirements.txt > /tmp/gsv-requirements.txt \
-    && pip install -r /tmp/gsv-requirements.txt -c /tmp/constraints.txt
+    && PIP_CONSTRAINT= pip install -r /tmp/gsv-requirements.txt -c /tmp/constraints.txt
 
 WORKDIR /app
 COPY requirements.txt /app/requirements.txt
