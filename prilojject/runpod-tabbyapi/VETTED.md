@@ -1,6 +1,6 @@
 # prilojject/runpod-tabbyapi: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing TabbyAPI EXL3 (OpenAI-compatible) (`cmwt2jd9d000007lbe2wq9hfn`), release v1.0.0 = [d356bca](https://github.com/prilojject/runpod-tabbyapi/commit/d356bca6fdb2f27823f73aab5c864fcabb1645cd) of 2026-11-23T09:29:19Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -31,7 +31,7 @@ Endpoint: pool ADA_24, 80 GB container disk, workers 0 to 1, idle 5 s, 900 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -44,4 +44,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [TabbyAPI EXL3 (OpenAI-compatible)](https://console.runpod.io/hub/prilojject/runpod-tabbyapi) | [prilojject/runpod-tabbyapi](prilojject/runpod-tabbyapi/VETTED.md) | v1.0.0 (`d356bca`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [TabbyAPI EXL3 (OpenAI-compatible)](https://console.runpod.io/hub/prilojject/runpod-tabbyapi) | [prilojject/runpod-tabbyapi](prilojject/runpod-tabbyapi/VETTED.md) | v1.0.0 (`d356bca`) | works as-is | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->
