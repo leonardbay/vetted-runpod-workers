@@ -57,13 +57,7 @@
   "config": {
     "gpuTypeId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
     "gpuCount": 1,
-    "allowedCudaVersions": [
-      "13.0",
-      "13.1",
-      "13.2",
-      "13.3",
-      "13.4"
-    ],
+    "minCudaVersion": "13.0",
     "env": [
       {
         "key": "MAX_MODEL_LEN",

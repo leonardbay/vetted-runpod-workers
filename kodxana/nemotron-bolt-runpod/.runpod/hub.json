@@ -8,13 +8,7 @@
     "containerDiskInGb": 80,
     "gpuCount": 1,
     "gpuIds": "BLACKWELL_96,ADA_48_PRO,-NVIDIA L40,-NVIDIA L40S,-NVIDIA RTX 6000 Ada Generation",
-    "allowedCudaVersions": [
-      "13.0",
-      "13.1",
-      "13.2",
-      "13.3",
-      "13.4"
-    ],
+    "minCudaVersion": "13.0",
     "presets": [
       {
         "name": "RTX PRO 6000 Blackwell 96GB - 32K (default)",

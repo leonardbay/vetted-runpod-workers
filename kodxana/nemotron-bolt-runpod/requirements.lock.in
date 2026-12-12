@@ -1,0 +1,2 @@
+# python 3.12 x86_64-manylinux_2_39 /usr/bin/python3
+# from the release itself: it hash-locks every package it installs (inference-overlay.lock for the system Python, queue-requirements.lock for the queue venv), so nothing more is locked here
