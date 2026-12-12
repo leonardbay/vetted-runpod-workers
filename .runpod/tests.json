@@ -1,0 +1,28 @@
+{
+    "tests": [
+        {
+            "name": "execute_a_prompt",
+            "input": {
+                "prompt": "Hi! Who are you?"
+            },
+            "timeout": 60000
+        }
+    ],
+    "config": {
+        "gpuTypeId": "NVIDIA H100 80GB HBM3",
+        "gpuCount": 1,
+        "env": [
+            {
+                "key": "LLAMA_SERVER_CMD_ARGS",
+                "value": "-hf unsloth/gemma-3-270m-it-GGUF:IQ2_XXS --ctx-size 512 -ngl 999"
+            },
+            {
+                "key": "MAX_CONCURRENCY",
+                "value": "1"
+            }
+        ],
+        "allowedCudaVersions": [
+            "12.8"
+        ]
+    }
+}
