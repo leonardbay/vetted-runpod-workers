@@ -80,10 +80,15 @@ tools/vet <listing-id>
    `UPSTREAM`;
 2. pins the base images by digest and apt by snapshot;
 3. builds the release once as it stands (a probe), or takes `--freeze-from <image>`, reads the Python packages
-   installed in it, and writes `requirements.lock.in` and `requirements.lock` (`tools/lock`);
+   installed in it, and writes `requirements.lock.in` (with the release build's PyTorch and CUDA package versions as
+   `# release build:` lines) and `requirements.lock` (`tools/lock`);
 4. adds the locked install to the Dockerfile, builds with a CPU-capped BuildKit and `SOURCE_DATE_EPOCH`, pushes
    `vetted/<owner>/<repo>:<upstream short commit>` to lanGPU's registry and checks the image: installed versions
-   against the lock, the number of Pythons, PyTorch's CUDA build, the CUDA floor, model downloads without a revision;
+   against the lock; torch, torchvision, torchaudio and every `nvidia-*` and `cuda-*` package against the release
+   build, where a changed version fails the build with both versions named unless a `deliberate: <package>` line in
+   VETTED.md's Changes and why names it (globs like `nvidia-*` work); the number of Pythons; PyTorch's CUDA build;
+   the CUDA floor, flagged when it rises above the lowest CUDA version the release allows; model downloads without a
+   revision;
 5. creates the lanGPU endpoint `vetted-<owner>-<repo>` (pool, disk and env from hub.json and tests.json, the CUDA
    floor, workers 0 to 1, idle 5 s, as long to start as the longest `tests.json` timeout and at least 600 s) and sends
    every `tests.json` input with `policy.cloud: never`; when five of its workers exit within 2 minutes of starting
@@ -148,7 +153,7 @@ real conflict.
 The same drift can pass without an error when the moved package belongs to the base image. In huchukato's ComfyUI
 workers a later `cuda-python` moves `cuda-bindings` past the base torch's exact pin, so under the lock an earlier
 install replaced torch 2.10.0+cu130 with 2.15.0. The lock check doesn't see it, since base packages aren't in the
-lock; compare torch in the run's `ref-freeze.json` and `built-freeze.json`.
+lock; `tools/vet`'s PyTorch/CUDA check (step 4 under "Adding a worker") catches it.
 
 ## Licence
 
@@ -251,7 +256,6 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [MiniMax H3 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-minimax-h3) | [huchukato/runpod-minimax-h3](huchukato/runpod-minimax-h3/VETTED.md) | v1.1.20 (`42f5f56`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 |
 | [Qwen Image 2.1 - Generate & Edit](https://console.runpod.io/hub/huchukato/runpod-qwen21) | [huchukato/runpod-qwen21](huchukato/runpod-qwen21/VETTED.md) | v1.1.1 (`368ccca`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 |
 | [Faster Whisper](https://console.runpod.io/hub/imuttley/worker-faster_whisper) | [imuttley/worker-faster_whisper](imuttley/worker-faster_whisper/VETTED.md) | latest (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
-| [ivrit.ai speech-to-text inference](https://console.runpod.io/hub/ivrit-ai/runpod-serverless) | [ivrit-ai/runpod-serverless](ivrit-ai/runpod-serverless/VETTED.md) | 2026.05.31 (`fe85652`) | broken: the listed release doesn't build: huggingface_hub.errors.LocalEntryNotFoundError: An error happened while trying to locate the file on the Hub and we cannot find the requested files in the local cache. Please check your connection and try again or make sure your Internet co | - | - | 2026-12-12 |
 | [llama.cpp](https://console.runpod.io/hub/Jacob-ML/inference-worker) | [jacob-ml/inference-worker](jacob-ml/inference-worker/VETTED.md) | v1.2.3 (`029f37a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [Capten Apex Worker](https://console.runpod.io/hub/jaseemuddinn/capten-apex-worker) | [jaseemuddinn/capten-apex-worker](jaseemuddinn/capten-apex-worker/VETTED.md) | v1.0.24 (`29731bc`) | works as-is | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/KAJdev/waifu2x-runpod) | [kajdev/waifu2x-runpod](kajdev/waifu2x-runpod/VETTED.md) | v1.0.2 (`73e51fd`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
