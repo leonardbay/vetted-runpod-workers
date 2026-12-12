@@ -1,0 +1,9 @@
+# Worker deps on top of the official FramePack pin (installed in the Dockerfile).
+# torch / torchvision / torchaudio come from the CUDA 12.6 install and are frozen as pip constraints.
+# Official pins (accelerate==1.6.0, diffusers==0.33.1, transformers==4.46.2, etc.) are
+# installed from the FramePack requirements, minus Gradio, which is never installed.
+runpod==2.4.0
+boto3==1.44.9
+hf_transfer==0.1.9
+huggingface_hub>=0.26.0
+requests>=2.31

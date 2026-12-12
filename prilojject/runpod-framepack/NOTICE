@@ -1,0 +1,73 @@
+This worker (prilojject/runpod-framepack) is licensed under the MIT License.
+That license covers the worker code in this repository. It does **not** cover
+the FramePack / Hunyuan video model weights, and it is not a substitute for
+the Apache-2.0 license on upstream FramePack source.
+
+Upstream code
+-------------
+This worker wraps official worker() from demo_gradio_f1.py (and optionally
+demo_gradio.py) in lllyasviel/FramePack (Apache License 2.0, © Lvmin Zhang /
+lllyasviel), pinned to SHA 97fe5dbe06ac1f337ece08935b1076a35eefeeb9:
+https://github.com/lllyasviel/FramePack
+
+The official upstream LICENSE is copied at LICENSE.upstream. Copied or
+imported fragments under diffusers_helper/* and the official worker()
+sampling loops remain Apache-2.0.
+
+Weights (not MIT, not Apache-2.0)
+---------------------------------
+Default F1 weights are downloaded at runtime and cached on a network volume.
+They are **not** baked into the image. Approximate useful size is 39.9 GiB
+when unused folders are skipped:
+
+- lllyasviel/FramePack_F1_I2V_HY_20250503 revision
+  ab239828e0b384fed75580f186f078717d4020f7 (~23.981 GiB, bfloat16)
+- hunyuanvideo-community/HunyuanVideo revision
+  e8c2aaa66fe3742a32c11a6766aecbf07c56e773 — only text_encoder,
+  text_encoder_2, tokenizer, tokenizer_2 and vae (the unused transformer/
+  folder, ~24 GiB, is not downloaded)
+- lllyasviel/flux_redux_bfl revision
+  45b801affc54ff2af4e5daf1b282e0921901db87 — only feature_extractor and
+  image_encoder (SigLIP Vision). The image_embedder folder (FLUX.1-Redux)
+  is not downloaded.
+
+The Hugging Face cards for the lllyasviel transformer repos do not set a
+license field. Their config points at hunyuanvideo-community/HunyuanVideo,
+which is a Diffusers packaging of tencent/HunyuanVideo. Official Tencent
+weights are licensed under the **Tencent Hunyuan Community License
+Agreement** (license: other / tencent-hunyuan-community, release date
+3 December 2024). A copy is shipped as LICENSE.hunyuan.
+
+Tencent Hunyuan is licensed under the Tencent Hunyuan Community License
+Agreement, Copyright © 2024 Tencent. All Rights Reserved.
+
+Powered by Tencent Hunyuan.
+
+That Agreement (among other terms):
+
+- applies to Hosted Services (including this Serverless endpoint);
+- is limited to a Territory that **excludes the European Union, the United Kingdom and South Korea**;
+- requires a separate license from Tencent if, on the release date, the
+  licensee’s products or services exceeded **100 million monthly active
+  users (MAU)**;
+- incorporates an Acceptable Use Policy;
+- forbids using the works or their outputs to improve any other AI model
+  (other than Tencent Hunyuan or Model Derivatives thereof);
+- requires you to pass a copy of the Agreement and the use restrictions in
+  §§5(a)–5(b) to recipients.
+
+We are not lawyers and this notice is not legal advice. Do not describe
+these weights as Apache-2.0, MIT, public domain, unrestricted, or free of
+conditions just because a card is missing a license field.
+
+The official worker loads SigLIP Vision from lllyasviel/flux_redux_bfl, a
+mirror of black-forest-labs/FLUX.1-Redux-dev. Upstream FLUX.1-Redux-dev is
+gated and uses the FLUX.1-dev license. This worker downloads only the
+ungated SigLIP subfolders and does not ship or require the gated Redux
+image_embedder. Default repos are gated: false; HF_TOKEN is not required.
+
+Example images
+--------------
+examples/images/pd_smoke.jpg is a small public-domain NASA photograph
+(Apollo 17 Blue Marble, AS17-148-22727). Source and license are documented
+in examples/SOURCES.md.

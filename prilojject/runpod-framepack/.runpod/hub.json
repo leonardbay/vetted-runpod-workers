@@ -1,0 +1,171 @@
+{
+  "title": "FramePack F1 Image-to-Video",
+  "description": "Image-to-video with official FramePack-F1 (13B-class on a 4090). Send a start image and a motion prompt; get a 30 fps MP4. Headless wrapper around official worker() from demo_gradio_f1.py \u2014 no Gradio, not training, not text-to-video. Weights (~39.9 GiB) are cached on a network volume and are not baked into the image. Powered by Tencent Hunyuan.",
+  "type": "serverless",
+  "category": "video",
+  "iconUrl": "https://raw.githubusercontent.com/prilojject/runpod-framepack/main/.runpod/icon.png",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 80,
+    "gpuCount": 1,
+    "gpuIds": "ADA_24,AMPERE_24,ADA_48_PRO,AMPERE_48,-NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb,-NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+    "allowedCudaVersions": [
+      "13.4",
+      "13.3",
+      "13.2",
+      "13.1",
+      "13.0",
+      "12.9",
+      "12.8"
+    ],
+    "presets": [
+      {
+        "name": "F1, 5 seconds, TeaCache on (4090)",
+        "defaults": {
+          "VARIANT": "f1",
+          "TOTAL_SECOND_LENGTH": 5,
+          "STEPS": 25,
+          "USE_TEACACHE": true
+        }
+      },
+      {
+        "name": "Quick test (1 second, TeaCache on)",
+        "defaults": {
+          "VARIANT": "f1",
+          "TOTAL_SECOND_LENGTH": 1,
+          "STEPS": 25,
+          "USE_TEACACHE": true
+        }
+      },
+      {
+        "name": "Original inverted I2V (optional)",
+        "defaults": {
+          "VARIANT": "original",
+          "TOTAL_SECOND_LENGTH": 5,
+          "STEPS": 25,
+          "USE_TEACACHE": true
+        }
+      }
+    ],
+    "env": [
+      {
+        "key": "VARIANT",
+        "input": {
+          "name": "Variant",
+          "type": "string",
+          "description": "f1 is the default official I2V (FramePack-F1, forward-only, anti-drifting). original is the older inverted I2V path. Not text-to-video: FramePack-P1 is not in the upstream repo.",
+          "default": "f1",
+          "advanced": false,
+          "options": [
+            {
+              "label": "FramePack-F1 (default)",
+              "value": "f1"
+            },
+            {
+              "label": "Original inverted I2V",
+              "value": "original"
+            }
+          ]
+        }
+      },
+      {
+        "key": "MODEL_REVISION",
+        "input": {
+          "name": "Transformer revision",
+          "type": "string",
+          "description": "Optional override of the pinned transformer revision. Leave empty to use ab239828e0b384fed75580f186f078717d4020f7 (F1) or 86cef4396041b6002c957852daac4c91aaa47c79 (original). Do not switch to a floating main.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "IMAGE_URL",
+        "input": {
+          "name": "Default start image URL",
+          "type": "string",
+          "description": "https URL of the start image. Usually sent per job (input.image_url). A zip containing one image is also accepted.",
+          "default": "",
+          "advanced": false
+        }
+      },
+      {
+        "key": "PROMPT",
+        "input": {
+          "name": "Default motion prompt",
+          "type": "string",
+          "description": "Short motion-focused prompt. Override per job with input.prompt.",
+          "default": "The camera slowly moves forward, light clouds drift across the sky.",
+          "advanced": false
+        }
+      },
+      {
+        "key": "TOTAL_SECOND_LENGTH",
+        "input": {
+          "name": "Length (seconds)",
+          "type": "number",
+          "description": "Target length in seconds. Official GUI default is 5. The Hub smoke test uses 1. v1 is intended for 1\u201310 s; longer clips are expensive. Official formula: max(round(seconds*30/(9*4)), 1) latent sections.",
+          "default": 5,
+          "min": 1,
+          "max": 60,
+          "advanced": false
+        }
+      },
+      {
+        "key": "STEPS",
+        "input": {
+          "name": "Steps",
+          "type": "number",
+          "description": "Denoising steps. Official default is 25; the author recommends leaving this unchanged.",
+          "default": 25,
+          "min": 1,
+          "max": 100,
+          "advanced": false
+        }
+      },
+      {
+        "key": "USE_TEACACHE",
+        "input": {
+          "name": "TeaCache",
+          "type": "boolean",
+          "description": "Official GUI default is on (cheaper, used for the smoke test). TeaCache is not lossless \u2014 turn this off when you care about quality.",
+          "default": true,
+          "trueValue": "true",
+          "falseValue": "false",
+          "advanced": false
+        }
+      },
+      {
+        "key": "HF_OUTPUT_REPO",
+        "input": {
+          "name": "Hugging Face output repo",
+          "type": "string",
+          "description": "Optional 'user/repo' to upload the MP4. Needs HF_TOKEN with write access.",
+          "default": "",
+          "advanced": false
+        }
+      },
+      {
+        "key": "HF_TOKEN",
+        "input": {
+          "name": "HF_TOKEN",
+          "type": "string",
+          "description": "Hugging Face token with write access, only needed for HF_OUTPUT_REPO. Default FramePack / Hunyuan / SigLIP repos are public (gated: false) and do not need a token. Use a Runpod secret: {{ RUNPOD_SECRET_hf_token }}. Never put the token in the job input.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "JOB_TIMEOUT_SECONDS",
+        "input": {
+          "name": "Job watchdog (s)",
+          "type": "number",
+          "description": "Advisory timeout in seconds (0 = off). Keep below the endpoint execution timeout. A cold start may download ~39.9 GiB of public weights if no volume cache is attached. containerDiskInGb is 80.",
+          "default": 0,
+          "min": 0,
+          "max": 86400,
+          "advanced": true
+        }
+      }
+    ]
+  }
+}
