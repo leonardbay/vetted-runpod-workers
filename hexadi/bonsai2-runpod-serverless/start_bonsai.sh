@@ -28,6 +28,7 @@ token = os.environ.get("HF_TOKEN") or None
 hf_hub_download(
     repo_id=repo,
     filename=filename,
+    revision="b072e1d3b35a0a630cece372c2127528e0994386",
     local_dir=model_dir,
     token=token,
 )
