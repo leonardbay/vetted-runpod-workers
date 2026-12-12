@@ -1,6 +1,6 @@
 # ivrit-ai/runpod-serverless: vetted
 
-Status: broken: the listed release doesn't build: huggingface_hub.errors.LocalEntryNotFoundError: An error happened while trying to locate the file on the Hub and we cannot find the requested files in the local cache. Please check your connection and try again or make sure your Internet co
+Status: fixed
 
 RunPod Hub listing ivrit.ai speech-to-text inference (`cmbnbv7ki000002jv951yehny`), release 2026.05.31 = [fe85652](https://github.com/ivrit-ai/runpod-serverless/commit/fe85652178022e40054f594e52bd1b76695d2b0e) of 2026-05-31T06:54:41Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -31,25 +31,41 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 |---|---|---|
 | base image | `pytorch/pytorch:2.7.1-cuda12.8-cudnn9-runtime@sha256:c16f4c749e2d9e96878875cdf6cc45cddda1d1a36fddd371dd6f2360f1b6e2a2` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
+| Python packages | requirements.lock: 145 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of 2026.05.31 with only the base image and apt pinned, 2026-12-12 01:49:48 ET |
+| Python | 3.11.13 (/opt/conda/bin/python3.11) | the image |
+| PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1780210481 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/ivrit-ai/runpod-serverless:fe85652` `sha256:c6de92b789f7b1ef944996385b7da3ad0168f16a1b7b4bbcef88db1e3f9ce817`: 9.1 GB as zstd layers, 20.1GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the listed release doesn't build: huggingface_hub.errors.LocalEntryNotFoundError: An error happened while trying to locate the file on the Hub and we cannot find the requested files in the local cache. Please check your connection and try again or make sure your Internet co
+Endpoint: pool AMPERE_16, 20 GB container disk, workers 0 to 1, idle 5 s, 900 s to start, 900 s per job.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| transcribe | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 3.8 s | 6 s | 2.7 GB | [{"result": [[{"type": "progress", "data": {"phase": "transcription", "step": "decode", "step_fraction": 0.015902965280031767, "description": "Transcribing audio", "extra": {"processed_seconds": 4.18, "total_seconds": 262.8440625}}}, "… 18 items"], "… 11 items"]}] |
+| transcribe_diarize | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 8.6 s | 9 s | 4 GB | [{"result": [[{"type": "progress", "data": {"phase": "transcription", "step": "decode", "step_fraction": 0.015903211078983414, "description": "Transcribing audio", "extra": {"processed_seconds": 4.18, "total_seconds": 262.84}}}, "… 9 items"], "… 137 items"]}] |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| transcribe | COMPLETED | RunPod AMPERE_16 | 0 s | 397.4 s |  | [{"result": [[{"type": "progress", "data": {"description": "Transcribing audio", "phase": "transcription", "step": "decode", "step_fraction": 0.015902965280031767, "extra": {"processed_seconds": 4.18, "total_seconds": 262.8440625}}}, "… 17 items"], "… 16 items"]}] |
+| transcribe_diarize | COMPLETED | RunPod AMPERE_16 | 0 s | 28.7 s |  | [{"result": [[{"type": "progress", "data": {"description": "Transcribing audio", "phase": "transcription", "step": "decode", "step_fraction": 0.015903211078983414, "extra": {"processed_seconds": 4.18, "total_seconds": 262.84}}}, "… 9 items"], "… 142 items"]}] |
 
 ## Files changed from upstream
 
 - `Dockerfile`
+- `.runpod/hub.json`
 - `.runpod/tests.json`
 
-Added by vetted-runpod-workers (MIT): `pin_models.py`, `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `pin_models.py`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-None.
+- the CUDA floor rises from 12.7, the lowest CUDA version the release allows, to 12.8
 
-<!-- vet-row: | [ivrit.ai speech-to-text inference](https://console.runpod.io/hub/ivrit-ai/runpod-serverless) | [ivrit-ai/runpod-serverless](ivrit-ai/runpod-serverless/VETTED.md) | 2026.05.31 (`fe85652`) | broken: the listed release doesn't build: huggingface_hub.errors.LocalEntryNotFoundError: An error happened while trying to locate the file on the Hub and we cannot find the requested files in the local cache. Please check your connection and try again or make sure your Internet co | - | - | 2026-12-12 | -->
+<!-- vet-row: | [ivrit.ai speech-to-text inference](https://console.runpod.io/hub/ivrit-ai/runpod-serverless) | [ivrit-ai/runpod-serverless](ivrit-ai/runpod-serverless/VETTED.md) | 2026.05.31 (`fe85652`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 | -->

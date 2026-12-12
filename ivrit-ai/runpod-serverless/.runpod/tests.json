@@ -38,8 +38,6 @@
         "value": "UNUSED_ENV_VALUE_HERE"
       }
     ],
-    "allowedCudaVersions": [
-      "12.7"
-    ]
+    "minCudaVersion": "12.8"
   }
 }
