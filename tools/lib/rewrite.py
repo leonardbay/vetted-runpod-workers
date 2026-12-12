@@ -21,6 +21,8 @@ def instructions(lines):
         start, body = i, lines[i].rstrip("\n")
         while body.rstrip().endswith("\\") and i + 1 < len(lines):
             i += 1
+            if lines[i].strip().startswith("#"):
+                continue
             body = body.rstrip()[:-1] + " " + lines[i].rstrip("\n")
         kw = body.lstrip("\ufeff").split(None, 1)[0].upper()
         for tag in HEREDOC_RE.findall(body) if kw in ("RUN", "COPY", "ADD") else []:
