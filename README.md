@@ -173,7 +173,6 @@ repository.
 - [runpod-workers/worker-ollama](https://github.com/runpod-workers/worker-ollama) (`runpod-workers/worker-ollama`)
 - [runpod-workers/worker-vllm-omni](https://github.com/runpod-workers/worker-vllm-omni) (`runpod-workers/worker-vllm-omni`)
 - [Sharkoon1/code-complexity-llm-performance](https://github.com/Sharkoon1/code-complexity-llm-performance) (`sharkoon1/code-complexity-llm-performance`)
-- [tanujdargan/runpod-worker-ollama](https://github.com/tanujdargan/runpod-worker-ollama) (`tanujdargan/runpod-worker-ollama`)
 <!-- nolicense:end -->
 
 ## Workers not included
@@ -195,6 +194,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [mmhanda/runpod-worker-ollama](https://github.com/mmhanda/runpod-worker-ollama) (RunPod vLLM Gemma Translation Worker) | v1.0.22 (`29ca547`) | The repository is no longer available on GitHub. | 2026-12-11 |
 | [NathanWhite-hub/runpod-invokeai-serverless](https://github.com/NathanWhite-hub/runpod-invokeai-serverless) (InvokeAI Serverless) | v2.0.2 (`3180fa4`) | Generating needs InvokeAI models installed by hand into a network volume; the image ships none, no setting points it at public models, and its only test pings the server. | 2026-12-11 |
 | [paxonlee/madgraph-serverless](https://github.com/paxonlee/madgraph-serverless) (MadGraph5_aMC@NLO) | v0.2.4 (`79756db`) | The repository is no longer available on GitHub. | 2026-12-11 |
+| [tanujdargan/runpod-worker-ollama](https://github.com/tanujdargan/runpod-worker-ollama) (Runpod Worker Ollama) | v2.0.0 (`4a4f16d`) | Its handler.py doesn't parse (an IndentationError at line 15, where part of a function is missing), so the worker exits at every start. | 2026-12-12 |
 <!-- notincluded:end -->
 
 ## Status
@@ -251,5 +251,4 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Juno: A vLLM Handler](https://console.runpod.io/hub/sayhijuno/juno-handler) | [sayhijuno/juno-handler](sayhijuno/juno-handler/VETTED.md) | 1.0.0 (`b1b2eee`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 | [LM-CC](https://console.runpod.io/hub/Sharkoon1/code-complexity-llm-performance) | [sharkoon1/code-complexity-llm-performance](sharkoon1/code-complexity-llm-performance/VETTED.md) | v0.1.20 (`e957f39`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 | [llama.cpp inference](https://console.runpod.io/hub/sullivanmatt/inference-worker) | [sullivanmatt/inference-worker](sullivanmatt/inference-worker/VETTED.md) | server-cuda12-b8967 (`0fc5b3b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
-| [Runpod Worker Ollama](https://console.runpod.io/hub/tanujdargan/runpod-worker-ollama) | [tanujdargan/runpod-worker-ollama](tanujdargan/runpod-worker-ollama/VETTED.md) | v2.0.0 (`4a4f16d`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-12 |
 <!-- status:end -->
