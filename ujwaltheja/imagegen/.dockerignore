@@ -5,3 +5,6 @@ __pycache__
 client.py
 test_prompt.py
 README.md
+UPSTREAM
+VETTED.md
+!requirements.lock
