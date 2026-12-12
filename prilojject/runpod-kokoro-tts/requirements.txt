@@ -1,5 +1,5 @@
-# torch is installed first in the Dockerfile from the CUDA 12.4 wheel index; pinned here so pip keeps it.
-torch==2.6.0
+# torch is installed first in the Dockerfile from the CUDA 12.8 wheel index; pinned here so pip keeps it.
+torch==2.7.1
 kokoro==0.9.4
 misaki[en,zh]==0.9.4
 transformers==4.57.1

@@ -13,13 +13,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TRANSFORMERS_OFFLINE=1 \
     TOKENIZERS_PARALLELISM=false
 
-ARG TORCH_VERSION=2.6.0
-ARG TORCH_INDEX=https://download.pytorch.org/whl/cu124
+ARG TORCH_VERSION=2.7.1
+ARG TORCH_INDEX=https://download.pytorch.org/whl/cu128
 ARG KOKORO_REVISION=f3ff3571791e39611d31c381e3a41a3af07b4987
 
 WORKDIR /app
 
-# CUDA 12.4 build of torch (works on T4 / A4000 / L4 / A5000 / 4090; driver >= 550).
+# CUDA 12.8 build of torch (T4 to Blackwell; driver >= 570).
 RUN pip install "torch==${TORCH_VERSION}" --index-url "${TORCH_INDEX}"
 
 COPY requirements.txt .
