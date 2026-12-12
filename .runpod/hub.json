@@ -1,0 +1,142 @@
+{
+  "title": "OmniSVG_server",
+  "description": "Serverless SVG generation from text or image via Qwen-VL + custom decoder. Runpod-ready.",
+  "type": "serverless",
+  "category": "image",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 5,
+    "gpuCount": 1,
+    "gpuIds": [
+    "NVIDIA A100 80GB PCIe",
+    "NVIDIA A100-SXM4-80GB",
+    "NVIDIA A40",
+    "NVIDIA B200",
+    "NVIDIA GeForce RTX 5090",
+    "NVIDIA H100 80GB HBM3",
+    "NVIDIA H100 NVL",
+    "NVIDIA H100 PCIe",
+    "NVIDIA H200",
+    "NVIDIA L40",
+    "NVIDIA L40S",
+    "NVIDIA RTX 5000 Ada Generation",
+    "NVIDIA RTX 6000 Ada Generation",
+    "NVIDIA RTX A6000",
+    "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+    "Tesla V100-SXM2-32GB"
+],
+    "allowedCudaVersions":[
+      "12.1",
+      "12.2",
+      "12.3",
+      "12.4",
+      "12.5",
+      "12.6",
+      "12.7",
+      "12.8",
+      "12.9",
+      "13.0"
+    ],
+    
+    "presets": [
+      {
+        "name": "Default",
+        "defaults": {
+          "WEIGHT_PATH": "/runpod-volume/OmniSVG",
+          "WEIGHT_PATH_4B": "/runpod-volume/OmniSVG1.1_4B",
+          "WEIGHT_PATH_8B": "/runpod-volume/OmniSVG1.1_8B",
+          "CONFIG_PATH": "/workspace/config.yaml",
+          "QWEN_LOCAL_DIR": "/runpod-volume/Qwen2.5-VL-3B-Instruct",
+          "QWEN_MODEL_4B": "/runpod-volume/Qwen2.5-VL-3B-Instruct",
+          "QWEN_MODEL_8B": "/runpod-volume/Qwen2.5-VL-7B-Instruct",
+          "SVG_TOKENIZER_CONFIG": "/workspace/config.yaml",
+          "ENABLE_DUMMY": "true"
+        }
+      }
+    ],
+    "env": [
+      {
+        "key": "WEIGHT_PATH",
+        "input": {
+          "name": "Weights path",
+          "type": "string",
+          "description": "Path to OmniSVG weights directory (mounted volume)",
+          "default": "/runpod-volume/OmniSVG"
+        }
+      },
+      {
+        "key": "WEIGHT_PATH_4B",
+        "input": {
+          "name": "4B weights path",
+          "type": "string",
+          "description": "Override path for OmniSVG 4B weights (folder or .bin)",
+          "default": "/runpod-volume/OmniSVG1.1_4B"
+        }
+      },
+      {
+        "key": "WEIGHT_PATH_8B",
+        "input": {
+          "name": "8B weights path",
+          "type": "string",
+          "description": "Override path for OmniSVG 8B weights (folder or .bin)",
+          "default": "/runpod-volume/OmniSVG1.1_8B"
+        }
+      },
+      {
+        "key": "CONFIG_PATH",
+        "input": {
+          "name": "Config YAML path",
+          "type": "string",
+          "description": "Path to config.yaml inside container",
+          "default": "/workspace/config.yaml"
+        }
+      },
+      {
+        "key": "QWEN_LOCAL_DIR",
+        "input": {
+          "name": "Qwen model directory or HF repo id",
+          "type": "string",
+          "description": "Fallback local path or HuggingFace repo id for Qwen models",
+          "default": "/runpod-volume/Qwen2.5-VL-3B-Instruct"
+        }
+      },
+      {
+        "key": "QWEN_MODEL_4B",
+        "input": {
+          "name": "Qwen 4B path",
+          "type": "string",
+          "description": "Local path or HF repo id for Qwen2.5-VL-3B-Instruct (4B pipeline)",
+          "default": "/runpod-volume/Qwen2.5-VL-3B-Instruct"
+        }
+      },
+      {
+        "key": "QWEN_MODEL_8B",
+        "input": {
+          "name": "Qwen 8B path",
+          "type": "string",
+          "description": "Local path or HF repo id for Qwen2.5-VL-7B-Instruct (8B pipeline)",
+          "default": "/runpod-volume/Qwen2.5-VL-7B-Instruct"
+        }
+      },
+      {
+        "key": "SVG_TOKENIZER_CONFIG",
+        "input": {
+          "name": "SVG tokenizer config",
+          "type": "string",
+          "description": "Path to SVG tokenizer config YAML",
+          "default": "/workspace/config.yaml"
+        }
+      },
+      {
+        "key": "ENABLE_DUMMY",
+        "input": {
+          "name": "Enable dummy mode",
+          "type": "boolean",
+          "description": "Return simple SVG without loading heavy models (for hub tests). Set false in production.",
+          "default": true
+        }
+      }
+    ]
+  }
+}
