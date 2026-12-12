@@ -13,7 +13,9 @@ Upstream licence: Apache-2.0, kept as brought in (LICENSE NOTICE); the worker's 
   needs the GPU. When lanGPU sets `LANGPU_VRAM_MIB` (the pool's memory), the script turns the share into the same
   fraction of the pool, read against the card's memory from `nvidia-smi` (0.4519 of a 96 GB card for 90 % of 48 GB),
   then starts the release's own entrypoint (`/opt/queue/bin/python /src/main.py`) unchanged. Without
-  `LANGPU_VRAM_MIB`, as on RunPod, nothing changes.
+  `LANGPU_VRAM_MIB`, as on RunPod, nothing changes. lanGPU rescales this share itself when the endpoint's env sets it,
+  but not yet when only the image's `ENV` does, as here; drop the script and the `ENTRYPOINT` line once lanGPU covers
+  the image's `ENV` too, or the share is scaled twice.
 - `requirements.lock` renamed to `queue-requirements.lock` (the `Dockerfile` lines that copy and install it, and the
   `.dockerignore` allow-list, follow). This file is upstream's own hash lock for the queue venv, unchanged; it only
   moves because our tools keep their lock under that name. The release already hash-locks everything it installs
