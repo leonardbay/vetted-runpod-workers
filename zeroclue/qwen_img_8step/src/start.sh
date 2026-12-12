@@ -37,7 +37,7 @@ if [ -n "${LANGPU_VRAM_MIB:-}" ]; then
         "" | *[!0-9]*) echo "worker-comfyui: could not read the GPU's memory, not fitting ComfyUI to the lanGPU pool" ;;
         *)
             if [ "${card_mib}" -gt "${LANGPU_VRAM_MIB}" ]; then
-                reserve_gb="$(awk -v c="${card_mib}" -v p="${LANGPU_VRAM_MIB}" 'BEGIN { printf "%.1f", (c - p) / 1024 }')"
+                reserve_gb="$(awk -v c="${card_mib}" -v p="${LANGPU_VRAM_MIB}" 'BEGIN { printf "%.1f", (c - p) / 1024 + 3 }')"
                 echo "worker-comfyui: lanGPU pool ${LANGPU_VRAM_MIB} MiB on a ${card_mib} MiB GPU: --reserve-vram ${reserve_gb}"
                 COMFY_POOL_ARGS=(--reserve-vram "${reserve_gb}")
             fi
