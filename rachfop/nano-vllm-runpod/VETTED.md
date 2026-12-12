@@ -1,6 +1,6 @@
 # rachfop/nano-vllm-runpod: vetted
 
-Status: broken: the worker keeps exiting at start (5 exits within 2 min of starting)
+Status: broken: the pinned build fails: ERROR: ResolutionImpossible: for help visit <url>
 
 RunPod Hub listing nano-vLLM Runpod Edition (`cmhy06ie9000002l52b0hcv0l`), release v0.4.15 = [309bd8f](https://github.com/rachfop/nano-vllm-runpod/commit/309bd8f6cb46692cb1289d34c20297d9f8ef79d7) of 2025-11-14T21:36:54Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -29,19 +29,11 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | base image | `nvidia/cuda:12.1.1-devel-ubuntu22.04@sha256:7012e535a47883527d402da998384c30b936140c05e2537158c80b8143ee7425` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
 | Python packages | requirements.lock: 138 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v0.4.15 with only the base image and apt pinned, 2026-12-12 03:00:14 ET |
-| Python | 3.10.12 (/usr/bin/python3.10) | the image |
-| PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
-| CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.1) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1763156214 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/rachfop/nano-vllm-runpod:309bd8f` `sha256:f209127a7f5aa97fa999cee4b5f89e7d406c3a6b2f60b9cdb5791e26575b397c`: 6.8 GB as zstd layers, 22.1GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-Endpoint: pool ADA_24, 50 GB container disk, workers 0 to 1, idle 5 s, 900 s to start, 900 s per job.
-
-| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
-|---|---|---|---|---|---|---|
-| qwen3_1_7b_completion | CANCELLED | a GPU of pool ADA_24 | 0 s | 0 s |  |  |
+the pinned build fails: ERROR: ResolutionImpossible: for help visit <url>
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -51,17 +43,17 @@ not run: the local run did not complete
 
 - `builder/requirements-core.txt`
 - `builder/requirements-optional.txt`
+- `builder/requirements.txt`
 - `Dockerfile`
 - `nanovllm/config.py`
 - `nanovllm/engine/model_runner.py`
 - `nanovllm/model_validator.py`
 - `.runpod/hub.json`
 
-Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `.runpod/tests.json`, `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `.runpod/tests.json`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-- model downloads without a revision (pin them where the code allows): nanovllm/config.py:29 from_pretrained(self.model_path): check by hand; nanovllm/engine/llm_engine.py:32 from_pretrained(config.tokenizer_source): check by hand
-- the worker kept exiting within 2 min of starting; the last one's log ends: data: {"line":"ERROR:__main__:Failed to initialize nano-vLLM engine: unhashable type: 'dict'","source":"container","ts":"2026-12-12T08:17:09.181698737Z"} data: {"line":"[rank0]: Traceback (most recent call last):","source":"container","ts":"2026-12-12T08:17:09.182137167Z"} data: {"line":"[rank0]: TypeError: unhashable type: 'dict'","source":"container","ts":"2026-12-12T08:17:09.182164445Z"} 
+None.
 
-<!-- vet-row: | [nano-vLLM Runpod Edition](https://console.runpod.io/hub/rachfop/nano-vllm-runpod) | [rachfop/nano-vllm-runpod](rachfop/nano-vllm-runpod/VETTED.md) | v0.4.15 (`309bd8f`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-12 | -->
+<!-- vet-row: | [nano-vLLM Runpod Edition](https://console.runpod.io/hub/rachfop/nano-vllm-runpod) | [rachfop/nano-vllm-runpod](rachfop/nano-vllm-runpod/VETTED.md) | v0.4.15 (`309bd8f`) | broken: the pinned build fails: ERROR: ResolutionImpossible: for help visit <url> | - | - | 2026-12-12 | -->
