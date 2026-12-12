@@ -8,8 +8,8 @@ RUN { [ -s /etc/ssl/certs/ca-certificates.crt ] || ! command -v apt-get >/dev/nu
 # Build arguments for this stage with sensible defaults for standalone builds
 ARG COMFYUI_VERSION=0.3.68
 ARG CUDA_VERSION_FOR_COMFY
-ARG ENABLE_PYTORCH_UPGRADE=false
-ARG PYTORCH_INDEX_URL
+ARG ENABLE_PYTORCH_UPGRADE=true
+ARG PYTORCH_INDEX_URL=https://download.pytorch.org/whl/cu128
 
 # Prevents prompts from packages asking for user input during installation
 ENV DEBIAN_FRONTEND=noninteractive
@@ -58,9 +58,9 @@ RUN uv pip install comfy-cli pip setuptools wheel
 
 # Install ComfyUI
 RUN if [ -n "${CUDA_VERSION_FOR_COMFY}" ]; then \
-      /usr/bin/yes | comfy --workspace /comfyui install --version "${COMFYUI_VERSION}" --cuda-version "${CUDA_VERSION_FOR_COMFY}" --nvidia; \
+      /usr/bin/yes | env -u PIP_CONSTRAINT -u UV_CONSTRAINT comfy --workspace /comfyui install --version "${COMFYUI_VERSION}" --cuda-version "${CUDA_VERSION_FOR_COMFY}" --nvidia; \
     else \
-      /usr/bin/yes | comfy --workspace /comfyui install --version "${COMFYUI_VERSION}" --nvidia; \
+      /usr/bin/yes | env -u PIP_CONSTRAINT -u UV_CONSTRAINT comfy --workspace /comfyui install --version "${COMFYUI_VERSION}" --nvidia; \
     fi
 
 # Upgrade PyTorch if needed (for newer CUDA versions)

@@ -15,6 +15,11 @@ Upstream licence: AGPL-3.0, kept as brought in (LICENSE); the worker's code stay
   generates 1024×1024 from a plain prompt with the model card's settings: 25 steps, CFG 4, shift 6, `res_multistep`.
   Checkpoints aren't linked into the volume (the repository's `extra_model_paths.yaml` isn't in the image), so the
   test uses the split loaders.
+- `Dockerfile`: `ENABLE_PYTORCH_UPGRADE` defaults to `true` and `PYTORCH_INDEX_URL` to PyTorch's `cu128` index, the
+  worker's own switch for a newer PyTorch: `comfy install` puts in a CUDA 12.6 build, which has no Blackwell (sm_120)
+  kernels. `comfy install` runs without the lock's constraints (`env -u PIP_CONSTRAINT -u UV_CONSTRAINT`): it installs
+  from PyTorch's `cu126` index only, which doesn't carry the locked `setuptools`, so under the lock it can't resolve
+  (`ResolutionImpossible`, 2026-12-12). The PyTorch step after it puts the locked versions back.
 - Pins: ComfyUI 0.3.68 and uv 0.9.9, the releases current at this worker's release (2025-11-14), in place of
   `latest`.
 - The RunPod step isn't run: the worker needs a network volume with the user's models, and lanGPU's RunPod twin has
