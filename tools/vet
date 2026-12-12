@@ -576,7 +576,7 @@ if git cat-file -e "$squash:$dockerfile_rel" 2>/dev/null; then
   stripped=$(sed -E 's/@sha256:[0-9a-f]{64}//' "$dockerfile" | grep -vF -e 'snapshot.ubuntu.com/ubuntu/' -e 'COPY requirements.lock /vetted/requirements.lock' \
     -e 'move the vetted lines below the step that installs it' -e 'pip install --no-cache-dir --no-deps --require-hashes' \
     -e 'else uv pip install --python' -e '/vetted/constraints.txt' -e 'Changed by vetted-runpod-workers' || true)
-  [ "$stripped" = "$(git show "$squash:$dockerfile_rel")" ] || changed_other+=$'\n'"$dockerfile_rel"
+  [ "$stripped" = "$(git show "$squash:$dockerfile_rel" | sed -E 's/@sha256:[0-9a-f]{64}//')" ] || changed_other+=$'\n'"$dockerfile_rel"
 fi
 changed_other=$(printf '%s\n' "$changed_other" | sed '/^$/d' | tr '\n' ' ')
 [ -z "$pins_only" ] || changed_other=
