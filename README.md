@@ -145,6 +145,11 @@ the release always did, or pin the drifting package to the version that was curr
 flux2's transformers 5.16.1), when the drift breaks the worker. `tools/vet` doesn't do this by itself: it could hide a
 real conflict.
 
+The same drift can pass without an error when the moved package belongs to the base image. In huchukato's ComfyUI
+workers a later `cuda-python` moves `cuda-bindings` past the base torch's exact pin, so under the lock an earlier
+install replaced torch 2.10.0+cu130 with 2.15.0. The lock check doesn't see it, since base packages aren't in the
+lock; compare torch in the run's `ref-freeze.json` and `built-freeze.json`.
+
 ## Licence
 
 Our own additions are under the MIT licence in [LICENSE](LICENSE): the tools, the `UPSTREAM` and `VETTED.md` files,
