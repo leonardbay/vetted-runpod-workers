@@ -74,7 +74,7 @@ take_twin_lock() {
     log "another RunPod step of this worktree holds a twin; waiting ($twin_lock)"
     sleep 30
   done
-  trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$API_BODY"' EXIT
+  trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$API_BODY" "$VET_STATE/active/$$"' EXIT
   trap 'exit 143' TERM INT
 }
 stop() { [ "$stop_after" = "$1" ] && { log "stopping after $1 as asked"; exit 0; } || true; }
