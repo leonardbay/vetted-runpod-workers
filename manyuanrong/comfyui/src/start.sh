@@ -59,6 +59,10 @@ COMFY_PID_FILE="/tmp/comfyui.pid"
 #   text_encoders/  vae/  diffusion_models/
 echo "kera2: Linking HF cached models..."
 HF_CACHE="/runpod-volume/huggingface-cache/hub/models--manyuanrong--kera2-models"
+if [ ! -d "$HF_CACHE" ]; then
+    echo "kera2: no RunPod Model Cache, downloading manyuanrong/kera2-models"
+    python -c "from huggingface_hub import snapshot_download; snapshot_download('manyuanrong/kera2-models', revision='6f921e6d72c5dd01b256427e68cb017758ca9685', cache_dir='/runpod-volume/huggingface-cache/hub')"
+fi
 if [ -d "$HF_CACHE" ]; then
     for snapshot in "$HF_CACHE"/snapshots/*/; do
         [ -d "$snapshot" ] || continue

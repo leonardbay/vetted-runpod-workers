@@ -15,7 +15,8 @@
 #   L4: Handler + app code    ← changes most often (fast rebuild)
 # =============================================================================
 
-FROM nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04
+FROM nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04@sha256:8aef630a54bc5c5146ae5ce68e6af5caa3df0fb690bb91544175c91f307e4356
+RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources; do [ ! -f "$f" ] || sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/20261211T161600Z/#; s#https?://(deb|security)\.debian\.org/debian-security/?#http://snapshot.debian.org/archive/debian-security/20261211T161600Z/#; s#https?://deb\.debian\.org/debian/?#http://snapshot.debian.org/archive/debian/20261211T161600Z/#' "$f"; done && { [ ! -d /etc/apt/apt.conf.d ] || echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99vetted-snapshot; }
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PIP_PREFER_BINARY=1
@@ -34,7 +35,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && ln -sf /usr/bin/python3.12 /usr/bin/python \
     && ln -sf /usr/bin/pip3 /usr/bin/pip \
     && apt-get autoremove -y && apt-get clean -y && rm -rf /var/lib/apt/lists/* \
-    && wget -qO- https://astral.sh/uv/install.sh | sh \
+    && wget -qO- https://astral.sh/uv/0.11.28/install.sh | sh \
     && ln -s /root/.local/bin/uv /usr/local/bin/uv \
     && ln -s /root/.local/bin/uvx /usr/local/bin/uvx \
     && uv venv /opt/venv
@@ -45,9 +46,9 @@ ENV PATH="/opt/venv/bin:${PATH}"
 # Layer 2: PyTorch nightly (CUDA 12.6) + ComfyUI + deps (cached — stable)
 # ===========================================================================
 RUN uv pip install pip setuptools wheel \
-    && echo "Installing PyTorch nightly for CUDA 12.6..." \
-    && uv pip install --pre torch torchvision torchaudio \
-        --index-url https://download.pytorch.org/whl/nightly/cu126 \
+    && echo "Installing PyTorch 2.13.0 for CUDA 12.9..." \
+    && uv pip install torch==2.13.0 torchvision torchaudio \
+        --index-url https://download.pytorch.org/whl/cu129 \
     && echo "Cloning ComfyUI v0.27.0..." \
     && git clone --depth 1 --branch v0.27.0 \
         https://github.com/Comfy-Org/ComfyUI.git /comfyui \
