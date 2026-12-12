@@ -206,20 +206,16 @@ repository.
 - [runpod-workers/worker-clipstral](https://github.com/runpod-workers/worker-clipstral) (`runpod-workers/worker-clipstral`)
 - [runpod-workers/worker-ollama](https://github.com/runpod-workers/worker-ollama) (`runpod-workers/worker-ollama`)
 - [runpod-workers/worker-vllm-omni](https://github.com/runpod-workers/worker-vllm-omni) (`runpod-workers/worker-vllm-omni`)
-- [samirmirani/flux-schnell-runpod](https://github.com/samirmirani/flux-schnell-runpod) (`samirmirani/flux-schnell-runpod`)
 - [sebudev/runpod-paddleocr](https://github.com/sebudev/runpod-paddleocr) (`sebudev/runpod-paddleocr`)
 - [Sharkoon1/code-complexity-llm-performance](https://github.com/Sharkoon1/code-complexity-llm-performance) (`sharkoon1/code-complexity-llm-performance`)
 - [SvenBrnn/runpod-worker-ollama](https://github.com/SvenBrnn/runpod-worker-ollama) (`svenbrnn/runpod-worker-ollama`)
 - [ujwaltheja/ImageGen](https://github.com/ujwaltheja/ImageGen) (`ujwaltheja/imagegen`)
-- [ujwaltheja/VideoGen](https://github.com/ujwaltheja/VideoGen) (`ujwaltheja/videogen`)
-- [Varshneyhars/Qwen3-ASR](https://github.com/Varshneyhars/Qwen3-ASR) (`varshneyhars/qwen3-asr`)
 - [wlsdml1114/Flux-krea_Runpod_hub](https://github.com/wlsdml1114/Flux-krea_Runpod_hub) (`wlsdml1114/flux-krea_runpod_hub`)
 - [wlsdml1114/Flux-tontext_Runpod_hub](https://github.com/wlsdml1114/Flux-tontext_Runpod_hub) (`wlsdml1114/flux-tontext_runpod_hub`)
 - [wlsdml1114/generate_video](https://github.com/wlsdml1114/generate_video) (`wlsdml1114/generate_video`)
 - [wlsdml1114/Infinitetalk_Runpod_hub](https://github.com/wlsdml1114/Infinitetalk_Runpod_hub) (`wlsdml1114/infinitetalk_runpod_hub`)
 - [wlsdml1114/qwen_image_edit](https://github.com/wlsdml1114/qwen_image_edit) (`wlsdml1114/qwen_image_edit`)
 - [wlsdml1114/upscale_interpolation_runpod_hub](https://github.com/wlsdml1114/upscale_interpolation_runpod_hub) (`wlsdml1114/upscale_interpolation_runpod_hub`)
-- [yevhenii-lebediev-quarks-tech/runpod-worker-ollama](https://github.com/yevhenii-lebediev-quarks-tech/runpod-worker-ollama) (`yevhenii-lebediev-quarks-tech/runpod-worker-ollama`)
 <!-- nolicense:end -->
 
 ## Workers not included
@@ -366,5 +362,4 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Qwen_image_edit](https://console.runpod.io/hub/wlsdml1114/qwen_image_edit) | [wlsdml1114/qwen_image_edit](wlsdml1114/qwen_image_edit/VETTED.md) | qwen_image_edit_2511_v1.1 (`d1ae8b7`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [upscale_interpolation_Runpod_hub](https://console.runpod.io/hub/wlsdml1114/upscale_interpolation_runpod_hub) | [wlsdml1114/upscale_interpolation_runpod_hub](wlsdml1114/upscale_interpolation_runpod_hub/VETTED.md) | upscale_interpolation_v1.8 (`78b79f1`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 |
 | [ComfyUI (Network Volume)](https://console.runpod.io/hub/xHaileab/comfuiStory) | [xhaileab/comfuistory](xhaileab/comfuistory/VETTED.md) | V10 (`64c9967`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-12 |
-| [Runpod Worker Ollama](https://console.runpod.io/hub/yevhenii-lebediev-quarks-tech/runpod-worker-ollama) | [yevhenii-lebediev-quarks-tech/runpod-worker-ollama](yevhenii-lebediev-quarks-tech/runpod-worker-ollama/VETTED.md) | v1.0.0-alpha.7 (`fada75a`) | broken: the listed release doesn't build: ERROR: failed to build: failed to solve: process "/bin/sh -c apt-get update --yes --quiet && DEBIAN_FRONTEND=noninteractive apt-get install --yes --quiet --no-install-recommends     software-properties-common     gpg-agent     build-essenti | - | - | 2026-12-12 |
 <!-- status:end -->
