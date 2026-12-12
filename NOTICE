@@ -1,0 +1,11 @@
+This worker (prilojject/runpod-gpt-sovits-trainer) is licensed under the MIT License.
+
+It wraps official training scripts from RVC-Boss/GPT-SoVITS (MIT License, © 2024 RVC-Boss):
+https://github.com/RVC-Boss/GPT-SoVITS
+
+The default pretrained checkpoints are downloaded at runtime from the public
+Hugging Face catalog lj1995/GPT-SoVITS and are not redistributed in this image.
+
+The example dataset in examples/datasets/tiny_en.zip is short English sentences
+synthesized with espeak-ng (GPL-3.0-or-later) for a pipeline smoke test. It is
+not a third-party recorded voice.

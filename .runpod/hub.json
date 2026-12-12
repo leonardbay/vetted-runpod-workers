@@ -1,0 +1,200 @@
+{
+  "title": "GPT-SoVITS Voice Cloning Trainer",
+  "description": "Few-shot voice cloning on RVC-Boss/GPT-SoVITS. Train GPT + SoVITS from a zip of short audio clips and a .list (or same-name .txt captions). Default is v2ProPlus (public weights, ~1.4 GiB, 24 GB). Also trains v2Pro and v5turbo (LoRA). Returns .pth + .ckpt on your Hugging Face repo, S3 bucket or network volume. Headless — no Gradio WebUI in the worker.",
+  "type": "serverless",
+  "category": "audio",
+  "iconUrl": "https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/.runpod/icon.png",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 80,
+    "gpuCount": 1,
+    "gpuIds": "ADA_24,AMPERE_24,ADA_48_PRO,AMPERE_48,-NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb,-NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+    "allowedCudaVersions": [
+      "13.4",
+      "13.3",
+      "13.2",
+      "13.1",
+      "13.0",
+      "12.9",
+      "12.8",
+      "12.7",
+      "12.6"
+    ],
+    "presets": [
+      {
+        "name": "v2ProPlus (default)",
+        "defaults": {
+          "VERSION": "v2ProPlus",
+          "PRESET": "v2proplus",
+          "SOVITS_EPOCHS": 8,
+          "GPT_EPOCHS": 15,
+          "LANGUAGE": "en"
+        }
+      },
+      {
+        "name": "v5turbo LoRA",
+        "defaults": {
+          "VERSION": "v5turbo",
+          "PRESET": "v5turbo",
+          "SOVITS_EPOCHS": 2,
+          "GPT_EPOCHS": 15,
+          "LANGUAGE": "en",
+          "LORA_RANK": 32
+        }
+      },
+      {
+        "name": "Quick test (v2ProPlus, 1+1 epoch)",
+        "defaults": {
+          "VERSION": "v2ProPlus",
+          "PRESET": "quick",
+          "SOVITS_EPOCHS": 1,
+          "GPT_EPOCHS": 1,
+          "LANGUAGE": "en"
+        }
+      }
+    ],
+    "env": [
+      {
+        "key": "VERSION",
+        "input": {
+          "name": "GPT-SoVITS version",
+          "type": "string",
+          "description": "v2ProPlus is the default (full fine-tune, public weights, ~1.4 GiB, 24 GB). v2Pro is the same stack with slightly lower VRAM. v5turbo trains SoVITS as LoRA (current SOTA inference, 4 steps). v4 is also LoRA. Override per job with input.version.",
+          "default": "v2ProPlus",
+          "advanced": false,
+          "options": [
+            {"label": "v2ProPlus (default, full fine-tune, 24 GB)", "value": "v2ProPlus"},
+            {"label": "v2Pro (full fine-tune, 24 GB)", "value": "v2Pro"},
+            {"label": "v5turbo (SoVITS LoRA, 24 GB)", "value": "v5turbo"},
+            {"label": "v4 (SoVITS LoRA)", "value": "v4"}
+          ]
+        }
+      },
+      {
+        "key": "PRESET",
+        "input": {
+          "name": "Preset",
+          "type": "string",
+          "description": "Named defaults for version and epochs. Explicit settings win.",
+          "default": "v2proplus",
+          "advanced": false,
+          "options": [
+            {"label": "v2ProPlus (SoVITS 8 / GPT 15)", "value": "v2proplus"},
+            {"label": "v5turbo LoRA (SoVITS 2 / GPT 15)", "value": "v5turbo"},
+            {"label": "Quick test (1+1 epoch)", "value": "quick"}
+          ]
+        }
+      },
+      {
+        "key": "DATASET_URL",
+        "input": {
+          "name": "Default dataset URL",
+          "type": "string",
+          "description": "https URL of a .zip/.tar.gz with wav/flac/mp3 clips and either an official .list (wav_path|speaker|language|text) or same-name .txt captions. Usually sent per job (input.dataset_url).",
+          "default": "",
+          "advanced": false
+        }
+      },
+      {
+        "key": "LANGUAGE",
+        "input": {
+          "name": "Dataset language",
+          "type": "string",
+          "description": "Language of the training captions. The trained model can still infer in zh/ja/en/ko/yue (cross-lingual).",
+          "default": "en",
+          "advanced": false,
+          "options": [
+            {"label": "English", "value": "en"},
+            {"label": "Chinese (zh)", "value": "zh"},
+            {"label": "Japanese", "value": "ja"},
+            {"label": "Korean", "value": "ko"},
+            {"label": "Cantonese (yue)", "value": "yue"}
+          ]
+        }
+      },
+      {
+        "key": "SOVITS_EPOCHS",
+        "input": {
+          "name": "SoVITS epochs",
+          "type": "number",
+          "description": "Official default is 8 for v2Pro* (max 25) and 2 for v4/v5turbo (max 16). Over-training v4/v5 often hurts the voice. Use 1 for a smoke test.",
+          "default": 8,
+          "min": 1,
+          "max": 25,
+          "advanced": false
+        }
+      },
+      {
+        "key": "GPT_EPOCHS",
+        "input": {
+          "name": "GPT epochs",
+          "type": "number",
+          "description": "Official default is 15 (max 50). Use 1 for a smoke test.",
+          "default": 15,
+          "min": 1,
+          "max": 50,
+          "advanced": false
+        }
+      },
+      {
+        "key": "TRAIN_STAGES",
+        "input": {
+          "name": "Train stages",
+          "type": "string",
+          "description": "Official WebUI order is SoVITS then GPT. 'both' runs both; 'sovits' or 'gpt' runs one stage only.",
+          "default": "both",
+          "advanced": false,
+          "options": [
+            {"label": "Both (SoVITS then GPT)", "value": "both"},
+            {"label": "SoVITS only", "value": "sovits"},
+            {"label": "GPT only", "value": "gpt"}
+          ]
+        }
+      },
+      {
+        "key": "LORA_RANK",
+        "input": {
+          "name": "SoVITS LoRA rank",
+          "type": "number",
+          "description": "Only used for v4 and v5turbo. Official default is 32.",
+          "default": 32,
+          "min": 16,
+          "max": 128,
+          "advanced": true
+        }
+      },
+      {
+        "key": "HF_OUTPUT_REPO",
+        "input": {
+          "name": "Hugging Face output repo",
+          "type": "string",
+          "description": "Optional 'user/repo' to upload the .pth + .ckpt + model card. Needs HF_TOKEN with write access.",
+          "default": "",
+          "advanced": false
+        }
+      },
+      {
+        "key": "HF_TOKEN",
+        "input": {
+          "name": "HF_TOKEN",
+          "type": "string",
+          "description": "Hugging Face token with write access, only needed for HF_OUTPUT_REPO. Pretrained weights (lj1995/GPT-SoVITS) are public and do not need a token. Use a Runpod secret: {{ RUNPOD_SECRET_hf_token }}. Never put the token in the job input.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "TRAIN_TIMEOUT_SECONDS",
+        "input": {
+          "name": "Training watchdog (s)",
+          "type": "number",
+          "description": "Kill training after this many seconds (0 = off). Keep below the endpoint execution timeout. A cold start may download ~1.4 GiB for v2ProPlus.",
+          "default": 0,
+          "min": 0,
+          "max": 86400,
+          "advanced": true
+        }
+      }
+    ]
+  }
+}

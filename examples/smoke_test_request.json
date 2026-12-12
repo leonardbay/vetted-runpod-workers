@@ -1,0 +1,13 @@
+{
+  "input": {
+    "version": "v2ProPlus",
+    "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/examples/datasets/tiny_en.zip",
+    "language": "en",
+    "speaker_name": "zxowl",
+    "train_stages": "both",
+    "sovits_epochs": 1,
+    "gpt_epochs": 1,
+    "num_samples": 0,
+    "run_name": "hub-test-gsv"
+  }
+}
