@@ -1,0 +1,21 @@
+# Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why.
+**
+!Dockerfile
+!handler.py
+!requirements.lock
+!queue-requirements.lock
+!fit-gpu-share.sh
+!inference-overlay.lock
+!assets.lock.json
+!local_model_args.json
+!scripts/
+!scripts/build_checks.py
+!scripts/bake_models.py
+!LICENSE
+!NOTICE
+!licenses/
+!licenses/**
+**/__pycache__/
+**/*.py[cod]
+UPSTREAM
+VETTED.md

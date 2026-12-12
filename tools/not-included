@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")/lib/common.sh"
+
+if [ $# -ne 2 ]; then
+  cat >&2 <<'USAGE'
+Usage: tools/not-included <folder> <reason>
+Takes a worker that doesn't work as released out of the repository: removes its folder, records it in
+not-included.tsv with <reason> (one plain, factual sentence) and the commit of our last attempt, and rebuilds the
+README lists. Commit the folder's last attempt first; tools/vet --not-included does all of this at the end of a run
+that ends broken.
+USAGE
+  exit 2
+fi
+folder=${1%/}
+reason=$(printf %s "$2" | tr '\t\n' '  ')
+cd "$ROOT"
+[ -f "$folder/UPSTREAM" ] || die "$folder has no UPSTREAM"
+[ -z "$(git status --porcelain -- "$folder")" ] || die "$folder has uncommitted changes: commit the attempt first, so it stays on record"
+
+title=$(sed -nE 's#^<!-- vet-row: \| \[(.*)\]\(https://console\.runpod\.io/hub/.*#\1#p' "$folder/VETTED.md" 2>/dev/null | head -1)
+[ -n "$title" ] || title=$(sed -nE 's/^RunPod Hub listing (.*) \(`[a-z0-9]+`\), release .*/\1/p' "$folder/VETTED.md" 2>/dev/null | head -1)
+attempt=$(git log -1 --format=%h -- "$folder")
+tsv=$ROOT/not-included.tsv
+[ -f "$tsv" ] || printf '# folder\trepo\tlisting title\tlisting id\trelease\tcommit\tour last attempt\ttried\twhy it isn'"'"'t included\n' > "$tsv"
+awk -F'\t' -v f="$folder" '$1 != f' "$tsv" > "$tsv.new"
+printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$folder" "$(upstream_get "$folder" repo)" "$(printf %s "$title" | tr '\t' ' ')" \
+  "$(upstream_get "$folder" listing)" "$(upstream_get "$folder" tag)" "$(upstream_get "$folder" commit)" "$attempt" \
+  "$(TZ=America/New_York date +%F)" "$reason" >> "$tsv.new"
+mv "$tsv.new" "$tsv"
+
+repo=$(upstream_get "$folder" repo)
+tag=$(upstream_get "$folder" tag)
+git rm -r -q "$folder"
+rm -rf "${ROOT:?}/$folder"
+rmdir "$ROOT/$(dirname "$folder")" 2>/dev/null || true
+"$TOOLS/status" >/dev/null
+git add not-included.tsv README.md
+git commit -q -m "Not included: ${repo#https://github.com/} $tag: $reason"
+log "$folder removed and listed in not-included.tsv (last attempt $attempt); committed $(git rev-parse --short HEAD)"
