@@ -56,11 +56,12 @@ def get_caption_model_processor(model_name, model_name_or_path="Salesforce/blip2
         ).to(device)
     elif model_name == "florence2":
         from transformers import AutoProcessor, AutoModelForCausalLM 
-        processor = AutoProcessor.from_pretrained("microsoft/Florence-2-base-ft", trust_remote_code=True)
+        processor = AutoProcessor.from_pretrained("microsoft/Florence-2-base-ft", revision="f6c1a25888ffc1d945ee8a1a77ac833c7303d46e", trust_remote_code=True)
         model = AutoModelForCausalLM.from_pretrained(
             model_name_or_path,
             torch_dtype=torch.float32,
             trust_remote_code=True,
+            code_revision="f6c1a25888ffc1d945ee8a1a77ac833c7303d46e",
         )
         if use_half_precision:
             # Florence builds some tensors during model construction on CPU.
