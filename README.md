@@ -156,7 +156,7 @@ repository.
 - [guilecc/redbus-runpod-worker-ollama](https://github.com/guilecc/redbus-runpod-worker-ollama) (`guilecc/redbus-runpod-worker-ollama`)
 - [jaseemuddinn/capten-apex-worker](https://github.com/jaseemuddinn/capten-apex-worker) (`jaseemuddinn/capten-apex-worker`)
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
-- [nnivvvvvvvvvvvv/ofiam](https://github.com/nnivvvvvvvvvvvv/ofiam) (`nnivvvvvvvvvvvv/ofiam`)
+- [peteratnsight/whisperx-runpod](https://github.com/peteratnsight/whisperx-runpod) (`peteratnsight/whisperx-runpod`)
 - [runpod-workers/astabrief](https://github.com/runpod-workers/astabrief) (`runpod-workers/astabrief`)
 - [runpod-workers/deep-cogito-cogito-671b-v2.1-FP8](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) (`runpod-workers/deep-cogito-cogito-671b-v2.1-fp8`)
 - [runpod-workers/worker-clipstral](https://github.com/runpod-workers/worker-clipstral) (`runpod-workers/worker-clipstral`)
@@ -181,6 +181,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [hapnan/whisperx-worker](https://github.com/hapnan/whisperx-worker) (WhisperX Worker) | v1.0.6 (`6c2dd67`) | At start-up it loads the gated Hugging Face model `pyannote/embedding`, so the worker exits before taking any job unless a Hugging Face token with access to that model is set, which the listing does not ask for. | 2026-12-11 |
 | [jords1755/VibeVoice](https://github.com/jords1755/VibeVoice) (VibeVoice) | 2 (`abf3c58`) | Its handler imports `load_model` and `tts_generate` from `vibevoice.inference`, a module that neither its requirements nor any release of the `vibevoice` package provides, so the worker stops at start-up (`No module named 'vibevoice'`). | 2026-12-11 |
 | [matthewdrulias/sglang-stream](https://github.com/matthewdrulias/sglang-stream) (SGLang StreamingLLM) | v0.1.6 (`8916498`) | On Blackwell GPUs SGLang cannot start: its kernels are compiled at start-up with the CUDA 12.4 compiler of its base image `lmsysorg/sglang:v0.4.5.post2-cu124`, which does not support that architecture (`nvcc fatal: Unsupported gpu architecture 'compute_120a'`), with the FlashInfer and the Triton attention backend alike. | 2026-12-11 |
+| [nnivvvvvvvvvvvv/ofiam](https://github.com/nnivvvvvvvvvvvv/ofiam) (OFMIA Krea2 Worker) | v1.0.5 (`5a01eb9`) | Its workflows need models and LoRAs from the author's own network volume, which aren't publicly available; its only test renders a blank 64×64 image, so nothing of its purpose can run elsewhere. | 2026-12-11 |
 <!-- notincluded:end -->
 
 ## Status
@@ -208,7 +209,6 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Reflex: classify, route and extract JSON with GGUF models on scale-to-zero GPUs](https://console.runpod.io/hub/lateos-ai/reflex) | [lateos-ai/reflex](lateos-ai/reflex/VETTED.md) | v0.2.15-runpod-hub (`0591f57`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
 | [MinerU PDF Parser](https://console.runpod.io/hub/magictutor-ai/mineru-runpod) | [magictutor-ai/mineru-runpod](magictutor-ai/mineru-runpod/VETTED.md) | v1.8.0-magitutor.3 (`ed55e52`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Fish Audio Drama 3 TTS (fish-speech api_server)](https://console.runpod.io/hub/mortedancer/fish-drama3-runpod-worker) | [mortedancer/fish-drama3-runpod-worker](mortedancer/fish-drama3-runpod-worker/VETTED.md) | v0.1.5 (`9b08dd6`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
-| [OFMIA Krea2 Worker](https://console.runpod.io/hub/nnivvvvvvvvvvvv/ofiam) | [nnivvvvvvvvvvvv/ofiam](nnivvvvvvvvvvvv/ofiam/VETTED.md) | v1.0.5 (`5a01eb9`) | broken: the local run completed, but its output fails the output check | FAILED | - | 2026-12-11 |
 | [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | local run pending: on lanGPU's 96 GB card the pool-rescaled memory share leaves vLLM no room for its KV cache; it passed on a 32 GB card before | FAILED | pending: it downloads its model at start | 2026-12-11 |
 | [vLLM - DeepCogito Cogito-671B-V2.1-FP8](https://console.runpod.io/hub/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) | [runpod-workers/deep-cogito-cogito-671b-v2.1-fp8](runpod-workers/deep-cogito-cogito-671b-v2.1-fp8/VETTED.md) | v1.0.0 (`71b36e4`) | not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built and pinned; RunPod pending: one pass at the end) | - | pending: too big for the local GPUs, one pass at the end | 2026-12-11 |
 | [Automatic1111 Stable Diffusion web UI](https://console.runpod.io/hub/runpod-workers/worker-a1111) | [runpod-workers/worker-a1111](runpod-workers/worker-a1111/VETTED.md) | 1.0.6 (`022c309`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
