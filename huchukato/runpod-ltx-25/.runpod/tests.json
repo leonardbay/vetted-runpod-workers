@@ -6,15 +6,24 @@
                 "action": "health"
             },
             "timeout": 600000
+        },
+        {
+            "name": "text_to_video_short",
+            "input": {
+                "workflow": "LTX25-I2VA-T2VA.json",
+                "prompt": "a red apple on a wooden table, soft daylight",
+                "seconds": 5,
+                "image_size": "768x512",
+                "enhance": false,
+                "upscale": false,
+                "rife": false
+            },
+            "timeout": 1800000
         }
     ],
     "config": {
         "gpuTypeId": "NVIDIA GeForce RTX 4090",
         "gpuCount": 1,
-        "allowedCudaVersions": [
-            "13.0",
-            "13.1",
-            "13.2"
-        ]
+        "minCudaVersion": "13.2"
     }
 }
