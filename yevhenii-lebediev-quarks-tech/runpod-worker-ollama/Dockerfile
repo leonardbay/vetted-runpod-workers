@@ -14,19 +14,12 @@ RUN apt-get update --yes --quiet && DEBIAN_FRONTEND=noninteractive apt-get insta
     gpg-agent \
     build-essential apt-utils \
     && apt-get install --reinstall ca-certificates \
-    && add-apt-repository --yes ppa:deadsnakes/ppa && apt update --yes --quiet \
     && DEBIAN_FRONTEND=noninteractive apt-get install --yes --quiet --no-install-recommends \
-    python3.11 \
-    python3.11-dev \
-    python3.11-distutils \
-    python3.11-lib2to3 \
-    python3.11-gdbm \
-    python3.11-tk \
     curl \
     pip && \
     ln -s /usr/bin/python3 /usr/bin/python && \
     pip install --upgrade pip && \
-    pip install uv && \
+    pip install uv==0.7.8 && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
