@@ -1,6 +1,6 @@
 # rachfop/nano-vllm-runpod: vetted
 
-Status: broken: the worker keeps exiting at start (5 exits within 2 min of starting)
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing nano-vLLM Runpod Edition (`cmhy06ie9000002l52b0hcv0l`), release v0.4.15 = [309bd8f](https://github.com/rachfop/nano-vllm-runpod/commit/309bd8f6cb46692cb1289d34c20297d9f8ef79d7) of 2025-11-14T21:36:54Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -35,7 +35,7 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.1) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1763156214 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/rachfop/nano-vllm-runpod:309bd8f` `sha256:7b93fec6a3c39b44f6620f226db7d15c05a9e0eb47c5e61883705b708a935703`: 6.8 GB as zstd layers, 22.1GB unpacked with its layers | tools/vet |
+| image | `vetted/rachfop/nano-vllm-runpod:309bd8f` `sha256:29c241e4162f578b4f0eeceb9cc8e33514d390c71e367fd499439ad3bded02d3`: 6.8 GB as zstd layers, 22.1GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -43,11 +43,11 @@ Endpoint: pool ADA_24, 50 GB container disk, workers 0 to 1, idle 5 s, 900 s to 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| qwen3_1_7b_completion | CANCELLED | a GPU of pool ADA_24 | 0 s | 0 s |  |  |
+| qwen3_1_7b_completion | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 37.6 s | 3.3 s | 4.9 GB | [{"finish_reason": "stop", "model": "Qwen/Qwen3-1.7B", "text": "{'text': ': I need to find the number of ways to arrange the letters of the word \"MATHS\" so that the letters M and S are not adjacent to', 'token_ids': [25, 358, 1184, 311, 1477, 279, 1372, 315, 5510,… (322 chars)"}] |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
@@ -57,6 +57,7 @@ not run: the local run did not complete
 - `Dockerfile`
 - `nanovllm/config.py`
 - `nanovllm/engine/model_runner.py`
+- `nanovllm/layers/attention.py`
 - `nanovllm/model_validator.py`
 - `.runpod/hub.json`
 
@@ -65,6 +66,5 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 ## Open points
 
 - model downloads without a revision (pin them where the code allows): nanovllm/config.py:29 from_pretrained(self.model_path): check by hand; nanovllm/engine/llm_engine.py:32 from_pretrained(config.tokenizer_source): check by hand
-- the worker kept exiting within 2 min of starting; the last one's log ends: data: {"line":"[rank0]: Traceback (most recent call last):","source":"container","ts":"2026-12-12T08:39:57.579274397Z"} data: {"line":"[rank0]: triton.compiler.errors.CompilationError: at 9:23:","source":"container","ts":"2026-12-12T08:39:57.579378622Z"} data: {"line":"[rank0]: NameError(\"Cannot access global variable HAS_TRITON from within @jit'ed function. Triton kernels can only access global 
 
-<!-- vet-row: | [nano-vLLM Runpod Edition](https://console.runpod.io/hub/rachfop/nano-vllm-runpod) | [rachfop/nano-vllm-runpod](rachfop/nano-vllm-runpod/VETTED.md) | v0.4.15 (`309bd8f`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-12 | -->
+<!-- vet-row: | [nano-vLLM Runpod Edition](https://console.runpod.io/hub/rachfop/nano-vllm-runpod) | [rachfop/nano-vllm-runpod](rachfop/nano-vllm-runpod/VETTED.md) | v0.4.15 (`309bd8f`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
