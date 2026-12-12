@@ -1,6 +1,6 @@
 # xHaileab/comfuiStory: vetted
 
-Status: broken: the worker keeps exiting at start (5 exits within 2 min of starting)
+Status: broken: the local run of tests.json failed
 
 RunPod Hub listing ComfyUI (Network Volume) (`cmhyix55v000002l7bqi295ll`), release V10 = [64c9967](https://github.com/xHaileab/comfuiStory/commit/64c99670b7d39f10d06f5bb1ed818bcad6d7231c) of 2025-11-14T21:13:24Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -42,7 +42,7 @@ Upstream licence: AGPL-3.0, kept as brought in (LICENSE); the worker's code stay
 | PyTorch | 2.11.0+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.6) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1763154804 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/xhaileab/comfuistory:64c9967` `sha256:38e42903f48b6130b56095e5670da38b1635fa28adac29098d563afeb8a4c28c`: 12.5 GB as zstd layers, 39.1GB unpacked with its layers | tools/vet |
+| image | `vetted/xhaileab/comfuistory:64c9967` `sha256:aa2e76eccf29e176b200a10804d53007884f2961fc776674afd3983a6a131e9f`: 12.5 GB as zstd layers, 39.1GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -50,8 +50,8 @@ Endpoint: pool LANGPU_24, 10 GB container disk, workers 0 to 1, idle 5 s, 900 s 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| minimal_start_test | CANCELLED | a GPU of pool LANGPU_24 | 0 s | 0 s |  |  |
-| lumina2_txt2img_from_volume | CANCELLED | a GPU of pool LANGPU_24 | 0 s | 0 s |  |  |
+| minimal_start_test | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 597.1 s | 10 s | 0.5 GB | Cannot execute because node Note does not exist.. Raw response: {"error": {"type": "invalid_prompt", "message": "Cannot execute because node Note does not exist.", "details": "Node ID '#1'", "extra_info": {}}, "node_errors": {}} |
+| lumina2_txt2img_from_volume | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 606 s | 10.3 s | 13.3 GB | {"images": [{"filename": "vetted_00001_.png", "type": "base64", "data": "<png 1024x1024, 1169 KB>"}]} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -68,6 +68,6 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 ## Open points
 
 - the CUDA floor rises from 12.6, the lowest CUDA version the release allows, to 12.8
-- the worker kept exiting within 2 min of starting; the last one's log ends: data: {"line":"{\"requestId\": null, \"message\": \"Fitness check failed: _disk_check | RuntimeError: Insufficient disk space: 332.52GB free (9.1%), 10.0% required\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T17:45:11.774266169Z"} data: {"line":"{\"requestId\": null, \"message\": \"Traceback: Traceback (most recent call last):\\n  File \\\"/opt/venv/lib/python3.12/site-packages/
+- the local run of minimal_start_test ended FAILED; the worker's log ends: data: {"line":"ValueError: Cannot execute because node Note does not exist.. Raw response: {\"error\": {\"type\": \"invalid_prompt\", \"message\": \"Cannot execute because node Note does not exist.\", \"details\": \"Node ID '#1'\", \"extra_info\": {}}, \"node_errors\": {}}","source":"container","ts":"2026-12-12T18:45:57.864603754Z"} data: {"line":"{\"requestId\": \"d20514d0-b1de-4aaf-b502-58ba3a94
 
-<!-- vet-row: | [ComfyUI (Network Volume)](https://console.runpod.io/hub/xHaileab/comfuiStory) | [xhaileab/comfuistory](xhaileab/comfuistory/VETTED.md) | V10 (`64c9967`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-12 | -->
+<!-- vet-row: | [ComfyUI (Network Volume)](https://console.runpod.io/hub/xHaileab/comfuiStory) | [xhaileab/comfuistory](xhaileab/comfuistory/VETTED.md) | V10 (`64c9967`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 | -->
