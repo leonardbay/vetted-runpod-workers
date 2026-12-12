@@ -10,6 +10,8 @@ Vets one RunPod Hub listing end to end: brings in the listed commit, pins it, bu
 editing the folder: it continues from what is already there.
 
   --no-runpod            skip the RunPod step
+  --runpod-not-run WHY   leave out the RunPod step for good: RunPod "not run: WHY"; the registry tag goes
+  --volume ID            attach the lanGPU network volume ID to the endpoint, mounted at /runpod-volume
   --runpod-pending WHY   skip the RunPod step for now: status "local OK, RunPod pending: WHY"; the registry tag stays,
                          the endpoint goes
   --runpod-only          the RunPod step of a "local OK, RunPod pending" folder, from its registry tag: no build, no
@@ -29,10 +31,12 @@ EOF
 
 [ $# -ge 1 ] || usage
 listing=$1; shift
-no_runpod= runpod_pending= not_included= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only= runpod_only=
+no_runpod= runpod_pending= not_included= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only= runpod_only= runpod_not_run= volume=
 while [ $# -gt 0 ]; do
   case $1 in
     --no-runpod) no_runpod=1 ;;
+    --runpod-not-run) runpod_not_run=$2; shift ;;
+    --volume) volume=$2; shift ;;
     --runpod-only) runpod_only=1 ;;
     --runpod-pending) runpod_pending=$2; shift ;;
     --pins-only) pins_only=1 ;;
@@ -540,10 +544,11 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
   test_env='{}'
   [ ! -f "$tests" ] || test_env=$(cat "$tests" | jqc -c '[.config.env[]? | select(.value != null and .value != "") | {(.key): (.value | tostring)}] | add // {}')
   jqc -n -c --arg name "$ep_name" --arg image "$pull_ref" --argjson disk "$disk" --argjson env "$env_json" --argjson tenv "$test_env" \
-    --arg pool "$pool" --argjson count "$count" --argjson excl "$excluded" --arg floor "$floor" --argjson init "$init_s" --argjson jobms "$job_ms" \
+    --arg pool "$pool" --argjson count "$count" --argjson excl "$excluded" --arg floor "$floor" --argjson init "$init_s" --argjson jobms "$job_ms" --arg volume "$volume" \
     '{name: $name, image: $image, disk: $disk, env: ($env + $tenv + {RUNPOD_MIN_DISK_PERCENT: "1"}),
       gpu: ({pools: [$pool], count: $count, excludedTypes: $excl} + (if $floor != "" then {minCudaVersion: $floor, allowedCudaVersions: []} else {} end)),
-      workers: {min: 0, max: 1, idleTimeout: 5, initTimeout: $init}, timeout: $jobms}' > "$run_dir/endpoint-body.json"
+      workers: {min: 0, max: 1, idleTimeout: 5, initTimeout: $init}, timeout: $jobms}
+      + (if $volume != "" then {networkVolumes: [$volume]} else {} end)' > "$run_dir/endpoint-body.json"
   if [ -n "$endpoint_id" ]; then
     api PATCH "/v2/serverless/$endpoint_id" "$run_dir/endpoint-body.json"
   else
@@ -596,6 +601,8 @@ runpod_state= runpod_detail= runpod_rows=() runpod_pool=$pool
 if [ -n "$local_ok" ]; then
   if [ -n "$no_runpod" ]; then
     runpod_state="skipped (--no-runpod)"
+  elif [ -n "$runpod_not_run" ]; then
+    runpod_state="not run: $runpod_not_run"
   elif [ -n "$runpod_pending" ]; then
     runpod_state="pending: $runpod_pending"
   elif [ -f "$capped_marker" ]; then
