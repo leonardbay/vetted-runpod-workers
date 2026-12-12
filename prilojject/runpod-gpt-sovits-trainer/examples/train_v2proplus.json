@@ -1,0 +1,11 @@
+{
+  "input": {
+    "version": "v2ProPlus",
+    "dataset_url": "https://example.com/voice.zip",
+    "language": "en",
+    "speaker_name": "zxowl",
+    "sovits_epochs": 8,
+    "gpt_epochs": 15,
+    "hf_repo_id": "your-name/zxowl-gsv-v2proplus"
+  }
+}

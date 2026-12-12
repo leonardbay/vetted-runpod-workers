@@ -1,0 +1,35 @@
+# GPT-SoVITS Voice Cloning Trainer for Runpod Serverless
+
+> A Runpod Hub Serverless worker that trains few-shot GPT-SoVITS voices (GPT + SoVITS). Default is v2ProPlus (public weights, ~1.4 GiB, 24 GB). Also trains v2Pro and v5turbo (SoVITS LoRA). Send a dataset URL; get a .pth and a .ckpt on a Hugging Face repo, S3 bucket or network volume. Headless — no Gradio WebUI. This is a training worker, not Kokoro TTS (inference-only).
+
+Use this file to decide what to read next. Prefer the raw Markdown links. Deploy from the Runpod Hub (the console URL is live only after moderation): https://console.runpod.io/hub/prilojject/runpod-gpt-sovits-trainer
+
+Job input (defaults shown): version=v2ProPlus, dataset_url, language=en, speaker_name, train_stages=both, sovits_epochs=8 (2 for v5turbo/v4), gpt_epochs=15, num_samples=0, dry_run=false. Dataset zip uses official .list (wav_path|speaker|language|text) or same-name .txt captions. Captions must already be in the zip (no ASR in v1). Weights are not baked into the image. Use async POST /run and raise policy.executionTimeout. Attach a network volume or set hf_repo_id + HF_TOKEN (or upload_url / BUCKET_*) so the weights survive the worker.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/README.md): Full human and agent documentation — versions, dataset format, FAQ, difference from Kokoro
+- [AGENTS.md](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/AGENTS.md): Instructions for coding agents working in this repository (tests, pinned SHA, paid GPU jobs)
+- [OpenAPI spec](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/openapi.yaml): Machine-readable request and response schema
+- [Hub metadata](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/.runpod/hub.json): Runpod Hub title, GPU pools, configuration
+- [Hub tests](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/.runpod/tests.json): Official Hub test case (v2ProPlus, 1+1 epoch)
+- [NOTICE](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/NOTICE): Third-party licenses, including RVC-Boss/GPT-SoVITS
+- [LICENSE](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/LICENSE): MIT license for the worker code
+
+## Examples
+
+- [Smoke test request](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/examples/smoke_test_request.json)
+- [v2ProPlus training request](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/examples/train_v2proplus.json)
+- [v5turbo LoRA request](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/examples/train_v5turbo.json)
+- [Dry run](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/examples/dry_run.json)
+- [Tiny English dataset](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/examples/datasets/tiny_en.zip)
+
+## Optional
+
+- [Project page](https://prilojject.github.io/runpod-gpt-sovits-trainer/): Landing page (GitHub Pages), also serves this file at /llms.txt
+- [Citation file](https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/CITATION.cff): Citation metadata
+- [GitHub repository](https://github.com/prilojject/runpod-gpt-sovits-trainer): Source, issues, releases
+- [Runpod Hub listing](https://console.runpod.io/hub/prilojject/runpod-gpt-sovits-trainer): One-click deploy (available after Hub review)
+- [Upstream GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS): Official training scripts and WebUI
+- [Pretrained weights](https://huggingface.co/lj1995/GPT-SoVITS): Public catalog, no token required
+- [Runpod pricing](https://www.runpod.io/pricing): Current Serverless and Pod GPU rates

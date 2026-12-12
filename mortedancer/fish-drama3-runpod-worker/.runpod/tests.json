@@ -1,0 +1,46 @@
+{
+  "tests": [
+    {
+      "name": "download_weights",
+      "input": {
+        "action": "download_weights"
+      },
+      "timeout": 3600000
+    },
+    {
+      "name": "tts_default_voice_sample_01",
+      "input": {
+        "text": "[спокойно, тепло] Привет! Это проверка голоса Drama 3.",
+        "format": "wav"
+      },
+      "timeout": 900000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA L40S",
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "DEVICE",
+        "value": "cuda:0"
+      },
+      {
+        "key": "MAX_TEXT_LENGTH",
+        "value": "3000"
+      },
+      {
+        "key": "WARMUP_ON_START",
+        "value": "0"
+      },
+      {
+        "key": "RUNPOD_VOLUME_PATH",
+        "value": "/tmp"
+      },
+      {
+        "key": "WEIGHTS_DIR",
+        "value": "/tmp/checkpoints/drama-3"
+      }
+    ],
+    "minCudaVersion": "12.9"
+  }
+}
