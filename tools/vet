@@ -157,6 +157,7 @@ notes=()
 [ -z "$tag_unusable" ] || notes+=("lanGPU can't build this release from its tag $tag; this folder is the commit RunPod built, and lanGPU's Hub Get builds it only with this folder set as the listing's source (lanGPU: $(printf %s "$tag_unusable" | public))")
 
 # --- pins: base images by digest, apt by snapshot
+if [ -z "$runpod_only" ]; then
 py rewrite.py refs "$dockerfile" > "$run_dir/refs.json"
 digests='{}'
 while IFS=$'\t' read -r ref; do
@@ -178,6 +179,7 @@ fi
 existing_snapshot=$(grep -o 'snapshot.ubuntu.com/ubuntu/[0-9TZ]*' "$dockerfile" | head -1 | sed 's#.*/##') || true
 [ -n "$existing_snapshot" ] && snapshot=$existing_snapshot
 py rewrite.py snapshot "$dockerfile" "$snapshot" > "$run_dir/snapshot.json"
+fi
 stop pin
 
 # --- not runnable here?
