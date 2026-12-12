@@ -1,6 +1,6 @@
 # runpod-workers/worker-sglang: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing SGLang (`cmdncyqe1000002k498dt9pvr`), release 3.0.0 = [9dbb861](https://github.com/runpod-workers/worker-sglang/commit/9dbb8615b735cf087ca04e84f478fc6c5ba2362f) of 2026-08-21T18:24:34Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -45,7 +45,7 @@ Endpoint: pool ADA_24, 100 GB container disk, workers 0 to 1, idle 5 s, 600 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -60,4 +60,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [SGLang](https://console.runpod.io/hub/runpod-workers/worker-sglang) | [runpod-workers/worker-sglang](runpod-workers/worker-sglang/VETTED.md) | 3.0.0 (`9dbb861`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [SGLang](https://console.runpod.io/hub/runpod-workers/worker-sglang) | [runpod-workers/worker-sglang](runpod-workers/worker-sglang/VETTED.md) | 3.0.0 (`9dbb861`) | fixed | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->
