@@ -1,6 +1,6 @@
 # runpod-workers/worker-vllm: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing vLLM (`cm8h09d9n000008jvh2rqdsmb`), release v2.32.2 = [61e9ee7](https://github.com/runpod-workers/worker-vllm/commit/61e9ee75dbd116e026f43b97fe42d29b6bc7147b) of 2026-12-01T17:25:13Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -38,7 +38,12 @@ Endpoint: pool ADA_80_PRO, 150 GB container disk, workers 0 to 1, idle 5 s, 600 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| basic_inference_test | COMPLETED | RunPod ADA_80_PRO | 0 s | 868.3 s |  | [{"created": 1797097883, "ec_transfer_params": null, "id": "cmpl-85c9b9bd9b0ff0c4", "kv_transfer_params": null, "metrics": null, "model": "HuggingFaceTB/SmolLM2-135M-Instruct", "object": "text_completion", "service_tier": null, "system_fingerprint": "vllm-0.34.0-c7403d11", "choices": [{"finish_reason": "length", "index": 0, "logprobs": null, "prompt_logprobs": null, "prompt_token_ids": null, "routed_experts": null, "stop_reason": null, "text": "\nAI is an example of constructive design.\nAI is more accurate.\n", "token_ids": null, "weight_versions": null}], "usage": {"completion_tokens": 16, "completion_tokens_details": null, "prompt_tokens": 8, "total_tokens": 24}}] |
+| openai_messages_test | COMPLETED | RunPod ADA_80_PRO | 0 s | 1 s |  | [{"created": 1797097885, "ec_transfer_params": null, "id": "chatcmpl-aa755a9f7b9020fc", "kv_transfer_params": null, "metrics": null, "model": "HuggingFaceTB/SmolLM2-135M-Instruct", "object": "chat.completion", "prompt_logprobs": null, "prompt_text": null, "prompt_token_ids": null, "service_tier": null, "system_fingerprint": "vllm-0.34.0-c7403d11", "choices": [{"finish_reason": "stop", "index": 0, "logprobs": null, "routed_experts": null, "stop_reason": null, "token_ids": null, "weight_versions": null, "message": {"audio": null, "function_call": null, "reasoning": null, "refusal": null, "role": "assistant", "content": "A neural network is a type of machine learning model inspired by the human |
 
 ## Files changed from upstream
 
@@ -52,4 +57,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [vLLM](https://console.runpod.io/hub/runpod-workers/worker-vllm) | [runpod-workers/worker-vllm](runpod-workers/worker-vllm/VETTED.md) | v2.32.2 (`61e9ee7`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [vLLM](https://console.runpod.io/hub/runpod-workers/worker-vllm) | [runpod-workers/worker-vllm](runpod-workers/worker-vllm/VETTED.md) | v2.32.2 (`61e9ee7`) | works as-is | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 | -->
