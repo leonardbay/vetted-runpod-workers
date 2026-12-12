@@ -23,8 +23,8 @@ RUN [ -x /usr/bin/python3 ] || { echo "vetted: /usr/bin/python3 is not installed
 ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN python3 -m pip install --no-cache-dir --upgrade pip
 RUN python3 -m pip install --no-cache-dir \
-    --index-url https://download.pytorch.org/whl/cu121 \
-    torch==2.3.1 torchvision==0.18.1 torchaudio==2.3.1
+    --index-url https://download.pytorch.org/whl/cu128 \
+    torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1
 
 # Then install the rest
 COPY requirements.txt /requirements.txt
