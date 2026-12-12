@@ -14,8 +14,9 @@ A worker folder is vetted when all of this holds and its `VETTED.md` says so:
   changes stay mergeable.
 - **Every reference pinned.**
   - Base images by digest (`FROM image:tag@sha256:…`), the tag kept for reading.
-  - apt on Ubuntu reads `snapshot.ubuntu.com` at one moment, so `apt-get install`/`upgrade` resolve the same on every
-    build.
+  - apt reads `snapshot.ubuntu.com` (Ubuntu) or `snapshot.debian.org` (Debian) at one moment, so
+    `apt-get install`/`upgrade` resolve the same on every build. Other system package managers (apk, dnf, …) are
+    not pinned, and `VETTED.md` says so.
   - Every Python package the build installs, transitive ones included, is in `requirements.lock` with sha256 hashes and
     installed with `pip install --require-hashes --no-deps` before the worker's own install lines. Those lines stay as
     upstream wrote them; `PIP_CONSTRAINT`/`UV_CONSTRAINT` hold them to the locked versions, and the built image is
@@ -63,6 +64,7 @@ The tools take everything about your lanGPU from the environment and write none 
 | `VET_BUILD_CPUS`, `VET_CPUS` | no | CPUs for the BuildKit builder (8) and for helper containers (4) |
 | `VET_BUILD_CACHE_GB`, `VET_MAX_BUILD_GB` | no | BuildKit cache kept (300), largest container disk still built (400) |
 | `VET_RUN_DEADLINE_MIN`, `VET_PREPARE_DEADLINE_MIN` | no | how long jobs (120) and Make available (300) may take |
+| `VET_APT_SNAPSHOT` | no | the moment (`YYYYMMDDTHHMMSSZ`) apt reads the Ubuntu or Debian snapshot archive at, for workers not pinned yet (default: the build time of `--freeze-from`, else now). People vetting at once should share one: the archives answer slowly for a file nobody fetched at that moment yet |
 
 Run records hold this install's endpoint ids, job ids and RunPod costs; they stay outside the repository.
 
@@ -97,7 +99,8 @@ tools/vet <listing-id>
    in quoted errors and logs replaced) and the worker's row below, the run record to `VET_RUNS`, and commits;
 8. deletes the endpoint with its RunPod twin, the registry tag and the local image, unless the folder is in
    `VET_KEEP`; when the RunPod step is pending or Make available failed, the registry tag stays, so the RunPod step
-   can be done later.
+   can be done later. Earlier builds of the same listing left dangling in the image store go too (their build time
+   is the upstream commit's, which identifies them).
 
 When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
 folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet keeps that section), and run
@@ -149,6 +152,8 @@ repository.
 - [Eximius-Labs/ember](https://github.com/Eximius-Labs/ember) (`eximius-labs/ember`)
 - [Eximius-Labs/tremor-g1](https://github.com/Eximius-Labs/tremor-g1) (`eximius-labs/tremor-g1`)
 - [Eximius-Labs/tremor](https://github.com/Eximius-Labs/tremor) (`eximius-labs/tremor`)
+- [guilecc/redbus-runpod-worker-ollama](https://github.com/guilecc/redbus-runpod-worker-ollama) (`guilecc/redbus-runpod-worker-ollama`)
+- [jaseemuddinn/capten-apex-worker](https://github.com/jaseemuddinn/capten-apex-worker) (`jaseemuddinn/capten-apex-worker`)
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
 - [runpod-workers/astabrief](https://github.com/runpod-workers/astabrief) (`runpod-workers/astabrief`)
 - [runpod-workers/deep-cogito-cogito-671b-v2.1-FP8](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) (`runpod-workers/deep-cogito-cogito-671b-v2.1-fp8`)
@@ -168,8 +173,11 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 |---|---|---|---|
 | [averystormknight-hue/Wan22-t2v-runpod](https://github.com/averystormknight-hue/Wan22-t2v-runpod) (Wan2.2 TI2V Serverless) | v0.1.4 (`81fc204`) | Its workflow uses the ComfyUI node `WanVideoEnhancedBlockSwap`, which the ComfyUI-WanVideoWrapper version it installs (`bf1d77f`) doesn't have, so ComfyUI rejects the workflow. | 2026-12-11 |
 | [fortumblr007/generate_video](https://github.com/fortumblr007/generate_video) (Wan2.2 + 4step LoRA) | generate_video_ksampler_v1.19 (`e3dcddc`) | Four of the LoRA files it downloads come from Hugging Face repositories that are now disabled (HTTP 401), including the one its own test uses. | 2026-12-11 |
+| [gelo6320/tribe-runpod](https://github.com/gelo6320/tribe-runpod) (TRIBE v2 — Brain-Encoding Video Scoring) | v0.1.2 (`6cd859a`) | Its GitHub repository is no longer public (HTTP 404 on 2026-12-11), so the release RunPod lists can't be brought in. | 2026-12-11 |
 | [gfratmct/runpod-wan2.1-video-generation](https://github.com/gfratmct/runpod-wan2.1-video-generation) (Runpod Wan2.1 Video Generation) | v1.0.1-alpha (`6389406`) | It uploads every video to a Supabase project and fails the job when none is configured, and its tests carry placeholder credentials, so it can't complete a job without the author's own storage. | 2026-12-11 |
 | [hamonj555/porco-di-d](https://github.com/hamonj555/porco-di-d) (Mocky Standard Effects) | 1.0.3 (`b237df5`) | Its only test runs a placeholder effect that returns the input unchanged, a 759-byte MP4 with no video stream, so there is no output to check. | 2026-12-11 |
+| [hapnan/whisperx-worker](https://github.com/hapnan/whisperx-worker) (WhisperX Worker) | v1.0.6 (`6c2dd67`) | At start-up it loads the gated Hugging Face model `pyannote/embedding`, so the worker exits before taking any job unless a Hugging Face token with access to that model is set, which the listing does not ask for. | 2026-12-11 |
+| [jords1755/VibeVoice](https://github.com/jords1755/VibeVoice) (VibeVoice) | 2 (`abf3c58`) | Its handler imports `load_model` and `tts_generate` from `vibevoice.inference`, a module that neither its requirements nor any release of the `vibevoice` package provides, so the worker stops at start-up (`No module named 'vibevoice'`). | 2026-12-11 |
 <!-- notincluded:end -->
 
 ## Status
@@ -185,12 +193,17 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [GLM-OCR Serverless](https://console.runpod.io/hub/ChStark/glm-ocr-runpod) | [chstark/glm-ocr-runpod](chstark/glm-ocr-runpod/VETTED.md) | v2.0.1 (`1194451`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [APISR and Real-CUGAN 4x Anime Upscaler](https://console.runpod.io/hub/Clication/runpod-serverless-apisr-upscaler) | [clication/runpod-serverless-apisr-upscaler](clication/runpod-serverless-apisr-upscaler/VETTED.md) | 0.0.8 (`d9ddd6e`) | works as-is | COMPLETED 9/9 | COMPLETED 9/9 | 2026-12-11 |
 | [voxcpm Runpod](https://console.runpod.io/hub/earetaurus/runpod-voxcpm) | [earetaurus/runpod-voxcpm](earetaurus/runpod-voxcpm/VETTED.md) | v1.3c (`7bc3564`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
-| [Sana 0.6B Text-to-Image](https://console.runpod.io/hub/ELABS-AI/sana-runpod-worker) | [elabs-ai/sana-runpod-worker](elabs-ai/sana-runpod-worker/VETTED.md) | v1.0.3 (`15a568d`) | local OK, RunPod pending: Docker Hub API down | COMPLETED 2/2 | pending: Docker Hub API down | 2026-12-11 |
-| [Ember — thermal embedding](https://console.runpod.io/hub/Eximius-Labs/ember) | [eximius-labs/ember](eximius-labs/ember/VETTED.md) | v0.1.1 (`159bd50`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
-| [Tremor — motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor) | [eximius-labs/tremor](eximius-labs/tremor/VETTED.md) | v0.1.0 (`fb7249f`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
-| [Tremor-G1 — Unitree G1 motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor-g1) | [eximius-labs/tremor-g1](eximius-labs/tremor-g1/VETTED.md) | v0.1.0 (`480cf42`) | local OK, RunPod pending: Docker Hub API down; it downloads its model at start | COMPLETED 2/2 | pending: Docker Hub API down; it downloads its model at start | 2026-12-11 |
+| [Sana 0.6B Text-to-Image](https://console.runpod.io/hub/ELABS-AI/sana-runpod-worker) | [elabs-ai/sana-runpod-worker](elabs-ai/sana-runpod-worker/VETTED.md) | v1.0.3 (`15a568d`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
+| [Ember — thermal embedding](https://console.runpod.io/hub/Eximius-Labs/ember) | [eximius-labs/ember](eximius-labs/ember/VETTED.md) | v0.1.1 (`159bd50`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
+| [Tremor — motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor) | [eximius-labs/tremor](eximius-labs/tremor/VETTED.md) | v0.1.0 (`fb7249f`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
+| [Tremor-G1 — Unitree G1 motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor-g1) | [eximius-labs/tremor-g1](eximius-labs/tremor-g1/VETTED.md) | v0.1.0 (`480cf42`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
+| [Redbus RunPod Worker Ollama](https://console.runpod.io/hub/guilecc/redbus-runpod-worker-ollama) | [guilecc/redbus-runpod-worker-ollama](guilecc/redbus-runpod-worker-ollama/VETTED.md) | v1.0.0 (`c3d7886`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
+| [Faster Whisper](https://console.runpod.io/hub/imuttley/worker-faster_whisper) | [imuttley/worker-faster_whisper](imuttley/worker-faster_whisper/VETTED.md) | latest (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Capten Apex Worker](https://console.runpod.io/hub/jaseemuddinn/capten-apex-worker) | [jaseemuddinn/capten-apex-worker](jaseemuddinn/capten-apex-worker/VETTED.md) | v1.0.24 (`29731bc`) | works as-is | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
 | [Qwen-Image-2.1](https://console.runpod.io/hub/kodxana/qwen-image-2.1-worker) | [kodxana/qwen-image-2.1-worker](kodxana/qwen-image-2.1-worker/VETTED.md) | v.0.0.1 (`164c9cd`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Reflex: classify, route and extract JSON with GGUF models on scale-to-zero GPUs](https://console.runpod.io/hub/lateos-ai/reflex) | [lateos-ai/reflex](lateos-ai/reflex/VETTED.md) | v0.2.15-runpod-hub (`0591f57`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
+| [MinerU PDF Parser](https://console.runpod.io/hub/magictutor-ai/mineru-runpod) | [magictutor-ai/mineru-runpod](magictutor-ai/mineru-runpod/VETTED.md) | v1.8.0-magitutor.3 (`ed55e52`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | local run pending: on lanGPU's 96 GB card the pool-rescaled memory share leaves vLLM no room for its KV cache; it passed on a 32 GB card before | FAILED | pending: it downloads its model at start | 2026-12-11 |
 | [vLLM - DeepCogito Cogito-671B-V2.1-FP8](https://console.runpod.io/hub/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) | [runpod-workers/deep-cogito-cogito-671b-v2.1-fp8](runpod-workers/deep-cogito-cogito-671b-v2.1-fp8/VETTED.md) | v1.0.0 (`71b36e4`) | not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built and pinned; RunPod pending: one pass at the end) | - | pending: too big for the local GPUs, one pass at the end | 2026-12-11 |
 | [Automatic1111 Stable Diffusion web UI](https://console.runpod.io/hub/runpod-workers/worker-a1111) | [runpod-workers/worker-a1111](runpod-workers/worker-a1111/VETTED.md) | 1.0.6 (`022c309`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |

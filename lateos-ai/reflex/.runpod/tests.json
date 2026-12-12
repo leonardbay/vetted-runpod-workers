@@ -1,0 +1,42 @@
+{
+  "tests": [
+    {
+      "name": "smoke-chat-completion",
+      "input": {
+        "messages": [{"role": "user", "content": "Say hello in exactly three words."}],
+        "max_tokens": 16
+      },
+      "timeout": 120000
+    },
+    {
+      "name": "smoke-chat-completion-stream",
+      "input": {
+        "messages": [{"role": "user", "content": "Say hello in exactly three words."}],
+        "max_tokens": 16,
+        "stream": true
+      },
+      "timeout": 120000
+    },
+    {
+      "name": "smoke-classify",
+      "input": {
+        "prompt": "Review: The battery died after two days. Sentiment:",
+        "labels": [" positive", " negative"]
+      },
+      "timeout": 120000
+    },
+    {
+      "name": "smoke-classify-routing",
+      "input": {
+        "prompt": "I was charged twice for my subscription this month. Department:",
+        "labels": [" billing", " tech_support", " sales", " legal"]
+      },
+      "timeout": 120000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "minCudaVersion": "12.4"
+  }
+}
