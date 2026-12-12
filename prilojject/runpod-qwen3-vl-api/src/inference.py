@@ -126,6 +126,18 @@ def engine_key(cfg) -> tuple:
     )
 
 
+def _gpu_share_for_pool(share: float) -> float:
+    pool_mib = os.environ.get("LANGPU_VRAM_MIB")
+    if not pool_mib:
+        return share
+    import torch
+
+    card_mib = torch.cuda.get_device_properties(0).total_memory / 2**20
+    fitted = min(share, share * int(pool_mib) / card_mib)
+    log.info("gpu_memory_utilization %.4f: %s of the %s MiB pool on a %.0f MiB card", fitted, share, pool_mib, card_mib)
+    return fitted
+
+
 class VLLMEngine:
     """Thin wrapper around vLLM's in-process LLM.chat()."""
 
@@ -161,7 +173,7 @@ class VLLMEngine:
             "tensor_parallel_size": 1,
             "mm_encoder_tp_mode": "data",
             "max_model_len": int(cfg.max_model_len),
-            "gpu_memory_utilization": float(cfg.gpu_memory_utilization),
+            "gpu_memory_utilization": _gpu_share_for_pool(float(cfg.gpu_memory_utilization)),
             "mm_processor_kwargs": mm_processor_kwargs,
             "trust_remote_code": False,
         }

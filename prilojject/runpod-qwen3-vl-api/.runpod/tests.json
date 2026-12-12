@@ -4,7 +4,7 @@
       "name": "qwen3_vl_4b_ocr_smoke",
       "input": {
         "model_id": "Qwen/Qwen3-VL-4B-Instruct",
-        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-qwen3-vl-api/main/examples/datasets/tiny_docs.zip",
+        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-qwen3-vl-api/770b55a70755eca7bb0a1a91d270e1101e008c1e/examples/datasets/tiny_docs.zip",
         "task": "ocr",
         "greedy": true,
         "max_tokens": 256,

@@ -14,3 +14,4 @@
 # Undersized RTX PRO 6000 Blackwell Server Edition MIG slices stay excluded
 # in hub.json for memory, not for architecture.
 FROM ghcr.io/prilojject/runpod-qwen3-vl-api:v1.0.0@sha256:cd7f6cf3c7bed248d364f61bb20f87422e563611d3d5ae8da1a43ad90a439752
+COPY src/inference.py /app/src/inference.py
