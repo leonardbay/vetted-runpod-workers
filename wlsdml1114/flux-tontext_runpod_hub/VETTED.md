@@ -1,6 +1,6 @@
 # wlsdml1114/Flux-tontext_Runpod_hub: vetted
 
-Status: local OK, RunPod pending: waiting for lanGPU to count RunPod's image pull in a first start (X40)
+Status: fixed
 
 RunPod Hub listing Flux_kontext_Runpod_hub (`cme2s43nt000002l71r8o6rej`), release flux-kontext_v1.0.4 = [7003306](https://github.com/wlsdml1114/Flux-tontext_Runpod_hub/commit/70033068226f6451073878a2c7a7b93cea400ed2) of 2025-10-16T17:20:06Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -29,7 +29,7 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | PyTorch | 2.8.0+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.8) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1760635206 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/wlsdml1114/flux-tontext_runpod_hub:7003306` `sha256:68619475a1f68c77516dfaed2001dd60542a4956ffef9fc9473c9661bda45ac3`: 36.0 GB as zstd layers, 78GB unpacked with its layers | tools/vet |
+| image | `vetted/wlsdml1114/flux-tontext_runpod_hub:7003306` `sha256:5158f7f1f066df92ec0db47d8c20b61f1fb0ffd0f3feeec24bcc04a68d8345fc`: 36.0 GB as zstd layers, 78GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -37,11 +37,15 @@ Endpoint: pool ADA_24, 180 GB container disk, workers 0 to 1, idle 5 s, 600 s to
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| kontext_edit_example_image | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 12 s | 18.7 s | 22.2 GB | {"image": "<png 512x512, 414 KB>"} |
+| kontext_edit_example_image | COMPLETED | NVIDIA GeForce RTX 5090 | 159.3 s | 18.8 s | 22.2 GB | {"image": "<png 512x512, 414 KB>"} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: waiting for lanGPU to count RunPod's image pull in a first start (X40)
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| kontext_edit_example_image | COMPLETED | RunPod ADA_24 | 0 s | 436.4 s |  | {"image": "<png 512x512, 414 KB>"} |
 
 ## Files changed from upstream
 
@@ -54,4 +58,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [Flux_kontext_Runpod_hub](https://console.runpod.io/hub/wlsdml1114/Flux-tontext_Runpod_hub) | [wlsdml1114/flux-tontext_runpod_hub](wlsdml1114/flux-tontext_runpod_hub/VETTED.md) | flux-kontext_v1.0.4 (`7003306`) | local OK, RunPod pending: waiting for lanGPU to count RunPod's image pull in a first start (X40) | COMPLETED 1/1 | pending: waiting for lanGPU to count RunPod's image pull in a first start (X40) | 2026-12-12 | -->
+<!-- vet-row: | [Flux_kontext_Runpod_hub](https://console.runpod.io/hub/wlsdml1114/Flux-tontext_Runpod_hub) | [wlsdml1114/flux-tontext_runpod_hub](wlsdml1114/flux-tontext_runpod_hub/VETTED.md) | flux-kontext_v1.0.4 (`7003306`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
