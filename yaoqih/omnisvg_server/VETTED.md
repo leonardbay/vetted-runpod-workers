@@ -36,6 +36,7 @@ not run: the local run did not complete
 ## Files changed from upstream
 
 - `Dockerfile`
+- `requirements.txt`
 - `.runpod/tests.json`
 
 Added by vetted-runpod-workers (MIT): `UPSTREAM`, `VETTED.md`.
