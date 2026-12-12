@@ -221,6 +221,20 @@ if [ -n "${COMFY_EXTRA_ARGS:-}" ]; then
   COMFY_ARGS+=(${COMFY_EXTRA_ARGS})
 fi
 
+if [ -n "${LANGPU_VRAM_MIB:-}" ]; then
+  card_mib="$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits -i 0 2>/dev/null | head -1 || true)"
+  case "${card_mib}" in
+    "" | *[!0-9]*) echo "[start] could not read the GPU's memory, not fitting ComfyUI to the lanGPU pool" ;;
+    *)
+      if [ "${card_mib}" -gt "${LANGPU_VRAM_MIB}" ]; then
+        reserve_gb="$(awk -v c="${card_mib}" -v p="${LANGPU_VRAM_MIB}" 'BEGIN { printf "%.1f", (c - p) / 1024 }')"
+        echo "[start] lanGPU pool ${LANGPU_VRAM_MIB} MiB on a ${card_mib} MiB GPU: --reserve-vram ${reserve_gb}"
+        COMFY_ARGS+=(--reserve-vram "${reserve_gb}")
+      fi
+      ;;
+  esac
+fi
+
 echo "[start] ready: ComfyUI will listen on 0.0.0.0:${COMFY_PORT}"
 echo "[start] args: ${COMFY_ARGS[*]}"
 cd "${COMFY_DIR}"
