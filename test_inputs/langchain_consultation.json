@@ -1,0 +1,11 @@
+{
+  "input": {
+    "symptoms": "I have been experiencing chest pain and shortness of breath for the past 2 days",
+    "patient_data": {
+      "age": 45,
+      "gender": "male",
+      "medical_history": "hypertension, diabetes"
+    },
+    "session_id": "test-session-123"
+  }
+}
