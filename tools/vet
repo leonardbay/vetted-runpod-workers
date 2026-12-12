@@ -486,7 +486,7 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
       if [ -n "$wid" ]; then
         api GET "/v2/serverless/$endpoint_id/workers/$wid/logs?tail=3000"
         cp "$API_BODY" "$run_dir/worker-$wid.log"
-        notes+=("the local run of ${JOB_NAMES[$i]} ended $st; the worker's log ends: $(grep -aiE 'error|exception|traceback' "$run_dir/worker-$wid.log" | tail -3 | tr '\n' ' ' | public | cut -c1-400)")
+        notes+=("the local run of ${JOB_NAMES[$i]} ended $st; the worker's log ends: $(grep -aiE 'error|exception|traceback' "$run_dir/worker-$wid.log" | tail -3 | tr '\n' ' ' | public | cut -c1-400 || true)")
       fi
     fi
   done
@@ -494,7 +494,7 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
     crash_loop=1 local_ok=
     api GET "/v2/serverless/$endpoint_id/workers/$CRASH_WORKER/logs?tail=3000"
     cp "$API_BODY" "$run_dir/worker-$CRASH_WORKER.log"
-    notes+=("the worker kept exiting within 2 min of starting; the last one's log ends: $(grep -aiE 'error|exception|traceback' "$run_dir/worker-$CRASH_WORKER.log" | tail -3 | tr '\n' ' ' | public | cut -c1-400)")
+    notes+=("the worker kept exiting within 2 min of starting; the last one's log ends: $(grep -aiE 'error|exception|traceback' "$run_dir/worker-$CRASH_WORKER.log" | tail -3 | tr '\n' ' ' | public | cut -c1-400 || true)")
   fi
   [ "${#JOB_IDS[@]}" -gt 0 ] || { local_ok=; notes+=("no test was sent: $(printf %s "${SUBMIT_ERROR:-tests.json has no tests}" | public)"); }
 fi
