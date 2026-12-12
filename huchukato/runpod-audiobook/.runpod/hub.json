@@ -9,12 +9,7 @@
     "containerDiskInGb": 30,
     "gpuCount": 1,
     "gpuIds": "ADA_24",
-    "allowedCudaVersions": [
-      "12.8",
-      "13.0",
-      "13.1",
-      "13.2"
-    ],
+    "minCudaVersion": "12.8",
     "env": []
   },
   "version": "v0.1.1",

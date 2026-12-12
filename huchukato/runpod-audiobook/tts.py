@@ -27,6 +27,10 @@ from voices import resolve_voice
 
 CLONE_MODEL_ID = os.environ.get("QWEN_CLONE_MODEL", "Qwen/Qwen3-TTS-12Hz-1.7B-Base")
 DESIGN_MODEL_ID = os.environ.get("QWEN_DESIGN_MODEL", "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign")
+MODEL_REVISIONS = {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+}
 
 _MODELS: dict = {}
 _PROMPTS: dict = {}
@@ -61,6 +65,7 @@ def get_model(model_id: str):
 
         _MODELS[model_id] = Qwen3TTSModel.from_pretrained(
             model_id,
+            revision=MODEL_REVISIONS.get(model_id),
             device_map="cuda:0",
             dtype=torch.bfloat16,
             attn_implementation="sdpa",

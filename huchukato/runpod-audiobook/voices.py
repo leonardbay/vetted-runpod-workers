@@ -10,7 +10,7 @@ downloaded here except the transcript sidecar.
 import re
 import urllib.request
 
-VOICES_BASE = "https://huggingface.co/huchukato/garage/resolve/main/voices/chatterbox"
+VOICES_BASE = "https://huggingface.co/huchukato/garage/resolve/f16d7cf258ddafbfc1bf25c78d6fcabdeb0ce7ee/voices/chatterbox"
 
 
 def _fetch_text(url: str) -> str | None:
