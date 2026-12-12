@@ -24,3 +24,6 @@ checkpoints/
 *.tar.gz
 huggingface-cache/
 .cache/
+UPSTREAM
+VETTED.md
+!requirements.lock
