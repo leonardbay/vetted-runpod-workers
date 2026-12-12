@@ -32,6 +32,6 @@
         "value": "true"
       }
     ],
-    "minCudaVersion": "11.8"
+    "minCudaVersion": "12.8"
   }
 }

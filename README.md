@@ -209,6 +209,9 @@ repository.
 - [samirmirani/flux-schnell-runpod](https://github.com/samirmirani/flux-schnell-runpod) (`samirmirani/flux-schnell-runpod`)
 - [sebudev/runpod-paddleocr](https://github.com/sebudev/runpod-paddleocr) (`sebudev/runpod-paddleocr`)
 - [Sharkoon1/code-complexity-llm-performance](https://github.com/Sharkoon1/code-complexity-llm-performance) (`sharkoon1/code-complexity-llm-performance`)
+- [SvenBrnn/runpod-worker-ollama](https://github.com/SvenBrnn/runpod-worker-ollama) (`svenbrnn/runpod-worker-ollama`)
+- [ujwaltheja/ImageGen](https://github.com/ujwaltheja/ImageGen) (`ujwaltheja/imagegen`)
+- [ujwaltheja/VideoGen](https://github.com/ujwaltheja/VideoGen) (`ujwaltheja/videogen`)
 - [wlsdml1114/Flux-krea_Runpod_hub](https://github.com/wlsdml1114/Flux-krea_Runpod_hub) (`wlsdml1114/flux-krea_runpod_hub`)
 - [wlsdml1114/Flux-tontext_Runpod_hub](https://github.com/wlsdml1114/Flux-tontext_Runpod_hub) (`wlsdml1114/flux-tontext_runpod_hub`)
 - [wlsdml1114/generate_video](https://github.com/wlsdml1114/generate_video) (`wlsdml1114/generate_video`)
@@ -353,6 +356,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [OmniParser](https://console.runpod.io/hub/stoefln/OmniParser) | [stoefln/omniparser](stoefln/omniparser/VETTED.md) | runpod-v0.1.3 (`90a72ed`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 |
 | [llama.cpp inference](https://console.runpod.io/hub/sullivanmatt/inference-worker) | [sullivanmatt/inference-worker](sullivanmatt/inference-worker/VETTED.md) | server-cuda12-b8967 (`0fc5b3b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 | [TTS Serverless — Qwen3-TTS 1.7B RU-stress + GigaAM-v3 CTC (Russian voiceover)](https://console.runpod.io/hub/Super-Kuper/Comfy_tts) | [super-kuper/comfy_tts](super-kuper/comfy_tts/VETTED.md) | v0.7.1 (`4c2a70b`) | works as-is | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 |
+| [ImageGen](https://console.runpod.io/hub/ujwaltheja/ImageGen) | [ujwaltheja/imagegen](ujwaltheja/imagegen/VETTED.md) | Level2 (`e4240af`) | broken: the listed release doesn't build: ERROR: failed to build: failed to solve: runpod/pytorch:1.5.1-rc.175-cu1281-torch291-ubuntu2204: failed to resolve source metadata for docker.io/runpod/pytorch:1.5.1-rc.175-cu1281-torch291-ubuntu2204: docker.io/runpod/pytorch:1.5.1-rc.175-c | - | - | 2026-12-12 |
 | [LTX 2.5 ComfyUI Worker](https://console.runpod.io/hub/vavo/LTX2.5-serverless) | [vavo/ltx2.5-serverless](vavo/ltx2.5-serverless/VETTED.md) | v5.8.7 (`26a9e5b`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod pending: one pass at the end) | - | pending: too big for the local GPUs, one pass at the end | 2026-12-12 |
 | [Flux Krea, Z-image](https://console.runpod.io/hub/wlsdml1114/Flux-krea_Runpod_hub) | [wlsdml1114/flux-krea_runpod_hub](wlsdml1114/flux-krea_runpod_hub/VETTED.md) | zimage_v0.3 (`5e0066c`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [Flux_kontext_Runpod_hub](https://console.runpod.io/hub/wlsdml1114/Flux-tontext_Runpod_hub) | [wlsdml1114/flux-tontext_runpod_hub](wlsdml1114/flux-tontext_runpod_hub/VETTED.md) | flux-kontext_v1.0.4 (`7003306`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
