@@ -1,6 +1,6 @@
 # huchukato/runpod-qwen21: vetted
 
-Status: local OK, RunPod pending: it downloads its models at start
+Status: fixed
 
 RunPod Hub listing Qwen Image 2.1 - Generate & Edit (`cmuwgtub8000007jpgsbs3b5z`), release v1.1.1 = [368ccca](https://github.com/huchukato/runpod-qwen21/commit/368ccca4b31ef47dd9f1fdd60cecda2e363674f1) of 2026-12-11T06:44:19Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -56,7 +56,12 @@ Endpoint: pool ADA_48_PRO, 30 GB container disk, workers 0 to 1, idle 5 s, 2700 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its models at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| health_check | COMPLETED | RunPod ADA_48_PRO | 0 s | 181.4 s |  | {"comfyui": "booting", "comfyui_error": null, "status": "ok", "volume_mounted": true, "workflows": []} |
+| text_to_image | COMPLETED | RunPod ADA_48_PRO | 0 s | 839.5 s |  | {"outputs": [{"filename": "Qwen21_2026-12-12_001%.jpg", "b64": "<jpeg, 565 KB>"}], "texts": {"Final prompt (QwenVL)": "a red apple on a wooden table, soft daylight"}} |
 
 ## Files changed from upstream
 
@@ -72,4 +77,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [Qwen Image 2.1 - Generate & Edit](https://console.runpod.io/hub/huchukato/runpod-qwen21) | [huchukato/runpod-qwen21](huchukato/runpod-qwen21/VETTED.md) | v1.1.1 (`368ccca`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 | -->
+<!-- vet-row: | [Qwen Image 2.1 - Generate & Edit](https://console.runpod.io/hub/huchukato/runpod-qwen21) | [huchukato/runpod-qwen21](huchukato/runpod-qwen21/VETTED.md) | v1.1.1 (`368ccca`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 | -->
