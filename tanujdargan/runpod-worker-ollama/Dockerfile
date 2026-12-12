@@ -37,6 +37,7 @@ WORKDIR /work
 
 # Copy application code
 COPY src/ /work/
+ENV PIP_IGNORE_INSTALLED=1
 
 # Set default ollama models directory to /runpod-volume for RunPod compatibility
 ENV OLLAMA_MODELS="/runpod-volume"
@@ -46,6 +47,12 @@ ENV OLLAMA_NUM_THREAD=8
 ENV OLLAMA_FLASH_ATTENTION=1
 
 # Install Python dependencies
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /usr/bin/python ] || { echo "vetted: /usr/bin/python is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /usr/bin/python -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /usr/bin/python -m pip install --no-cache-dir --no-deps --require-hashes -r /vetted/requirements.lock; \
+    else uv pip install --python /usr/bin/python --break-system-packages --no-deps --require-hashes --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install -r requirements.txt && \
     chmod +x /work/start.sh
