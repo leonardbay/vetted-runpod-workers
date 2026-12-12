@@ -3,7 +3,7 @@
     {
       "name": "joycaption_beta_one_descriptive_smoke",
       "input": {
-        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-joycaption/main/examples/datasets/tiny_images.zip",
+        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-joycaption/2da5ded6649e168f7271e37e11657601589d2ac7/examples/datasets/tiny_images.zip",
         "mode": "descriptive",
         "tone": "formal",
         "length": "long",
