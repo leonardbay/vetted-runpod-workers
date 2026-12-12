@@ -1,0 +1,9 @@
+{
+  "input": {
+    "prompt": "Reply with the single word pong.\n",
+    "max_tokens": 16,
+    "temperature": 0,
+    "max_seq_len": 4096,
+    "cache_size": 4096
+  }
+}

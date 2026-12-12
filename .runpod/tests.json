@@ -1,0 +1,26 @@
+{
+  "tests": [
+    {
+      "name": "tabbyapi_qwen3_8b_exl3_smoke",
+      "input": {
+        "model_id": "turboderp/Qwen3-8B-exl3",
+        "revision": "1fd66d10f8fbdf071a0ff35842a2d1bf0df94b45",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Reply with the single word pong."
+          }
+        ],
+        "max_tokens": 16,
+        "temperature": 0,
+        "max_seq_len": 4096,
+        "cache_size": 4096
+      },
+      "timeout": 900000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1
+  }
+}

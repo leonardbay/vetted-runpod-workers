@@ -1,0 +1,10 @@
+{
+  "input": {
+    "dry_run": true,
+    "messages": [
+      {"role": "user", "content": "Reply with the single word pong."}
+    ],
+    "max_seq_len": 4096,
+    "cache_size": 4096
+  }
+}

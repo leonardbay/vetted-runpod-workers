@@ -1,0 +1,32 @@
+# prilojject/runpod-tabbyapi
+
+> Runpod Serverless worker that serves a headless OpenAI-compatible API for large LLMs in EXL3 quants (and native FP16/BF16) via official TabbyAPI + ExLlamaV3. Input: a chat `messages` array or a completion `prompt`. Output: OpenAI-style JSON. TabbyAPI binds 127.0.0.1:5000 only — no Gradio, no official web UI, not a vLLM worker, not GGUF/llama.cpp, and not TensorRT-LLM.
+
+Worker and image are AGPL-3.0 (same as upstream TabbyAPI; do not call this MIT). ExLlamaV3 is MIT. Default weights `turboderp/Qwen3-8B-exl3` revision `4.0bpw` (`1fd66d10f8fbdf071a0ff35842a2d1bf0df94b45`, ~4.849 GiB) are Apache-2.0 and public. TabbyAPI is pinned to SHA `47281587fafbd69e50aaf77c7626f390811126b6` (ExLlamaV3 1.6.7, torch 2.9.0+cu128, Python 3.12). Weights are not baked in; they are cached on `/runpod-volume/tabbyapi/models` when a volume is attached. Always set `max_seq_len` and `cache_size` (default 4096). Do not download turboderp `main` (often empty). EXL2 is not supported on this build.
+
+## Docs
+
+- README.md — what you send/get, defaults, recommended models, FAQ, license
+- AGENTS.md — constraints for automated changes
+- openapi.yaml — job input / output schema
+- NOTICE — AGPL-3.0 vs MIT vs Apache-2.0 attribution
+
+## Default job
+
+```json
+{
+  "input": {
+    "model_id": "turboderp/Qwen3-8B-exl3",
+    "revision": "1fd66d10f8fbdf071a0ff35842a2d1bf0df94b45",
+    "messages": [
+      {"role": "user", "content": "Reply with the single word pong."}
+    ],
+    "max_tokens": 16,
+    "temperature": 0,
+    "max_seq_len": 4096,
+    "cache_size": 4096
+  }
+}
+```
+
+`enable_thinking` defaults to false so short Qwen3 chats return `message.content` instead of spending the token budget on `reasoning_content`. `usage` on this TabbyAPI pin is timings (`prompt_time`, `completion_time`, `total_time`), not `prompt_tokens` / `completion_tokens`. `refresh_worker` is false so the model stays in memory. Do not accept tokens in the job input. Do not open port 5000.
