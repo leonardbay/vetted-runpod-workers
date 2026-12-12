@@ -15,6 +15,7 @@ editing the folder: it continues from what is already there.
   --runpod-only          the RunPod step of a "local OK, RunPod pending" folder, from its registry tag: no build, no
                          local run; VETTED.md keeps its pins and local results
   --local-pending WHY    build and pin, but leave the local run and the RunPod step for later; the registry tag stays
+  --runpod-not-run WHY   leave out the RunPod step for good: RunPod "not run: WHY"; the registry tag goes
   --freeze-from IMAGE    lock the Python versions this image holds, instead of a probe build of the release
   --apt-snapshot TS      the moment apt reads its snapshot archive at (YYYYMMDDTHHMMSSZ); default: VET_APT_SNAPSHOT,
                          else --freeze-from's build time, else now
@@ -30,12 +31,13 @@ EOF
 
 [ $# -ge 1 ] || usage
 listing=$1; shift
-no_runpod= runpod_pending= not_included= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only= runpod_only= local_pending=
+no_runpod= runpod_pending= not_included= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only= runpod_only= local_pending= runpod_not_run=
 while [ $# -gt 0 ]; do
   case $1 in
     --no-runpod) no_runpod=1 ;;
     --runpod-only) runpod_only=1 ;;
     --local-pending) local_pending=$2; shift ;;
+    --runpod-not-run) runpod_not_run=$2; shift ;;
     --runpod-pending) runpod_pending=$2; shift ;;
     --pins-only) pins_only=1 ;;
     --freeze-from) freeze_from=$2; shift ;;
@@ -558,6 +560,8 @@ runpod_state= runpod_detail= runpod_rows=() runpod_pool=$pool
 if [ -n "$local_ok" ]; then
   if [ -n "$no_runpod" ]; then
     runpod_state="skipped (--no-runpod)"
+  elif [ -n "$runpod_not_run" ]; then
+    runpod_state="not run: $runpod_not_run"
   elif [ -n "$runpod_pending" ]; then
     runpod_state="pending: $runpod_pending"
   elif [ -f "$capped_marker" ]; then
