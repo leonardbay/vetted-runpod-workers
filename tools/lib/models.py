@@ -42,6 +42,9 @@ def remote(repo):
 def unpinned(call, local, values):
     name = name_of(call.func)
     keywords = {k.arg for k in call.keywords}
+    branch = next((string_of(k.value) for k in call.keywords if k.arg == "revision"), None)
+    if branch in ("main", "master"):
+        return "%s(revision=%r)" % (name, branch)
     if "revision" in keywords or None in keywords or name in local:
         return None
     if any(k.arg == "local_files_only" and isinstance(k.value, ast.Constant) and k.value.value is True
