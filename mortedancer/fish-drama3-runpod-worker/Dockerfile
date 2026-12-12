@@ -27,6 +27,12 @@ USER 0:0
 COPY requirements.txt /worker/requirements.txt
 RUN uv venv /opt/worker-venv --python 3.12 \
     && uv pip install --python /opt/worker-venv/bin/python --no-cache -r /worker/requirements.txt
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /opt/worker-venv/bin/python ] || { echo "vetted: /opt/worker-venv/bin/python is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /opt/worker-venv/bin/python -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /opt/worker-venv/bin/python -m pip install --no-cache-dir --no-deps --require-hashes --force-reinstall -r /vetted/requirements.lock; \
+    else uv pip install --python /opt/worker-venv/bin/python --break-system-packages --no-deps --require-hashes --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match --force-reinstall -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 
 COPY handler.py /worker/handler.py
 COPY src/ /worker/src/
