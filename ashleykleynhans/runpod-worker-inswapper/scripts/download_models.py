@@ -36,7 +36,7 @@ DOWNLOADS = [
     (FACE_SWAPPER, "ghost_2_256.onnx", f"{MODELS_3_0_0}/ghost_2_256.onnx"),
     (FACE_SWAPPER, "ghost_3_256.onnx", f"{MODELS_3_0_0}/ghost_3_256.onnx"),
     (FACE_SWAPPER, "inswapper_128.onnx",
-     "https://huggingface.co/ashleykleynhans/inswapper/resolve/main/inswapper_128.onnx?download=true"),
+     "https://huggingface.co/ashleykleynhans/inswapper/resolve/c7fb2a42a2520cd9503a6ea3c244de9f821c5794/inswapper_128.onnx?download=true"),
     (FACE_SWAPPER, "inswapper_128_fp16.onnx", f"{MODELS_3_0_0}/inswapper_128_fp16.onnx"),
     (FACE_SWAPPER, "simswap_256.onnx", f"{MODELS_3_0_0}/simswap_256.onnx"),
     (FACE_SWAPPER, "simswap_unofficial_512.onnx", f"{MODELS_3_0_0}/simswap_unofficial_512.onnx"),
