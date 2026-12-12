@@ -4,16 +4,23 @@ RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/a
 
 # Set working directory
 WORKDIR /workspace
+ENV PIP_IGNORE_INSTALLED=1
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
     git \
     && rm -rf /var/lib/apt/lists/*
 
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /usr/local/bin/python ] || { echo "vetted: /usr/local/bin/python is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /usr/local/bin/python -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /usr/local/bin/python -m pip install --no-cache-dir --no-deps --require-hashes -r /vetted/requirements.lock; \
+    else uv pip install --python /usr/local/bin/python --break-system-packages --no-deps --require-hashes --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN python3 -m pip install --upgrade pip
 
 RUN python3 -m pip install git+https://github.com/huggingface/diffusers@c09288269fc9aa6902686dc29c38ef6af77c8d65
-RUN python3 -m pip install transformers accelerate safetensors
+RUN python3 -m pip install transformers accelerate safetensors torch==2.8.0
 RUN python3 -m pip install hf-transfer
 
 RUN python3 -m pip install pillow
