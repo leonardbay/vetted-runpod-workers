@@ -50,6 +50,8 @@ RUN --mount=type=secret,id=HF_TOKEN,required=false \
 # build ARG still prevents model weights from being baked into the image.
 # Every value remains overridable through RunPod endpoint environment variables.
 ENV MODEL_NAME="aisingapore/Gemma-SEA-LION-v4.5-E2B-IT" \
+    MODEL_REVISION="c028f609f6f84dd0e9b669dad9dc1f9fd61b8bed" \
+    TOKENIZER_REVISION="c028f609f6f84dd0e9b669dad9dc1f9fd61b8bed" \
     MAX_MODEL_LEN="8192" \
     GPU_MEMORY_UTILIZATION="0.90" \
     MAX_NUM_SEQS="32" \
