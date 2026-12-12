@@ -1,6 +1,6 @@
 # sayhijuno/juno-handler: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Juno: A vLLM Handler (`cmia3jov8000102lhdcff9lkr`), release 1.0.0 = [b1b2eee](https://github.com/sayhijuno/juno-handler/commit/b1b2eee517d5e23de5e1296138587a952616510a) of 2025-11-22T09:22:34Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -44,7 +44,11 @@ Endpoint: pool ADA_24, 50 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| chat_messages | COMPLETED | RunPod ADA_24 | 0 s | 159.9 s |  | {"created": 1797091492, "id": "rp-f2a72cc5", "model": "unsloth/Qwen3-4B", "object": "chat.completion", "choices": [{"finish_reason": "stop", "index": 0, "message": {"content": "Hello! How can I assist you today? 😊", "role": "assistant", "reasoning_content": "Okay, the user said \"Say hello!\" so I need to respond with a friendly greeting. Let me start by acknowledging their message. I should keep it simple and welcoming. Maybe something like \"Hello! How can… (473 chars)"}}], "usage": {"completion_tokens": 119, "prompt_tokens": 11, "total_tokens": 130}} |
 
 ## Files changed from upstream
 
@@ -58,4 +62,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - 5 Pythons in the image: /usr/bin/python3.10, /usr/bin/python3.11, /usr/bin/python3.12, /usr/bin/python3.13, /usr/bin/python3.9
 
-<!-- vet-row: | [Juno: A vLLM Handler](https://console.runpod.io/hub/sayhijuno/juno-handler) | [sayhijuno/juno-handler](sayhijuno/juno-handler/VETTED.md) | 1.0.0 (`b1b2eee`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [Juno: A vLLM Handler](https://console.runpod.io/hub/sayhijuno/juno-handler) | [sayhijuno/juno-handler](sayhijuno/juno-handler/VETTED.md) | 1.0.0 (`b1b2eee`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->

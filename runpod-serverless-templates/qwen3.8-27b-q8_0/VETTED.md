@@ -1,6 +1,6 @@
 # runpod-serverless-templates/qwen3.8-27b-q8_0: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing Qwen3.8-27B-Q8_0 (48GB VRAM, 256k context, OpenAI API, llama.cpp) Qwen 3.8 27B (`cmtflzrzk000002ky6s6s6dqc`), release b11723 = [686162b](https://github.com/runpod-serverless-templates/qwen3.8-27b-q8_0/commit/686162b2d96415deda9367d5cf506f0bc8216515) of 2026-09-03T09:04:43Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -30,7 +30,11 @@ Endpoint: pool AMPERE_48, 45 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| execute_a_prompt | COMPLETED | RunPod AMPERE_48 | 0 s | 21.6 s |  | [{"created": 1797089733, "id": "chatcmpl-Qyal8ZtxZEMyd8KVmRYySIiEwp7TSYlA", "model": "unsloth/gemma-3-270m-it-GGUF:Q6_K", "object": "text_completion", "system_fingerprint": "b10752-b96806d96", "choices": [{"finish_reason": "length", "index": 0, "logprobs": null, "text": "\n\nI'm a new user and I'm looking for a good, reliable, and fast-paced job. I'm looking for a job that allows me to learn and grow in a fast-paced environment.\n\nI'm looking for a job that is:\n\n*   **Hi… (7538 chars)"}], "timings": {"cache_n": 0, "predicted_ms": 4879.128, "predicted_n": 2041, "predicted_per_second": 418.1074978971653, "predicted_per_token_ms": 2.3917294117647057, "prompt_ms": 28.217, "prompt_n": 7, "pr |
 
 ## Files changed from upstream
 
@@ -43,4 +47,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - 2 Pythons in the image: /usr/bin/python3.11, /usr/bin/python3.12
 
-<!-- vet-row: | [Qwen3.8-27B-Q8_0 (48GB VRAM, 256k context, OpenAI API, llama.cpp) Qwen 3.8 27B](https://console.runpod.io/hub/runpod-serverless-templates/qwen3.8-27b-q8_0) | [runpod-serverless-templates/qwen3.8-27b-q8_0](runpod-serverless-templates/qwen3.8-27b-q8_0/VETTED.md) | b11723 (`686162b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [Qwen3.8-27B-Q8_0 (48GB VRAM, 256k context, OpenAI API, llama.cpp) Qwen 3.8 27B](https://console.runpod.io/hub/runpod-serverless-templates/qwen3.8-27b-q8_0) | [runpod-serverless-templates/qwen3.8-27b-q8_0](runpod-serverless-templates/qwen3.8-27b-q8_0/VETTED.md) | b11723 (`686162b`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->

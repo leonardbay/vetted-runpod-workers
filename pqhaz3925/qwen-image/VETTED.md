@@ -1,6 +1,6 @@
 # pqhaz3925/qwen-image: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Qwen-Image (`cmhz1s7q1000002l7dptz1ywt`), release lora = [d564b1c](https://github.com/pqhaz3925/qwen-image/commit/d564b1c4339a8b9d2ce6534256e89c9f1ff9e627) of 2025-11-14T16:12:35Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -52,7 +52,14 @@ Endpoint: pool AMPERE_80, 100 GB container disk, workers 0 to 1, idle 5 s, 600 s
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| basic_text_to_image | COMPLETED | RunPod AMPERE_80 | 0 s | 319.9 s |  | {"seed": 0, "image": "<png 1024x1024, 805 KB>"} |
+| chinese_text_rendering | COMPLETED | RunPod AMPERE_80 | 0 s | 128.1 s |  | {"seed": 0, "image": "<png 1024x1024, 782 KB>"} |
+| english_text_rendering | COMPLETED | RunPod AMPERE_80 | 0 s | 138.8 s |  | {"seed": 0, "image": "<png 1024x1024, 847 KB>"} |
+| reproducible_generation | COMPLETED | RunPod AMPERE_80 | 0 s | 138.6 s |  | {"seed": 42, "image": "<png 1024x1024, 1039 KB>"} |
 
 ## Files changed from upstream
 
@@ -67,4 +74,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - 5 Pythons in the image: /usr/bin/python3.10, /usr/bin/python3.11, /usr/bin/python3.12, /usr/bin/python3.13, /usr/bin/python3.9
 
-<!-- vet-row: | [Qwen-Image](https://console.runpod.io/hub/pqhaz3925/qwen-image) | [pqhaz3925/qwen-image](pqhaz3925/qwen-image/VETTED.md) | lora (`d564b1c`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 4/4 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [Qwen-Image](https://console.runpod.io/hub/pqhaz3925/qwen-image) | [pqhaz3925/qwen-image](pqhaz3925/qwen-image/VETTED.md) | lora (`d564b1c`) | fixed | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-12 | -->

@@ -1,6 +1,6 @@
 # Sharkoon1/code-complexity-llm-performance: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing LM-CC (`cmpjiw1h1000007l8efgq4k14`), release v0.1.20 = [e957f39](https://github.com/Sharkoon1/code-complexity-llm-performance/commit/e957f39c5555ef9b40c70f988946a899e51fe0ca) of 2026-06-07T15:11:52Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -34,7 +34,11 @@ Endpoint: pool ADA_24, 25 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| smoke | COMPLETED | RunPod ADA_24 | 0 s | 42.9 s |  | {"entropy": "<list of 11 float>", "offsets": [[3, 7], "… 11 items"], "tokens": "<list of 11 int>"} |
 
 ## Files changed from upstream
 
@@ -49,4 +53,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 - 2 Pythons in the image: /usr/bin/python3.10, /usr/bin/python3.11
 - model downloads without a revision (pin them where the code allows): src/lm_cc.py:38 from_pretrained(model_name = 'Qwen/Qwen2.5-Coder-0.5B'); src/lm_cc.py:39 from_pretrained(model_name = 'Qwen/Qwen2.5-Coder-0.5B')
 
-<!-- vet-row: | [LM-CC](https://console.runpod.io/hub/Sharkoon1/code-complexity-llm-performance) | [sharkoon1/code-complexity-llm-performance](sharkoon1/code-complexity-llm-performance/VETTED.md) | v0.1.20 (`e957f39`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [LM-CC](https://console.runpod.io/hub/Sharkoon1/code-complexity-llm-performance) | [sharkoon1/code-complexity-llm-performance](sharkoon1/code-complexity-llm-performance/VETTED.md) | v0.1.20 (`e957f39`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
