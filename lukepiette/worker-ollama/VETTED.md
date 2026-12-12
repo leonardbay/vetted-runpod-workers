@@ -1,6 +1,6 @@
 # lukepiette/worker-ollama: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Ollama (`cms6tn4wo000007jxf7siaxql`), release v1.0.9 = [f525a6b](https://github.com/lukepiette/worker-ollama/commit/f525a6b24dbfad4ca6ece765516e2d28701081aa) of 2026-08-25T21:56:31Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -36,7 +36,14 @@ Endpoint: pool ADA_24, 50 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| chat_completion | COMPLETED | RunPod ADA_24 | 0 s | 121.2 s |  | [{"created_at": "2026-12-12T13:24:12.134167923Z", "done": true, "done_reason": "stop", "eval_count": 3, "eval_duration": 2085938999, "load_duration": 18876453346, "model": "llama3.2:1b", "prompt_eval_count": 32, "prompt_eval_duration": 11889408000, "total_duration": 32855492974, "message": {"content": "Hello.", "role": "assistant"}}] |
+| prompt_completion | COMPLETED | RunPod ADA_24 | 0 s | 56.8 s |  | [{"created_at": "2026-12-12T13:25:14.729167663Z", "done": true, "done_reason": "stop", "eval_count": 3, "eval_duration": 1909645000, "load_duration": 18915270347, "model": "llama3.2:1b", "prompt_eval_count": 31, "prompt_eval_duration": 11254795000, "response": "Hello.", "total_duration": 32085733534, "context": "<list of 32 int>"}] |
+| streaming_chat | COMPLETED | RunPod ADA_24 | 0 s | 1.2 s |  | ["{\"model\":\"llama3.2:1b\",\"created_at\":\"2026-12-12T13:25:18.028075071Z\",\"message\":{\"role\":\"assistant\",\"content\":\"Here\"},\"done\":false}", "… 19 items"] |
+| options_passthrough | COMPLETED | RunPod ADA_24 | 0 s | 58.9 s |  | [{"created_at": "2026-12-12T13:26:21.917734234Z", "done": true, "done_reason": "length", "eval_count": 10, "eval_duration": 2735752000, "load_duration": 24204115355, "model": "llama3.2:1b", "prompt_eval_count": 33, "prompt_eval_duration": 14940348000, "response": "In the heart of a dense, misty forest", "total_duration": 41884105698, "context": "<list of 42 int>"}] |
 
 ## Files changed from upstream
 
@@ -48,4 +55,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [Ollama](https://console.runpod.io/hub/lukepiette/worker-ollama) | [lukepiette/worker-ollama](lukepiette/worker-ollama/VETTED.md) | v1.0.9 (`f525a6b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 4/4 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Ollama](https://console.runpod.io/hub/lukepiette/worker-ollama) | [lukepiette/worker-ollama](lukepiette/worker-ollama/VETTED.md) | v1.0.9 (`f525a6b`) | fixed | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-12 | -->
