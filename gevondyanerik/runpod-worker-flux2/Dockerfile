@@ -63,7 +63,7 @@ RUN git clone --depth 1 --branch ${COMFYUI_REF} \
     && cd /comfyui \
     && git rev-parse HEAD > /comfyui/.commit \
     && rm -rf /comfyui/.git
-RUN pip install -r /comfyui/requirements.txt
+RUN env -u PIP_CONSTRAINT pip install -r /comfyui/requirements.txt
 
 WORKDIR /worker
 COPY requirements.txt /worker/requirements.txt
