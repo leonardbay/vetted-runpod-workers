@@ -39,8 +39,9 @@ def gpu_info() -> dict[str, Any]:
     props = torch.cuda.get_device_properties(0)
     major, minor = torch.cuda.get_device_capability(0)
     cc = f"{major}.{minor}"
-    # Official image / Hub listing exclude Blackwell MIG slices; Ada/Ampere 24/48 GB are the target.
-    unsupported = major >= 10  # sm_100+ is not in this worker's supported gpuIds
+    unsupported = not any(
+        (m := re.fullmatch(rf"sm_{major}(\d)", a)) and int(m.group(1)) <= minor for a in torch.cuda.get_arch_list()
+    )
     info.update({
         "gpu": torch.cuda.get_device_name(0),
         "vram_gb": round(props.total_memory / 2**30, 2),
