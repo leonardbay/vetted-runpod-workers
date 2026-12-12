@@ -1,6 +1,6 @@
 # ZeroClue/qwen_img_8step: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing Qwen Image 8-Step Generation (`cmijcwp4j000002l7hqfkcek3`), release v1.7.4 = [ce644fc](https://github.com/ZeroClue/qwen_img_8step/commit/ce644fc465938d064a87e2d82663772ff9c994d0) of 2026-04-24T12:33:43Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -47,7 +47,7 @@ Endpoint: pool AMPERE_24, 50 GB container disk, workers 0 to 1, idle 5 s, 1800 s
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -65,6 +65,5 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 ## Open points
 
 - checked by hand: the flagged `hf download` lines are comments and a log message; the download itself
-  (`src/check-models.sh`, `download_model`) passes `--revision`.
 
-<!-- vet-row: | [Qwen Image 8-Step Generation](https://console.runpod.io/hub/ZeroClue/qwen_img_8step) | [zeroclue/qwen_img_8step](zeroclue/qwen_img_8step/VETTED.md) | v1.7.4 (`ce644fc`) | local OK, RunPod pending: cap | COMPLETED 2/2 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [Qwen Image 8-Step Generation](https://console.runpod.io/hub/ZeroClue/qwen_img_8step) | [zeroclue/qwen_img_8step](zeroclue/qwen_img_8step/VETTED.md) | v1.7.4 (`ce644fc`) | fixed | COMPLETED 2/2 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->
