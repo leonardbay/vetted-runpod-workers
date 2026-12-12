@@ -8,8 +8,8 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 
 ## Changes and why
 - `.runpod/tests.json`: the release's only test is the health action, which loads no model. A real test is added from
-  the README's job input: a Russian phrase in a cloned voice, with alignment. Its reference is the Wikimedia Commons
-  recording `Ru-до_свидания.ogg` (1.1 s, checked by its sha256), sent as prepared.
+  the README's job input: a Russian phrase in a cloned voice, with alignment. Its reference is the example clip of the
+  Golos speech corpus (salute-developers/golos at a fixed commit; 4 s, checked by its sha256) with its transcript.
 - `.runpod/tests.json`: the worker keeps its weights on a network volume (`VOLUME_ROOT`, `/runpod-volume`) and fetches
   them there at start only when one is mounted. The test environment points `VOLUME_ROOT` at `/tmp` and `MODELS_ROOT` at
   `/tmp/models`, and sets `VOLUME_AUTOPOPULATE=true` (the image's default), so a worker without a volume fetches its
