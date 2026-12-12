@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 # MinerU's heavy imports run lazily inside _run_mineru so the handler module
@@ -18,6 +19,18 @@ except Exception as e:  # pragma: no cover — handler returns the error to call
     aio_do_parse = None  # type: ignore[assignment]
     MINERU_VERSION = f"import-failed: {e}"
     MINERU_AVAILABLE = False
+
+
+def _gpu_share_for_pool() -> float | None:
+    pool_mib = os.environ.get("LANGPU_VRAM_MIB")
+    if not pool_mib:
+        return None
+    import torch
+    from mineru.backend.vlm.utils import set_default_gpu_memory_utilization
+
+    card_mib = torch.cuda.get_device_properties(0).total_memory / 2**20
+    share = set_default_gpu_memory_utilization()
+    return min(share, share * int(pool_mib) / card_mib)
 
 
 async def run_mineru(
@@ -54,7 +67,9 @@ async def run_mineru(
     # so MinerU's own default governs otherwise. Passing it unconditionally
     # would override that default and would be meaningless on non-hybrid
     # backends — the schema already rejects that combination upstream.
-    extra: dict[str, str] = {}
+    extra: dict[str, str | float] = {}
+    if (share := _gpu_share_for_pool()) is not None:
+        extra["gpu_memory_utilization"] = share
     if effort is not None:
         extra["effort"] = effort
 
