@@ -1,6 +1,6 @@
 # huchukato/runpod-ltx-25: vetted
 
-Status: local OK, RunPod pending: it downloads its models at start
+Status: fixed
 
 RunPod Hub listing LTX 2.5 - Video & Audio Generation (`cmvujg5sc000007jsgn1a369h`), release v1.0.14 = [0d2d776](https://github.com/huchukato/runpod-ltx-25/commit/0d2d7767756e8e80fb5d73747d38f51db47aad9b) of 2026-12-11T00:33:08Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -64,7 +64,12 @@ Endpoint: pool ADA_24, 30 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its models at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| health_check | COMPLETED | RunPod ADA_80_PRO | 0 s | 224.4 s |  | {"comfyui": "booting", "comfyui_error": null, "status": "ok", "volume_mounted": true, "workflows": []} |
+| text_to_video_short | COMPLETED | RunPod ADA_80_PRO | 0 s | 724 s |  | {"outputs": [{"filename": "job_792cb1ae_00001-audio.webm", "b64": "<webm, 394 KB>"}], "texts": {"Final prompt (QwenVL)": "a red apple on a wooden table, soft daylight", "Prompt (expanded + QwenVL)": "a red apple on a wooden table, soft daylight\n\na red apple on a wooden table, soft daylight", "Wildcard expanded": "a red apple on a wooden table, soft daylight"}} |
 
 ## Files changed from upstream
 
@@ -80,4 +85,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - model downloads without a revision (pin them where the code allows): populate-volume.sh:87 hf download
 
-<!-- vet-row: | [LTX 2.5 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-ltx-25) | [huchukato/runpod-ltx-25](huchukato/runpod-ltx-25/VETTED.md) | v1.0.14 (`0d2d776`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 | -->
+<!-- vet-row: | [LTX 2.5 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-ltx-25) | [huchukato/runpod-ltx-25](huchukato/runpod-ltx-25/VETTED.md) | v1.0.14 (`0d2d776`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 | -->
