@@ -1,6 +1,6 @@
 # manyuanrong/comfyui: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing Kera2 (`cmjldjia3000002l43nwq499e`), release 1.2.4 = [1d98e67](https://github.com/manyuanrong/comfyui/commit/1d98e67afa71426aa37e5b22629dfa4d333a0081) of 2026-07-09T03:05:21Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -48,7 +48,11 @@ Endpoint: pool ADA_24, 50 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| krea2_turbo_basic | COMPLETED | RunPod ADA_24 | 0 s | 320 s |  | {"images": [{"filename": "Kera2_00001_.png", "type": "base64", "data": "<png 1024x1024, 1203 KB>"}]} |
 
 ## Files changed from upstream
 
@@ -63,4 +67,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Kera2](https://console.runpod.io/hub/manyuanrong/comfyui) | [manyuanrong/comfyui](manyuanrong/comfyui/VETTED.md) | 1.2.4 (`1d98e67`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [Kera2](https://console.runpod.io/hub/manyuanrong/comfyui) | [manyuanrong/comfyui](manyuanrong/comfyui/VETTED.md) | 1.2.4 (`1d98e67`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
