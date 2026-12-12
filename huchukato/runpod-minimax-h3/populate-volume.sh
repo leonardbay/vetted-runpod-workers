@@ -87,7 +87,8 @@ while IFS=$'\t' read -r sub name url; do
         tmp_dir="$M/$sub/.tmp_hf_$name"
         mkdir -p "$tmp_dir"   # kept on failure — hf resumes the partial next pass
         export HF_HUB_ENABLE_HF_TRANSFER=1 HF_HUB_DISABLE_XET=1
-        if hf download "$repo_id" "$repo_path" --local-dir "$tmp_dir" && [ -f "$tmp_dir/$repo_path" ]; then
+        revision=$(echo "$url" | awk -F/ '{print $7}')
+        if hf download "$repo_id" "$repo_path" --revision "$revision" --local-dir "$tmp_dir" && [ -f "$tmp_dir/$repo_path" ]; then
             mv -f "$tmp_dir/$repo_path" "$dest"; ok=1
         fi
         rm -rf "$tmp_dir"
