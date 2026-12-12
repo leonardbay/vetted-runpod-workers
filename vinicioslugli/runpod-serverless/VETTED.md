@@ -1,6 +1,6 @@
 # ViniciosLugli/runpod-serverless: vetted
 
-Status: broken: the listed release doesn't build: ERROR: failed to build: failed to solve: process "/bin/sh -c apt-get update --yes --quiet && DEBIAN_FRONTEND=noninteractive apt-get install --yes --quiet --no-install-recommends     software-properties-common     gpg-agent     build-essenti
+Status: broken: the listed release doesn't build: error: uninstall-no-record-file
 
 RunPod Hub listing llama.cpp inference (`cmpqeplg9000007l2ghdi45wn`), release v0.1.7 = [cb40492](https://github.com/ViniciosLugli/runpod-serverless/commit/cb40492c29ca833cc4c918ed3e5df506669ac137) of 2026-05-29T07:01:07Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -20,12 +20,12 @@ Upstream licence: NOASSERTION, kept as brought in (LICENSE); the worker's code s
 | What | Pinned to | From |
 |---|---|---|
 | base image | `ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:1bee19406ea656879348cc0ac02cc5292d76a25e9d73afcc8c26e15871cca979` | the tag the release names, resolved to its digest |
-| apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
+| apt (Ubuntu) | snapshot.ubuntu.com 20261212T163000Z | the archive as it was then |
 | build time | SOURCE_DATE_EPOCH 1780038067 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the listed release doesn't build: ERROR: failed to build: failed to solve: process "/bin/sh -c apt-get update --yes --quiet && DEBIAN_FRONTEND=noninteractive apt-get install --yes --quiet --no-install-recommends     software-properties-common     gpg-agent     build-essenti
+the listed release doesn't build: error: uninstall-no-record-file
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -42,4 +42,4 @@ Added by vetted-runpod-workers (MIT): `UPSTREAM`, `VETTED.md`.
 
 None.
 
-<!-- vet-row: | [llama.cpp inference](https://console.runpod.io/hub/ViniciosLugli/runpod-serverless) | [vinicioslugli/runpod-serverless](vinicioslugli/runpod-serverless/VETTED.md) | v0.1.7 (`cb40492`) | broken: the listed release doesn't build: ERROR: failed to build: failed to solve: process "/bin/sh -c apt-get update --yes --quiet && DEBIAN_FRONTEND=noninteractive apt-get install --yes --quiet --no-install-recommends     software-properties-common     gpg-agent     build-essenti | - | - | 2026-12-12 | -->
+<!-- vet-row: | [llama.cpp inference](https://console.runpod.io/hub/ViniciosLugli/runpod-serverless) | [vinicioslugli/runpod-serverless](vinicioslugli/runpod-serverless/VETTED.md) | v0.1.7 (`cb40492`) | broken: the listed release doesn't build: error: uninstall-no-record-file | - | - | 2026-12-12 | -->
