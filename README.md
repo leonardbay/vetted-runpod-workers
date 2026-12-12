@@ -108,9 +108,14 @@ folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet
 are built and pinned, their registry tag stays, and they are marked "not runnable locally" with their RunPod step
 pending, for one pass at the end. Workers whose container disk is over `VET_MAX_BUILD_GB` are not built.
 
+tools/vet doesn't start while `$VET_STATE/pause` exists, and marks each run with `$VET_STATE/active/<pid>` until it
+ends, so maintenance can wait for running vets.
+
 A worker that still doesn't work as released after that isn't included: its folder is removed and a line in
 `not-included.tsv` (repository, listing, release, the commit of our last attempt, the reason) puts it in "Workers not
-included" above. To evaluate it again, run `tools/vet <listing-id>`; when it passes, remove its line.
+included" above: `tools/vet <listing-id> --not-included "<reason>"` does this when the run ends broken, and
+`tools/not-included <folder> "<reason>"` does it for a folder whose last attempt is committed. To evaluate it again,
+run `tools/vet <listing-id>`; a run that doesn't end broken removes its line.
 
 Other tools:
 
@@ -122,6 +127,8 @@ Other tools:
 - `tools/update-from-upstream <folder> <tag>`: `git subtree pull --squash`es a newer release; then `tools/vet` again.
 - `tools/status`: rebuilds the status table and the list of workers without a licence from every `VETTED.md` and
   `UPSTREAM`.
+- `tools/not-included <folder> <reason>`: removes a worker that doesn't work as released and lists it in
+  `not-included.tsv` with the reason and the commit of our last attempt.
 
 Nothing runs on the host but git, docker and curl: Python, uv and jq run in throwaway containers with pinned images.
 Several people or agents can vet at once, each in its own `git worktree` and branch; they share the BuildKit builder
@@ -154,6 +161,7 @@ repository.
 - [Eximius-Labs/tremor](https://github.com/Eximius-Labs/tremor) (`eximius-labs/tremor`)
 - [guilecc/redbus-runpod-worker-ollama](https://github.com/guilecc/redbus-runpod-worker-ollama) (`guilecc/redbus-runpod-worker-ollama`)
 - [jaseemuddinn/capten-apex-worker](https://github.com/jaseemuddinn/capten-apex-worker) (`jaseemuddinn/capten-apex-worker`)
+- [KAJdev/waifu2x-runpod](https://github.com/KAJdev/waifu2x-runpod) (`kajdev/waifu2x-runpod`)
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
 - [runpod-workers/astabrief](https://github.com/runpod-workers/astabrief) (`runpod-workers/astabrief`)
 - [runpod-workers/deep-cogito-cogito-671b-v2.1-FP8](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) (`runpod-workers/deep-cogito-cogito-671b-v2.1-fp8`)
@@ -177,7 +185,9 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [gfratmct/runpod-wan2.1-video-generation](https://github.com/gfratmct/runpod-wan2.1-video-generation) (Runpod Wan2.1 Video Generation) | v1.0.1-alpha (`6389406`) | It uploads every video to a Supabase project and fails the job when none is configured, and its tests carry placeholder credentials, so it can't complete a job without the author's own storage. | 2026-12-11 |
 | [hamonj555/porco-di-d](https://github.com/hamonj555/porco-di-d) (Mocky Standard Effects) | 1.0.3 (`b237df5`) | Its only test runs a placeholder effect that returns the input unchanged, a 759-byte MP4 with no video stream, so there is no output to check. | 2026-12-11 |
 | [hapnan/whisperx-worker](https://github.com/hapnan/whisperx-worker) (WhisperX Worker) | v1.0.6 (`6c2dd67`) | At start-up it loads the gated Hugging Face model `pyannote/embedding`, so the worker exits before taking any job unless a Hugging Face token with access to that model is set, which the listing does not ask for. | 2026-12-11 |
+| [hoblin/runpod-worker-ollama](https://github.com/hoblin/runpod-worker-ollama) (Runpod Worker Ollama) | ollama@0.30.10 (`aec8b83`) | The repository is no longer available on GitHub. | 2026-12-11 |
 | [jords1755/VibeVoice](https://github.com/jords1755/VibeVoice) (VibeVoice) | 2 (`abf3c58`) | Its handler imports `load_model` and `tts_generate` from `vibevoice.inference`, a module that neither its requirements nor any release of the `vibevoice` package provides, so the worker stops at start-up (`No module named 'vibevoice'`). | 2026-12-11 |
+| [mmhanda/runpod-worker-ollama](https://github.com/mmhanda/runpod-worker-ollama) (RunPod vLLM Gemma Translation Worker) | v1.0.22 (`29ca547`) | The repository is no longer available on GitHub. | 2026-12-11 |
 <!-- notincluded:end -->
 
 ## Status
@@ -192,7 +202,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Real-ESRGAN (Upscaler)](https://console.runpod.io/hub/ashleykleynhans/runpod-worker-real-esrgan) | [ashleykleynhans/runpod-worker-real-esrgan](ashleykleynhans/runpod-worker-real-esrgan/VETTED.md) | 2.0.5 (`7bf5145`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Clef-flash Decisions](https://console.runpod.io/hub/ashwinsreedhar28/worker-decide) | [ashwinsreedhar28/worker-decide](ashwinsreedhar28/worker-decide/VETTED.md) | v0.1.0 (`ce5017b`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
 | [Chatterbox Multilingual TTS](https://console.runpod.io/hub/aydinmyilmaz/Chatterbox-TTS-Server) | [aydinmyilmaz/chatterbox-tts-server](aydinmyilmaz/chatterbox-tts-server/VETTED.md) | v1.0.4 (`4ea3737`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-11 |
-| [MiniGPT4 RunPod](https://console.runpod.io/hub/azzarett/MiniGPT4-RunPod) | [azzarett/minigpt4-runpod](azzarett/minigpt4-runpod/VETTED.md) | v2.0.1 (`b5055ac`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start; made available on ADA_24 | 2026-12-11 |
+| [MiniGPT4 RunPod](https://console.runpod.io/hub/azzarett/MiniGPT4-RunPod) | [azzarett/minigpt4-runpod](azzarett/minigpt4-runpod/VETTED.md) | v2.0.1 (`b5055ac`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [TokenSpeed](https://console.runpod.io/hub/cannibal3004/worker-tokenspeed) | [cannibal3004/worker-tokenspeed](cannibal3004/worker-tokenspeed/VETTED.md) | v0.1.3 (`b49d1c3`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod: not made available) | - | - | 2026-12-11 |
 | [GLM-OCR Serverless](https://console.runpod.io/hub/ChStark/glm-ocr-runpod) | [chstark/glm-ocr-runpod](chstark/glm-ocr-runpod/VETTED.md) | v2.0.1 (`1194451`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [APISR and Real-CUGAN 4x Anime Upscaler](https://console.runpod.io/hub/Clication/runpod-serverless-apisr-upscaler) | [clication/runpod-serverless-apisr-upscaler](clication/runpod-serverless-apisr-upscaler/VETTED.md) | 0.0.8 (`d9ddd6e`) | works as-is | COMPLETED 9/9 | COMPLETED 9/9 | 2026-12-11 |
@@ -203,8 +213,14 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Tremor-G1 — Unitree G1 motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor-g1) | [eximius-labs/tremor-g1](eximius-labs/tremor-g1/VETTED.md) | v0.1.0 (`480cf42`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
 | [Redbus RunPod Worker Ollama](https://console.runpod.io/hub/guilecc/redbus-runpod-worker-ollama) | [guilecc/redbus-runpod-worker-ollama](guilecc/redbus-runpod-worker-ollama/VETTED.md) | v1.0.0 (`c3d7886`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [Faster Whisper](https://console.runpod.io/hub/imuttley/worker-faster_whisper) | [imuttley/worker-faster_whisper](imuttley/worker-faster_whisper/VETTED.md) | latest (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [llama.cpp](https://console.runpod.io/hub/Jacob-ML/inference-worker) | [jacob-ml/inference-worker](jacob-ml/inference-worker/VETTED.md) | v1.2.3 (`029f37a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [Capten Apex Worker](https://console.runpod.io/hub/jaseemuddinn/capten-apex-worker) | [jaseemuddinn/capten-apex-worker](jaseemuddinn/capten-apex-worker/VETTED.md) | v1.0.24 (`29731bc`) | works as-is | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
+| [waifu2x](https://console.runpod.io/hub/KAJdev/waifu2x-runpod) | [kajdev/waifu2x-runpod](kajdev/waifu2x-runpod/VETTED.md) | v1.0.2 (`73e51fd`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
+| [Decision 2.0](https://console.runpod.io/hub/kodxana/decision2-serverless) | [kodxana/decision2-serverless](kodxana/decision2-serverless/VETTED.md) | v0.3.1 (`62cf7a6`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
+| [Nemotron 3.5 Bolt 74B IQ2](https://console.runpod.io/hub/kodxana/nemotron-bolt-runpod) | [kodxana/nemotron-bolt-runpod](kodxana/nemotron-bolt-runpod/VETTED.md) | v.0.0.1 (`91ee131`) | fixed | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [Qwen-Image-2.1](https://console.runpod.io/hub/kodxana/qwen-image-2.1-worker) | [kodxana/qwen-image-2.1-worker](kodxana/qwen-image-2.1-worker/VETTED.md) | v.0.0.1 (`164c9cd`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
+| [K1: Qwen3-8B Inference](https://console.runpod.io/hub/kodxana/runpod-k1-qwen3-8b) | [kodxana/runpod-k1-qwen3-8b](kodxana/runpod-k1-qwen3-8b/VETTED.md) | v.0.0.1 (`d9e7b3e`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
+| [NuExtract3](https://console.runpod.io/hub/kodxana/runpod-worker-nuextract3) | [kodxana/runpod-worker-nuextract3](kodxana/runpod-worker-nuextract3/VETTED.md) | v0.0.2 (`5ae9518`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Reflex: classify, route and extract JSON with GGUF models on scale-to-zero GPUs](https://console.runpod.io/hub/lateos-ai/reflex) | [lateos-ai/reflex](lateos-ai/reflex/VETTED.md) | v0.2.15-runpod-hub (`0591f57`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
 | [MinerU PDF Parser](https://console.runpod.io/hub/magictutor-ai/mineru-runpod) | [magictutor-ai/mineru-runpod](magictutor-ai/mineru-runpod/VETTED.md) | v1.8.0-magitutor.3 (`ed55e52`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
