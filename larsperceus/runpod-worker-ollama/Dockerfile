@@ -38,6 +38,7 @@ ADD ./src /work
 
 # Set defaut ollama models directory to /runpod-volume where runpod will mount the volume by default
 ENV OLLAMA_MODELS="/runpod-volume"
+ENV OLLAMA_CONTEXT_LENGTH=4096
 
 # Install runpod and its dependencies
 COPY requirements.lock /vetted/requirements.lock
