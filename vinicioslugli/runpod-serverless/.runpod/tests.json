@@ -21,8 +21,6 @@
                 "value": "1"
             }
         ],
-        "allowedCudaVersions": [
-            "12.8"
-        ]
+        "minCudaVersion": "12.8"
     }
 }

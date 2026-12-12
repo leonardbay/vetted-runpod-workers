@@ -1,6 +1,6 @@
 # ViniciosLugli/runpod-serverless: vetted
 
-Status: broken: the pinned build fails: error: uninstall-no-record-file
+Status: local OK, RunPod pending: cap
 
 RunPod Hub listing llama.cpp inference (`cmpqeplg9000007l2ghdi45wn`), release v0.1.7 = [cb40492](https://github.com/ViniciosLugli/runpod-serverless/commit/cb40492c29ca833cc4c918ed3e5df506669ac137) of 2026-05-29T07:01:07Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -25,25 +25,33 @@ Upstream licence: NOASSERTION, kept as brought in (LICENSE); the worker's code s
 | base image | `ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:1bee19406ea656879348cc0ac02cc5292d76a25e9d73afcc8c26e15871cca979` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261212T163000Z | the archive as it was then |
 | Python packages | requirements.lock: 109 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v0.1.7 with only the base image and apt pinned, 2026-12-12 12:02:32 ET |
+| Python | 3.11.18 (/usr/bin/python3.11, /usr/bin/python3.12) | the image |
+| CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.8) and torch's CUDA build (-) |
 | build time | SOURCE_DATE_EPOCH 1780038067 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/vinicioslugli/runpod-serverless:cb40492` `sha256:70f515b6fbead75ba73ebb2f3df00859c5169ae69239e73e49694833e8e71c8c`: 2.6 GB as zstd layers, 6.34GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the pinned build fails: error: uninstall-no-record-file
+Endpoint: pool AMPERE_16, 32 GB container disk, workers 0 to 1, idle 5 s, 600 s to start, 300 s per job.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| execute_a_prompt | COMPLETED | NVIDIA GeForce RTX 5090 | 11.7 s | 1.2 s | 0.7 GB | {"id": "chatcmpl-ACntoNIkluzdhOulAmkoaT2CM7at4GSn", "created": 1797095633, "model": "/root/.cache/llama.cpp/gemma-3-270m-it-UD-IQ2_XXS.gguf", "object": "text_completion", "system_fingerprint": "b13209-a48159cd9", "choices": [{"finish_reason": "length", "index": 0, "logprobs": null, "text": "\n\nI'm not sure I'm not going to.\n\nI'm not sure I'm going to.\n\nI'm not going to.\n\nI'm not going to.\n\nI'm not going to.\n\nI'm not going to.\n\nI'm not going to.\n\nI'm not going to.\n\nI'm not going to.\n\nI'm n… (1200 chars)"}], "usage": {"completion_tokens": 505, "prompt_tokens": 7, "total_tokens": 512, "prompt_tokens_details": {"cached_tokens": 0}}, "timings": {"cache_n": 0, "prompt_n": 7, " |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: cap
 
 ## Files changed from upstream
 
 - `Dockerfile`
+- `.runpod/hub.json`
 - `.runpod/tests.json`
 
 Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-None.
+- 2 Pythons in the image: /usr/bin/python3.11, /usr/bin/python3.12
 
-<!-- vet-row: | [llama.cpp inference](https://console.runpod.io/hub/ViniciosLugli/runpod-serverless) | [vinicioslugli/runpod-serverless](vinicioslugli/runpod-serverless/VETTED.md) | v0.1.7 (`cb40492`) | broken: the pinned build fails: error: uninstall-no-record-file | - | - | 2026-12-12 | -->
+<!-- vet-row: | [llama.cpp inference](https://console.runpod.io/hub/ViniciosLugli/runpod-serverless) | [vinicioslugli/runpod-serverless](vinicioslugli/runpod-serverless/VETTED.md) | v0.1.7 (`cb40492`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 | -->
