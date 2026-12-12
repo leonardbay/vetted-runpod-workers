@@ -1,0 +1,10 @@
+{
+  "input": {
+    "model_id": "Qwen/Qwen3-VL-4B-Instruct",
+    "dataset_url": "examples/datasets/tiny_docs.zip",
+    "task": "ocr",
+    "greedy": true,
+    "max_tokens": 256,
+    "run_name": "gpu-smoke-qwen3-vl-api"
+  }
+}

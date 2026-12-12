@@ -9,17 +9,7 @@
     "containerDiskInGb": 80,
     "gpuCount": 1,
     "gpuIds": "ADA_24,AMPERE_24,ADA_48_PRO,AMPERE_48,-NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb,-NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
-    "allowedCudaVersions": [
-      "13.4",
-      "13.3",
-      "13.2",
-      "13.1",
-      "13.0",
-      "12.9",
-      "12.8",
-      "12.7",
-      "12.6"
-    ],
+    "minCudaVersion": "12.8",
     "presets": [
       {
         "name": "LoRA dataset (descriptive, formal, long)",

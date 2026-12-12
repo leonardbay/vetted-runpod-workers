@@ -1,0 +1,37 @@
+Qwen3-VL API worker for Runpod Serverless
+==========================================
+
+This repository contains a headless Runpod Serverless worker that serves
+Qwen3-VL through vLLM's OpenAI-compatible chat.completions API.
+
+Worker code in this repository is licensed under the MIT License (see LICENSE).
+
+Third-party components
+----------------------
+
+Qwen3-VL
+  Source: https://github.com/QwenLM/Qwen3-VL
+  Pinned commit: 96588727e44c78b25ba03ea03b8e12f7e64fd0da
+  License: Apache License 2.0 (see LICENSE.upstream)
+  Copyright © Alibaba Cloud / the Qwen team
+
+Qwen3-VL Instruct weights (default: Qwen/Qwen3-VL-4B-Instruct)
+  Source: https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct
+  Pinned revision: ebb281ec70b05090aa6165b016eac8ec08e71b17
+  Card license: Apache-2.0 (gated: false). The weight repository does not
+  ship a LICENSE file; the Apache-2.0 text is included here as LICENSE.upstream.
+  Neighbouring Instruct sizes 2B and 8B are also Apache-2.0 / ungated.
+  Do not substitute Qwen2.5-VL-3B (Qwen Research License, non-commercial).
+
+vLLM
+  Source: https://github.com/vllm-project/vllm
+  Pinned release: 0.34.0
+  License: Apache License 2.0
+
+qwen-vl-utils
+  PyPI package qwen-vl-utils==0.0.14
+  License: Apache License 2.0
+
+This worker is a different product from prilojject/runpod-qwen-vl-caption
+(a batch captioner that writes kohya-style sidecar .txt files for LoRA
+datasets). It is also not a generic runpod-workers/worker-vllm template.

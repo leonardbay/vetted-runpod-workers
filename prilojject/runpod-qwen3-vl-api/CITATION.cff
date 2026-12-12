@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+title: "Qwen3-VL Document / OCR API (Runpod Serverless)"
+message: "If you use this worker, please cite Qwen3-VL and vLLM as well."
+type: software
+authors:
+  - name: prilojject
+repository-code: "https://github.com/prilojject/runpod-qwen3-vl-api"
+license: MIT

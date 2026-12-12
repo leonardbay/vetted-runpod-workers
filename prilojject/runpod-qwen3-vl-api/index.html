@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qwen3-VL Document / OCR API for Runpod</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: ui-sans-serif, system-ui, sans-serif; margin: 0; background: #0f1115; color: #e8eaed; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+    h1 { font-size: 1.8rem; margin: 0 0 12px; }
+    h2 { font-size: 1.15rem; margin: 0 0 8px; }
+    .lead { font-size: 1.05rem; line-height: 1.5; color: #c5cad3; }
+    .links { margin: 18px 0 28px; }
+    .links a { color: #8ab4ff; text-decoration: none; margin-right: 14px; }
+    .card { background: #1a1d24; border: 1px solid #2a2f3a; border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+    ul { margin: 8px 0 0 18px; line-height: 1.5; }
+    pre { background: #111318; border-radius: 8px; padding: 12px 14px; overflow: auto; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    a { color: #8ab4ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Qwen3-VL Document / OCR API</h1>
+    <p class="lead">A Runpod Serverless worker that serves official Qwen3-VL-4B-Instruct (bfloat16) through vLLM as an OpenAI-compatible <code>chat.completions</code> API for documents, OCR, VQA, and screenshots, including zip batch jobs.</p>
+    <p class="links">
+      <a href="https://github.com/prilojject/runpod-qwen3-vl-api">GitHub</a>
+      <a href="https://console.runpod.io/hub/listing/prilojject/runpod-qwen3-vl-api">Runpod Hub</a>
+      <a href="https://github.com/prilojject/runpod-qwen3-vl-api/blob/main/README.md">README</a>
+    </p>
+    <div class="card">
+      <h2>What you send / what you get</h2>
+      <ul>
+        <li>Send a short helper (<code>image_url</code> or a zip <code>dataset_url</code> plus a <code>task</code>) or a full OpenAI <code>messages</code> array with image URLs or data-URLs.</li>
+        <li>Get an OpenAI-style body (<code>choices[0].message.content</code>, <code>model</code>, <code>usage</code>) plus worker metadata. Batch jobs also return a JSON manifest per file — not sidecar <code>.txt</code> captions.</li>
+        <li>Default: <code>Qwen/Qwen3-VL-4B-Instruct</code> (bf16, ~8.27 GiB, Apache-2.0) on an RTX 4090 24 GB, via vLLM 0.34.0, official 1280*32*32 pixel budget, <code>--max-model-len 16384</code>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Not the same as</h2>
+      <ul>
+        <li><a href="https://github.com/prilojject/runpod-qwen-vl-caption">Qwen-VL Batch Captioner</a> — that listing writes kohya-style sidecar <code>.txt</code> captions for LoRA datasets.</li>
+        <li>The generic <a href="https://github.com/runpod-workers/worker-vllm">runpod-workers/worker-vllm</a> “any model” template.</li>
+        <li>A Gradio or DashScope demo — this worker is headless vLLM plus the handler only.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Example job</h2>
+<pre>{
+  "input": {
+    "image_url": "https://example.com/page.png",
+    "task": "ocr",
+    "greedy": true,
+    "max_tokens": 256
+  }
+}</pre>
+    </div>
+    <p>Worker code is MIT. Upstream Qwen3-VL code, vLLM, qwen-vl-utils, and the 2B/4B/8B Instruct weights are Apache-2.0, Copyright © Alibaba Cloud / the Qwen team. Weights are not baked into the image. Headless official chat template — no Gradio in the worker.</p>
+  </main>
+</body>
+</html>
