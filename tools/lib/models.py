@@ -94,8 +94,14 @@ for rel, tree in sorted(trees.items()):
             if what:
                 found.append("%s:%d %s" % (rel, node.lineno, what))
 for rel, text in sorted(shell.items()):
-    for n, line in enumerate(text.splitlines(), 1):
+    lines = text.splitlines()
+    for n, line in enumerate(lines, 1):
         m = SHELL_RE.search(line)
-        if m and "--revision" not in line:
+        if not m:
+            continue
+        command, i = line, n
+        while command.rstrip().endswith("\\") and i < len(lines):
+            command, i = command + "\n" + lines[i], i + 1
+        if "--revision" not in command:
             found.append("%s:%d %s" % (rel, n, m.group(0)))
 print("\n".join(found))

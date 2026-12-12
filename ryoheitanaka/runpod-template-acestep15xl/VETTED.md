@@ -50,6 +50,6 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 ## Open points
 
-- model downloads without a revision (pin them where the code allows): start.sh:98 hf download
+None.
 
 <!-- vet-row: | [ComfyUI ACE-Step 1.5 XL — FreeCraftLog](https://console.runpod.io/hub/RyoheiTanaka/runpod-template-acestep15xl) | [ryoheitanaka/runpod-template-acestep15xl](ryoheitanaka/runpod-template-acestep15xl/VETTED.md) | v0.4.7 (`03f9ab3`) | local OK, RunPod pending: cap | COMPLETED 2/2 | pending: cap | 2026-12-12 | -->
