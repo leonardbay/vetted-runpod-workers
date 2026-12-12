@@ -17,6 +17,12 @@ RUN apt-get update \
 
 COPY builder/requirements.txt /tmp/requirements.txt
 ARG PYTORCH_INDEX_URL=https://download.pytorch.org/whl/cu128
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /opt/conda/bin/python ] || { echo "vetted: /opt/conda/bin/python is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /opt/conda/bin/python -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /opt/conda/bin/python -m pip install --no-cache-dir --no-deps --require-hashes -r /vetted/requirements.lock; \
+    else uv pip install --python /opt/conda/bin/python --break-system-packages --no-deps --require-hashes --no-config --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN pip install --upgrade pip \
     && pip install --no-cache-dir --index-url ${PYTORCH_INDEX_URL} \
         torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 \
