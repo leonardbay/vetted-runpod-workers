@@ -53,6 +53,6 @@
         "value": "ch_sim,en"
       }
     ],
-    "minCudaVersion": "12.1"
+    "minCudaVersion": "12.8"
   }
 }
