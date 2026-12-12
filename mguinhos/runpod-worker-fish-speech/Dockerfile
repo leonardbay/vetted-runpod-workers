@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y curl python3-venv && \
     rm -rf /var/lib/apt/lists/* && \
     /app/.venv/bin/python3 -m ensurepip --upgrade && \
     /app/.venv/bin/python3 -m pip install --no-cache-dir runpod && \
-    /app/.venv/bin/python3 -m pip install --no-cache-dir torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128 && \
+    /app/.venv/bin/python3 -m pip install --no-cache-dir torch==2.8.0+cu128 torchaudio==2.8.0+cu128 --index-url https://download.pytorch.org/whl/cu128 && \
     curl -LsSf https://hf.co/cli/install.sh | bash
 COPY requirements.lock /vetted/requirements.lock
 RUN [ -x /app/.venv/bin/python ] || { echo "vetted: /app/.venv/bin/python is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
