@@ -80,10 +80,15 @@ tools/vet <listing-id>
    `UPSTREAM`;
 2. pins the base images by digest and apt by snapshot;
 3. builds the release once as it stands (a probe), or takes `--freeze-from <image>`, reads the Python packages
-   installed in it, and writes `requirements.lock.in` and `requirements.lock` (`tools/lock`);
+   installed in it, and writes `requirements.lock.in` (with the release build's PyTorch and CUDA package versions as
+   `# release build:` lines) and `requirements.lock` (`tools/lock`);
 4. adds the locked install to the Dockerfile, builds with a CPU-capped BuildKit and `SOURCE_DATE_EPOCH`, pushes
    `vetted/<owner>/<repo>:<upstream short commit>` to lanGPU's registry and checks the image: installed versions
-   against the lock, the number of Pythons, PyTorch's CUDA build, the CUDA floor, model downloads without a revision;
+   against the lock; torch, torchvision, torchaudio and every `nvidia-*` and `cuda-*` package against the release
+   build, where a changed version fails the build with both versions named unless a `deliberate: <package>` line in
+   VETTED.md's Changes and why names it (globs like `nvidia-*` work); the number of Pythons; PyTorch's CUDA build;
+   the CUDA floor, flagged when it rises above the lowest CUDA version the release allows; model downloads without a
+   revision;
 5. creates the lanGPU endpoint `vetted-<owner>-<repo>` (pool, disk and env from hub.json and tests.json, the CUDA
    floor, workers 0 to 1, idle 5 s, as long to start as the longest `tests.json` timeout and at least 600 s) and sends
    every `tests.json` input with `policy.cloud: never`; when five of its workers exit within 2 minutes of starting
@@ -134,6 +139,22 @@ Nothing runs on the host but git, docker and curl: Python, uv and jq run in thro
 Several people or agents can vet at once, each in its own `git worktree` and branch; they share the BuildKit builder
 and its CPU cap. Merging branches conflicts only in the generated lists below: take either side and run `tools/status`.
 
+## Known patterns
+
+**A later install moves a package that an earlier step pinned.** For example, a1111's gradio wants websockets below 12
+and its later `pip install runpod` moves it on; longcat's `requirements.txt` pins psutil 6.0.0 and its later runpod
+install wants 7.2.2. The lock records the final state, so under its constraints the earlier step can't resolve
+(`ResolutionImpossible`). Fix it in the folder and say so in `VETTED.md`. Either run the earlier step without the
+lock's constraints (`env -u PIP_CONSTRAINT pip install …`), which lets the later step put the locked version back as
+the release always did, or pin the drifting package to the version that was current when the release came out (e.g.
+flux2's transformers 5.16.1), when the drift breaks the worker. `tools/vet` doesn't do this by itself: it could hide a
+real conflict.
+
+The same drift can pass without an error when the moved package belongs to the base image. In huchukato's ComfyUI
+workers a later `cuda-python` moves `cuda-bindings` past the base torch's exact pin, so under the lock an earlier
+install replaced torch 2.10.0+cu130 with 2.15.0. The lock check doesn't see it, since base packages aren't in the
+lock; `tools/vet`'s PyTorch/CUDA check (step 4 under "Adding a worker") catches it.
+
 ## Licence
 
 Our own additions are under the MIT licence in [LICENSE](LICENSE): the tools, the `UPSTREAM` and `VETTED.md` files,
@@ -161,6 +182,11 @@ repository.
 - [Eximius-Labs/tremor](https://github.com/Eximius-Labs/tremor) (`eximius-labs/tremor`)
 - [guilecc/redbus-runpod-worker-ollama](https://github.com/guilecc/redbus-runpod-worker-ollama) (`guilecc/redbus-runpod-worker-ollama`)
 - [hamonj555/porco-di-d](https://github.com/hamonj555/porco-di-d) (`hamonj555/porco-di-d`)
+- [hexadi/bonsai2-runpod-serverless](https://github.com/hexadi/bonsai2-runpod-serverless) (`hexadi/bonsai2-runpod-serverless`)
+- [huchukato/runpod-audiobook](https://github.com/huchukato/runpod-audiobook) (`huchukato/runpod-audiobook`)
+- [huchukato/runpod-ltx-25](https://github.com/huchukato/runpod-ltx-25) (`huchukato/runpod-ltx-25`)
+- [huchukato/runpod-minimax-h3](https://github.com/huchukato/runpod-minimax-h3) (`huchukato/runpod-minimax-h3`)
+- [huchukato/runpod-qwen21](https://github.com/huchukato/runpod-qwen21) (`huchukato/runpod-qwen21`)
 - [jaseemuddinn/capten-apex-worker](https://github.com/jaseemuddinn/capten-apex-worker) (`jaseemuddinn/capten-apex-worker`)
 - [KAJdev/waifu2x-runpod](https://github.com/KAJdev/waifu2x-runpod) (`kajdev/waifu2x-runpod`)
 - [Larsperceus/runpod-worker-ollama](https://github.com/Larsperceus/runpod-worker-ollama) (`larsperceus/runpod-worker-ollama`)
@@ -187,12 +213,15 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 |---|---|---|---|
 | [averystormknight-hue/Wan22-t2v-runpod](https://github.com/averystormknight-hue/Wan22-t2v-runpod) (Wan2.2 TI2V Serverless) | v0.1.4 (`81fc204`) | Its workflow uses the ComfyUI node `WanVideoEnhancedBlockSwap`, which the ComfyUI-WanVideoWrapper version it installs (`bf1d77f`) doesn't have, so ComfyUI rejects the workflow. | 2026-12-11 |
 | [aydinmyilmaz/Chatterbox-TTS-Server](https://github.com/aydinmyilmaz/Chatterbox-TTS-Server) (Chatterbox Multilingual TTS) | v1.0.4 (`4ea3737`) | Its handler imports `upload_output` from `runpod.serverless.utils`, which the RunPod SDK doesn't provide (checked 1.5 to 1.7 and the current 2.x), so the worker stops at start before it can take a job. | 2026-12-11 |
+| [Chsengni/runpod-minimax-h3-selflift](https://github.com/Chsengni/runpod-minimax-h3-selflift) (MiniMax H3 SelfLift + Sharpness Upscaler) | v2.0.0 (`21a9ebc`) | The repository isn't publicly available on GitHub. | 2026-12-11 |
 | [fortumblr007/generate_video](https://github.com/fortumblr007/generate_video) (Wan2.2 + 4step LoRA) | generate_video_ksampler_v1.19 (`e3dcddc`) | Four of the LoRA files it downloads come from Hugging Face repositories that are now disabled (HTTP 401), including the one its own test uses. | 2026-12-11 |
 | [gelo6320/tribe-runpod](https://github.com/gelo6320/tribe-runpod) (TRIBE v2 — Brain-Encoding Video Scoring) | v0.1.2 (`6cd859a`) | Its GitHub repository is no longer public (HTTP 404 on 2026-12-11), so the release RunPod lists can't be brought in. | 2026-12-11 |
 | [gfratmct/runpod-wan2.1-video-generation](https://github.com/gfratmct/runpod-wan2.1-video-generation) (Runpod Wan2.1 Video Generation) | v1.0.1-alpha (`6389406`) | It uploads every video to a Supabase project and fails the job when none is configured, and its tests carry placeholder credentials, so it can't complete a job without the author's own storage. | 2026-12-11 |
+| [HaiderImtiaz/runpod-worker-ollama](https://github.com/HaiderImtiaz/runpod-worker-ollama) (Runpod Worker Ollama) | v1.0.0 (`1294ada`) | Its handler creates `OllamaEngine(model=…)`, but `OllamaEngine` takes no arguments, so every job fails with a TypeError. | 2026-12-11 |
 | [hamonj555/porco-di-d](https://github.com/hamonj555/porco-di-d) (Mocky Standard Effects) | 1.0.3 (`b237df5`) | Its only test runs a placeholder effect that returns the input unchanged, a 759-byte MP4 with no video stream, so there is no output to check. | 2026-12-11 |
 | [hapnan/whisperx-worker](https://github.com/hapnan/whisperx-worker) (WhisperX Worker) | v1.0.6 (`6c2dd67`) | At start-up it loads the gated Hugging Face model `pyannote/embedding`, so the worker exits before taking any job unless a Hugging Face token with access to that model is set, which the listing does not ask for. | 2026-12-11 |
 | [hoblin/runpod-worker-ollama](https://github.com/hoblin/runpod-worker-ollama) (Runpod Worker Ollama) | ollama@0.30.10 (`aec8b83`) | The repository is no longer available on GitHub. | 2026-12-11 |
+| [jdavidrsantosrunpod/stl-forge](https://github.com/jdavidrsantosrunpod/stl-forge) (STL Forge) | test (`248b00c`) | The repository isn't publicly available on GitHub. | 2026-12-12 |
 | [jords1755/VibeVoice](https://github.com/jords1755/VibeVoice) (VibeVoice) | 2 (`abf3c58`) | Its handler imports `load_model` and `tts_generate` from `vibevoice.inference`, a module that neither its requirements nor any release of the `vibevoice` package provides, so the worker stops at start-up (`No module named 'vibevoice'`). | 2026-12-11 |
 | [matthewdrulias/sglang-stream](https://github.com/matthewdrulias/sglang-stream) (SGLang StreamingLLM) | v0.1.6 (`8916498`) | On Blackwell GPUs SGLang cannot start: its kernels are compiled at start-up with the CUDA 12.4 compiler of its base image `lmsysorg/sglang:v0.4.5.post2-cu124`, which does not support that architecture (`nvcc fatal: Unsupported gpu architecture 'compute_120a'`), with the FlashInfer and the Triton attention backend alike. | 2026-12-11 |
 | [mmhanda/runpod-worker-ollama](https://github.com/mmhanda/runpod-worker-ollama) (RunPod vLLM Gemma Translation Worker) | v1.0.22 (`29ca547`) | The repository is no longer available on GitHub. | 2026-12-11 |
@@ -228,7 +257,13 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [FLUX.2 klein](https://console.runpod.io/hub/gevondyanerik/runpod-worker-flux2) | [gevondyanerik/runpod-worker-flux2](gevondyanerik/runpod-worker-flux2/VETTED.md) | v1.0.3 (`64766ba`) | fixed | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [Redbus RunPod Worker Ollama](https://console.runpod.io/hub/guilecc/redbus-runpod-worker-ollama) | [guilecc/redbus-runpod-worker-ollama](guilecc/redbus-runpod-worker-ollama/VETTED.md) | v1.0.0 (`c3d7886`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [Mocky Standard Effects](https://console.runpod.io/hub/hamonj555/porco-di-d) | [hamonj555/porco-di-d](hamonj555/porco-di-d/VETTED.md) | 1.0.3 (`b237df5`) | fixed | COMPLETED 1/1 | FAILED | 2026-12-11 |
+| [Bonsai 2 27B Serverless](https://console.runpod.io/hub/hexadi/bonsai2-runpod-serverless) | [hexadi/bonsai2-runpod-serverless](hexadi/bonsai2-runpod-serverless/VETTED.md) | v0.1.3 (`f56b50d`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
+| [Audiobook TTS - Qwen3-TTS 1.7B](https://console.runpod.io/hub/huchukato/runpod-audiobook) | [huchukato/runpod-audiobook](huchukato/runpod-audiobook/VETTED.md) | v0.1.1 (`988aed8`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
+| [LTX 2.5 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-ltx-25) | [huchukato/runpod-ltx-25](huchukato/runpod-ltx-25/VETTED.md) | v1.0.14 (`0d2d776`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 |
+| [MiniMax H3 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-minimax-h3) | [huchukato/runpod-minimax-h3](huchukato/runpod-minimax-h3/VETTED.md) | v1.1.20 (`42f5f56`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 |
+| [Qwen Image 2.1 - Generate & Edit](https://console.runpod.io/hub/huchukato/runpod-qwen21) | [huchukato/runpod-qwen21](huchukato/runpod-qwen21/VETTED.md) | v1.1.1 (`368ccca`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 |
 | [Faster Whisper](https://console.runpod.io/hub/imuttley/worker-faster_whisper) | [imuttley/worker-faster_whisper](imuttley/worker-faster_whisper/VETTED.md) | latest (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [ivrit.ai speech-to-text inference](https://console.runpod.io/hub/ivrit-ai/runpod-serverless) | [ivrit-ai/runpod-serverless](ivrit-ai/runpod-serverless/VETTED.md) | 2026.05.31 (`fe85652`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 |
 | [llama.cpp](https://console.runpod.io/hub/Jacob-ML/inference-worker) | [jacob-ml/inference-worker](jacob-ml/inference-worker/VETTED.md) | v1.2.3 (`029f37a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [Capten Apex Worker](https://console.runpod.io/hub/jaseemuddinn/capten-apex-worker) | [jaseemuddinn/capten-apex-worker](jaseemuddinn/capten-apex-worker/VETTED.md) | v1.0.24 (`29731bc`) | works as-is | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/KAJdev/waifu2x-runpod) | [kajdev/waifu2x-runpod](kajdev/waifu2x-runpod/VETTED.md) | v1.0.2 (`73e51fd`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
@@ -238,6 +273,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [K1: Qwen3-8B Inference](https://console.runpod.io/hub/kodxana/runpod-k1-qwen3-8b) | [kodxana/runpod-k1-qwen3-8b](kodxana/runpod-k1-qwen3-8b/VETTED.md) | v.0.0.1 (`d9e7b3e`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [NuExtract3](https://console.runpod.io/hub/kodxana/runpod-worker-nuextract3) | [kodxana/runpod-worker-nuextract3](kodxana/runpod-worker-nuextract3/VETTED.md) | v0.0.2 (`5ae9518`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [WhisperX Worker v2](https://console.runpod.io/hub/kodxana/whisperx-worker_v2) | [kodxana/whisperx-worker_v2](kodxana/whisperx-worker_v2/VETTED.md) | v1.0.7 (`cd51be6`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Chatterbox TTS](https://console.runpod.io/hub/krishvadhani19/chatterbox_runpods) | [krishvadhani19/chatterbox_runpods](krishvadhani19/chatterbox_runpods/VETTED.md) | v0.2.6 (`57850ff`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-12 |
 | [Runpod Worker Ollama](https://console.runpod.io/hub/Larsperceus/runpod-worker-ollama) | [larsperceus/runpod-worker-ollama](larsperceus/runpod-worker-ollama/VETTED.md) | 0.0.1 (`d92dc30`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Reflex: classify, route and extract JSON with GGUF models on scale-to-zero GPUs](https://console.runpod.io/hub/lateos-ai/reflex) | [lateos-ai/reflex](lateos-ai/reflex/VETTED.md) | v0.2.15-runpod-hub (`0591f57`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |

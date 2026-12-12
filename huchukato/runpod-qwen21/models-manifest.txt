@@ -1,0 +1,39 @@
+# Model manifest for the Qwen Image 2.1 + Pony/Illustrious serverless stack.
+# Format (tab-separated): <models subdir>	<filename>	<URL>
+# Consumed by populate-volume.sh (pods/temp workers) and the serverless
+# entrypoint auto-provisioning. Keep in sync — don't edit the dl() lists.
+#
+# ══ Qwen Image Edit 2.1 stack ══
+# ── DiT: official Comfy-Org INT8 ConvRot ──
+diffusion_models	qwen_image_2.1_turbo_int8_convrot.safetensors	https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors
+# ── Text encoder: Heretic (uncensored) Qwen3-VL-8B INT8 ConvRot ──
+text_encoders	qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors	https://huggingface.co/craftingmod/Qwen3-VL-8B-Heretic-INT8/resolve/7e6d17caa05b71423b92dc77119c047168ec333c/qwen3-vl-8b-heretic-1.3.0-int8convrot.safetensors
+# ── VAE bf16 ──
+vae	qwen_image_2.1_vae_bf16.safetensors	https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/vae/qwen_image_2.1_vae_bf16.safetensors
+# ── Elusarcas detail-enhancer LoRA ──
+loras	elusarcas-qwen2-1-detailer-v1.safetensors	https://huggingface.co/huchukato/garage/resolve/f6866f776f46230caa7e7d93e3bfa67f840cfeda/loras/qwen/elusarcas-qwen2-1-detailer-v1.safetensors
+# ══ Pony / Illustrious checkpoints ══
+checkpoints	ilustmix_v111.safetensors	https://huggingface.co/huchukato/garage/resolve/f6866f776f46230caa7e7d93e3bfa67f840cfeda/checkpoints/illustrious/ilustmix_v111.safetensors
+checkpoints	pimpmypony_pmpIncaseStyle.safetensors	https://huggingface.co/huchukato/garage/resolve/f6866f776f46230caa7e7d93e3bfa67f840cfeda/checkpoints/pmp/pimpmypony_pmpIncaseStyle.safetensors
+# ── Extra checkpoints kept off the auto-download (slim image for new users; fetch via the checkpoint panel or HF links) ──
+# checkpoints	pimpmypony_pmpRealAnime.safetensors	https://huggingface.co/huchukato/garage/resolve/f6866f776f46230caa7e7d93e3bfa67f840cfeda/checkpoints/pmp/pimpmypony_pmpRealAnime.safetensors
+# checkpoints	pony_realism_stable_yogi_illustrious_v55.safetensors	https://huggingface.co/huchukato/garage/resolve/f6866f776f46230caa7e7d93e3bfa67f840cfeda/checkpoints/pony/realism_stable_yogi_illustrious_v55.safetensors
+# checkpoints	pimpmypony_pmpSemiRealAnime.safetensors	https://huggingface.co/huchukato/garage/resolve/f6866f776f46230caa7e7d93e3bfa67f840cfeda/checkpoints/pmp/pimpmypony_pmpSemiRealAnime.safetensors
+# ── HiresFix upscaler (easy hiresFix → models/upscale_models) ──
+upscale_models	4xUltrasharp_4xUltrasharpV10.pth	https://huggingface.co/huchukato/garage/resolve/f6866f776f46230caa7e7d93e3bfa67f840cfeda/upscale_models/4xUltrasharp_4xUltrasharpV10.pth
+# ── Face Detailer (Easy-Use → Impact) detector models ──
+ultralytics/bbox	face_yolov8m.pt	https://huggingface.co/huchukato/garage/resolve/f6866f776f46230caa7e7d93e3bfa67f840cfeda/ultralytics/bbox/face_yolov8m.pt
+sams	sam_vit_b_01ec64.pth	https://huggingface.co/huchukato/garage/resolve/f6866f776f46230caa7e7d93e3bfa67f840cfeda/sams/sam_vit_b_01ec64.pth
+# ── QwenVL-Mod enhancer LLM: Defiant-Fable NEO-MAX Q6_K + mmproj ──
+LLM/GGUF	Qwen3.5-9B-The-Defiant-Fable-Uncnr-Heretic-NEO-MAX-Q6_K.gguf	https://huggingface.co/DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP-GGUF/resolve/44338b9e1de418f4b7452a8289159d6ae48774cb/Qwen3.5-9B-The-Defiant-Fable-Uncnr-Heretic-NEO-MAX-Q6_K.gguf
+LLM/GGUF	mmproj-BF16.gguf	https://huggingface.co/DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP-GGUF/resolve/44338b9e1de418f4b7452a8289159d6ae48774cb/mmproj-BF16.gguf
+# ══ Krea 2 stack (edit + T2I on Qwen-Image base) ══
+# ── DiT: official Comfy-Org Turbo INT8 ConvRot ──
+diffusion_models	krea2_turbo_int8_convrot.safetensors	https://huggingface.co/Comfy-Org/Krea-2/resolve/588feaf955b08b9ac4723eeb751752ab045dba71/diffusion_models/krea2_turbo_int8_convrot.safetensors
+# ── Text encoder: Heretic (uncensored) Qwen3-VL-4B INT8 ──
+text_encoders	qwen3-vl-4b-heretic_int8.safetensors	https://huggingface.co/DreamFast/Qwen3-VL-4b-Heretic-ComfyUI/resolve/c5bd34e940564e4b5b64286694d72f47f429c126/qwen3-vl-4b-heretic_int8.safetensors
+# ── VAE: Qwen-Image v1 VAE (Krea 2 base — different from the 2.1 bf16) ──
+vae	qwen_image_vae.safetensors	https://huggingface.co/Comfy-Org/Krea-2/resolve/588feaf955b08b9ac4723eeb751752ab045dba71/vae/qwen_image_vae.safetensors
+# ── conradlocke edit LoRAs (V2: identity restage + instruction edit) ──
+loras	krea2_identity_edit_v2.safetensors	https://huggingface.co/conradlocke/krea2-identity-edit/resolve/f33b26291c640e8ec50b0da420bfee3c9a660daa/krea2_identity_edit_v2.safetensors
+loras	krea2_general_edit_v2.safetensors	https://huggingface.co/conradlocke/krea2-identity-edit/resolve/f33b26291c640e8ec50b0da420bfee3c9a660daa/krea2_general_edit_v2.safetensors

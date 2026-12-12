@@ -1,0 +1,148 @@
+# Changelog
+
+## v1.1.1
+
+Dotted state params — `_apply_node_params` now understands `{nid}:{State}.{field}` keys (writes the field inside the node's state JSON instead of a literal `inputs` key). This makes the `SaveImageState.format` selector actually effective — the jpg/png pill shipped in ForgeHub 0.3.8 was writing a dead key on every recipe with a SaveImage node (Krea, Qwen, Pony). Same syntax covers the other state fields (`quality`, `pattern`, `embedWorkflow`) for free if they ever get exposed.
+
+## v1.1.0
+
+Krea 2 support — the image now ships the Krea 2 Turbo stack alongside Qwen 2.1: `krea2_turbo_int8_convrot` DiT (Comfy-Org), `qwen3-vl-4b-heretic_int8` text encoder (the 4B is required — the 8B is not interchangeable), `qwen_image_vae` (Qwen-Image v1 VAE, distinct from the 2.1 bf16), and the conradlocke v2 edit LoRAs (identity + general edit). Adds the `comfyui-krea2edit` node pack (Krea2EditModelPatch / Krea2EditGroundedEncode). New job params for Krea recipes: `edit_lora` (toggles the baked edit LoRA in PixaromaLoraLoader's state), `edit_lora_strength` (writes `sm`), and `grounding_px` (sets the grounded-encode resolution on every Krea2EditGroundedEncode).
+
+## v1.0.24
+
+Idempotent deletes — `lora_delete`/`ckpt_delete` on an already-absent file return `already_gone: true` instead of raising, so a stale panel list or a retry no longer surfaces a 502.
+
+## v1.0.23
+
+Checkpoint ops on the volume — `ckpt_list`/`ckpt_delete` hit `/runpod-volume/models/checkpoints` directly (no ComfyUI cold start), `ckpt_repo`/`ckpt_download` go through the HF node (garage `checkpoints/` browse + download). Jobs can pass `checkpoint` to swap the base model: every `ckpt_name` input in the graph is rewritten — no workflow edit needed. Also slims the image manifest: only 2 Pony/Illustrious ckpts auto-download (ilustmix + pmpIncaseStyle), the other three stay on the HF garage for on-demand fetch, and the non-turbo step90000 DiT is out now that all Qwen workflows are turbo.
+
+## v1.0.22
+
+LoRA management + injection: ships the ComfyUI-HuggingFace node in custom_nodes and handler ops to manage the volume's loras dir — `lora_list`/`lora_delete` hit `/runpod-volume/models/loras` directly (no ComfyUI cold start), `lora_repo`/`lora_download` go through the node's API (HF repo browse + download onto the volume). Jobs can now also pass `loras: [{name, weight}]` — the handler injects a LoraLoader/LoraLoaderModelOnly chain after the model loaders and rewires consumers, so any workflow gains optional LoRA support without baking loader nodes into the graph.
+
+## v1.0.21
+
+Add the deprecated-model GC to populate (models-deprecated.txt allowlist + orphan .tmp/.tmp_hf_* partial cleanup) — the same self-healing the MMH3 worker got, on the same shared volume. First entries retire the pre-ConvRot stdit R0300 DiT and the non-turbo int8 ConvRot DiT.
+
+
+## v1.0.19
+
+entrypoint: drop the hardcoded sam_vit_b byte-size check (repair for a historical corrupt download — all volumes already repaired; hardcoded sizes drift and can force pointless re-downloads)
+
+## v1.0.18
+
+Fix AttributeError crash on Qwen jobs: the job.model UNETLoader branch patched sampler/steps/tau from MINIMAX_CONFIGS even when job.config is absent (cfg=None) — sampler overrides now guarded by cfg is not None, Qwen jobs keep the workflow template's own sampler settings
+
+## v1.0.17
+
+Fast worker registration: entrypoint materialization/volume-populate moved to a background subshell — handler.py starts immediately and ComfyUI boot waits on a prep-done marker, so cold starts and the Hub test deadline no longer include image prep
+
+## v1.0.0
+
+Lazy ComfyUI boot + restrict Hub test to CUDA 13.x hosts
+hub.json: listing title
+Qwen Image 2.1 serverless worker — initial Hub release
+
+
+## v1.0.1
+
+_(no changes)_
+
+
+## v1.0.2
+
+Fix missing threading import breaking worker startup
+
+
+## v1.0.3
+
+Dockerfile: repo-local name and build command
+Sync with serverless repo: TagForge v2.3.0 pin, dynmc wildcard, single-save Pony wf, Singularity handler presets
+Manifest: garage-hosted detectors + upscalers + TRT engines; unified Pony wf
+hub.json: drop endpointType LB so only Serverless endpoint deploy is offered
+FaceDet support: Easy-Use + Impact Pack + detector models + workflow
+Move ForgeHub CTA under the intro
+Drop redundant ForgeHub link from companion stack (CTA banner below)
+Replace ForgeHub CTA with slim 3.6:1 banner
+Slim ForgeHub CTA banner (960x404, 103KB)
+Cap ForgeHub CTA banner at 640px
+Add ForgeHub download CTA banner
+Link VAE source repo in models table
+
+
+## v1.0.4
+
+Fix Face Detailer chain in entrypoint
+
+
+## v1.0.5
+
+S3 offload for large outputs (s3Config -> presigned URL, ~20MB gateway cap) + boto3
+Drop negative prompt from Qwen Image 2.1 workflows (cfg=1 ignores it)
+
+
+## v1.0.6
+
+_(no changes)_
+
+
+## v1.0.7
+
+Fix manifest: qwen21-only models (was a copy of the mmh3 manifest)
+
+
+## v1.0.8
+
+Disable xet in volume populate: chunk cache overflows 30GB container disk (EDQUOT)
+
+
+## v1.0.9
+
+handler: boot-sync workflows from ForgeHub; manifest: add pmpIncaseStyle; README: absolute image URLs
+Dockerfile: drop baked wildcard wget — wildcards ship via TagForge boot-sync from Garage
+
+
+## v1.0.10
+
+Drop CUDA 12.9 from allowedCudaVersions — image is CUDA 13.0 only
+
+
+## v1.0.11
+
+hub test: 4090 -> 5090 — the 4090 pool is empty and the 5090 is the only CUDA-13-capable type with stock right now
+hub test: the smoke test's GPU is a MIG 24GB slice — the 4090 pool is empty (the test would burn on deployment the same way mmh3's did)
+image_size: the easy fullLoader branch — the Pony workflow's resolution picker (space-format SDXL buckets + latent w/h); the branch was briefly in the mmh3 handler by mistake
+
+
+## v1.0.12
+
+remove the Hub smoke test entirely — every test deployment burned on the GPU supply drought
+skip the Hub smoke test: rename tests.json -> tests_.json — the test GPU allocation burned the release on the supply drought; reversible when the supply returns
+
+
+## v1.0.13
+
+tests.json: align with ltx-25 (4090, no autopopulate env)
+restore Hub smoke test — RunPod may require tests.json for indexing now
+handler: passthrough follows the enhance flag in both directions; pin runpod<2
+Dockerfile: NODES_BUST cache-bust arg for custom node re-clones
+README: Requirements now say Max workers = 1 (Runpod deploy default is 3; one warm worker with queued jobs beats N cold starts on this stack)
+README: the Edit workflow's Storyboard/Edit preset menu, the Pony resolution picker, the image_size job field semantics and the full baked node list
+
+
+## v1.0.14
+
+drop baked workflows-api (ForgeHub sync is the only source), manifest: turbo + uncensored step90000 + elusarcas on garage
+manifest: swap pmpInCaseEnhanced for pmpRealAnime, add realism_stable_yogi_illustrious_v55
+manifest: qwen 2.1 turbo (8-step) — the Turbo workflow needs it
+
+
+## v1.0.15
+
+handler: job.model select patches UNETLoader unet_name (standard/turbo/uncensored)
+Drop empty HF_TOKEN env var (warning noise; all manifest models are public)
+
+
+## v1.0.16
+
+handler: URL-encode workflow sync paths (filenames with spaces broke the whole sync)
