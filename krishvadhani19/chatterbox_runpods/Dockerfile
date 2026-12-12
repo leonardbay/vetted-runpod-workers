@@ -12,7 +12,10 @@ RUN [ -x /usr/local/bin/python ] || { echo "vetted: /usr/local/bin/python is not
     sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
 ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN python -m pip install --upgrade pip && \  
-    python -m pip install chatterbox-tts runpod hf-transfer
+    python -m pip install torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128 && \
+    python -m pip install --no-deps chatterbox-tts && \
+    python -c "import importlib.metadata as m; print('\n'.join(r for r in m.requires('chatterbox-tts') if not r.startswith(('torch=', 'torch>', 'torchaudio'))))" > /tmp/chatterbox-deps.txt && \
+    python -m pip install -r /tmp/chatterbox-deps.txt runpod hf-transfer
   
 # Set environment variables for optimized Hugging Face downloads
 ENV HF_HUB_ENABLE_HF_TRANSFER=1
