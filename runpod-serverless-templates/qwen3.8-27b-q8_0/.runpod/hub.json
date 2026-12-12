@@ -9,10 +9,7 @@
         "gpuCount": 1,
         "gpuIds": "AMPERE_48,ADA_48_PRO,AMPERE_80,ADA_80_PRO",
         "containerDiskInGb": 45,
-        "allowedCudaVersions": [
-            "12.8",
-            "12.9"
-        ],
+        "minCudaVersion": "12.8",
         "presets": [],
         "env": [
             {
