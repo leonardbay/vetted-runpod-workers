@@ -1,6 +1,6 @@
 # prilojject/runpod-rvc-trainer: vetted
 
-Status: broken: the local run of tests.json failed
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing RVC Voice Conversion Trainer (`cmwstnwrp000007l6ffxjdnzq`), release v1.0.2 = [9405a59](https://github.com/prilojject/runpod-rvc-trainer/commit/9405a59c30f4a6a1c678ebecff4607a831a391b5) of 2026-11-23T06:15:56Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -27,7 +27,7 @@ Upstream licence: MIT, kept as brought in (LICENSE LICENSE.upstream NOTICE); the
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.8) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1795414556 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/prilojject/runpod-rvc-trainer:9405a59` `sha256:a419431fab0be76f7446c3d7c4fd545f63b37161eef6ba2b9faa7d9b39c8ea4c`: 6.3 GB as zstd layers, 17.3GB unpacked with its layers | tools/vet |
+| image | `vetted/prilojject/runpod-rvc-trainer:9405a59` `sha256:088ebfdbecbc35d629864361c2cf4d1bfabe147bec8c43b08e62e639d784eebe`: 6.3 GB as zstd layers, 17.3GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -35,11 +35,11 @@ Endpoint: pool ADA_24, 80 GB container disk, workers 0 to 1, idle 5 s, 1200 s to
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| rvc_v2_40k_smoke_2_epochs | FAILED | NVIDIA GeForce RTX 5090 | 28.7 s | 1.3 s |  | GPU NVIDIA GeForce RTX 5090 (compute 12.0) is not supported by this image's PyTorch/CUDA build (Blackwell MIG GPUs are excluded in hub.json); redeploy on Ampere/Ada (RTX 4090, L40S, A6000 Ada, A6000, A40) |
+| rvc_v2_40k_smoke_2_epochs | COMPLETED | NVIDIA GeForce RTX 5090 | 42.4 s | 36.1 s | 7.2 GB | {"worker_version": "1.0.0", "run_name": "hub-test-rvc", "model_name": "zxowl", "version": "v2", "sample_rate": "40k", "status": "completed", "elapsed_seconds": 36.1, "config": {"version": "v2", "sample_rate": "40k", "dataset_url": "<url>", "model_name": "zxowl", "run_name": "hub-test-rvc", "preset": "default", "epochs": 2, "save_every_epoch": 2, "batch_size": 4, "f0_method": "rmvpe", "index_rate": 0.75, "pitch": 0, "num_samples": 0, "sample_audio_url": "", "hf_repo_id": "", "hf_private": true, "upload_url": "", "upload_to_bucket": true, "return_sample_base64": f |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
@@ -48,11 +48,12 @@ not run: the local run did not complete
 - `.runpod/hub.json`
 - `.runpod/tests.json`
 - `src/models.py`
+- `src/train.py`
 
 Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-- the local run of rvc_v2_40k_smoke_2_epochs ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"05c9dc81-02d3-4887-be90-a807e2ecaea3\", \"message\": \"Handler output: {'error': \\\"GPU NVIDIA GeForce RTX 5090 (compute 12.0) is not supported by this image's PyTorch/CUDA build (Blackwell MIG GPUs are excluded in hub.json); redeploy on Ampere/Ada (RTX 4090, L40S, A6000 Ada, A6000, A40)\\\", 'run_name': 'hub-test-rvc', 'config': {'version': 'v2', 'sample_rate': '
+None.
 
-<!-- vet-row: | [RVC Voice Conversion Trainer](https://console.runpod.io/hub/prilojject/runpod-rvc-trainer) | [prilojject/runpod-rvc-trainer](prilojject/runpod-rvc-trainer/VETTED.md) | v1.0.2 (`9405a59`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 | -->
+<!-- vet-row: | [RVC Voice Conversion Trainer](https://console.runpod.io/hub/prilojject/runpod-rvc-trainer) | [prilojject/runpod-rvc-trainer](prilojject/runpod-rvc-trainer/VETTED.md) | v1.0.2 (`9405a59`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
