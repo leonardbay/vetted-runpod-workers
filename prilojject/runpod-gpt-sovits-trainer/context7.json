@@ -1,0 +1,13 @@
+{
+  "project": "prilojject/runpod-gpt-sovits-trainer",
+  "title": "GPT-SoVITS Voice Cloning Trainer",
+  "description": "Runpod Serverless worker that trains GPT-SoVITS (v2ProPlus, v2Pro, v5turbo LoRA) from a zip of short audio clips and returns .pth + .ckpt weights.",
+  "docs": [
+    "README.md",
+    "llms.txt",
+    "AGENTS.md",
+    "openapi.yaml"
+  ],
+  "repo": "https://github.com/prilojject/runpod-gpt-sovits-trainer",
+  "upstream": "https://github.com/RVC-Boss/GPT-SoVITS"
+}
