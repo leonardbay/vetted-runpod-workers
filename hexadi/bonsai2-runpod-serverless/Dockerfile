@@ -18,7 +18,7 @@ WORKDIR /src
 
 # Bonsai 2 PQ2_0/PTQ1_0 requires the PrismML llama.cpp fork.
 RUN git init -q llama.cpp && cd llama.cpp && \
-    git fetch -q --depth 1 https://github.com/PrismML-Eng/llama.cpp.git b5cf8ce02aaf95c15375e2ed97f273fa7e274f5c && \
+    git fetch -q --depth 1 https://github.com/PrismML-Eng/llama.cpp.git cefef7c9d1415814ef2d00ca721ee1b8a6984d55 && \
     git checkout -q FETCH_HEAD
 
 WORKDIR /src/llama.cpp
