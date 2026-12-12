@@ -36,6 +36,8 @@ Upstream licence: none (no licence file in the repository); see "Workers without
   2.10.0+cu130, which needs `cuda-bindings` 13.0.3, and replaced it with torch 2.15.0 for CUDA 13.2. Without the
   constraints the steps run as the release runs them: torch stays 2.10.0+cu130 and the later step puts `cuda-bindings`
   13.5.1 back.
+- The test's one output, `…-audio.mp4`, is the video with its audio track muxed in (H.264 1024×1024 at 24 fps,
+  124 frames, 5.2 s, and AAC stereo audio at 32 kHz, read with ffprobe).
 - The local run used lanGPU's 80 GB pool: hub.json asks for `BLACKWELL_96`, which this lanGPU's price table has no
   pool for, and the listing names no pool of its own; the worker needs a 48 GB or larger GPU.
 - The worker downloads its models when it starts, so its RunPod run waits until lanGPU allows for that in a first
