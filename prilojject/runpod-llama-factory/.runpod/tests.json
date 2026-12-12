@@ -4,7 +4,7 @@
       "name": "llamafactory_qwen3_4b_qlora_sft_smoke",
       "input": {
         "model_name_or_path": "Qwen/Qwen3-4B-Instruct-2507",
-        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-llama-factory/main/examples/datasets/tiny_sft.json",
+        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-llama-factory/43b5a0ef6d22266459238580fd892ac209bb20d1/examples/datasets/tiny_sft.json",
         "dataset_format": "alpaca",
         "stage": "sft",
         "finetuning_type": "lora",
