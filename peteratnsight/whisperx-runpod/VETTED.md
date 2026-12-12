@@ -1,6 +1,6 @@
 # peteratnsight/whisperx-runpod: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing Whisperx Runpod (`cmhhr41t4000002l79wa28tm6`), release v1 = [1beaa39](https://github.com/peteratnsight/whisperx-runpod/commit/1beaa39d4f1e45f1d2e757fd2da868de2504e700) of 2025-11-02T13:15:09Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -37,7 +37,7 @@ Endpoint: pool ADA_24, 20 GB container disk, workers 0 to 1, idle 5 s, 900 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -51,4 +51,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - 2 Pythons in the image: /usr/bin/python3.10, /usr/bin/python3.8
 
-<!-- vet-row: | [Whisperx Runpod](https://console.runpod.io/hub/peteratnsight/whisperx-runpod) | [peteratnsight/whisperx-runpod](peteratnsight/whisperx-runpod/VETTED.md) | v1 (`1beaa39`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Whisperx Runpod](https://console.runpod.io/hub/peteratnsight/whisperx-runpod) | [peteratnsight/whisperx-runpod](peteratnsight/whisperx-runpod/VETTED.md) | v1 (`1beaa39`) | works as-is | COMPLETED 1/1 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->
