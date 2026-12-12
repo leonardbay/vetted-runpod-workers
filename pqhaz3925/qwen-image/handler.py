@@ -76,7 +76,7 @@ def load_model():
     torch_dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    pipeline = DiffusionPipeline.from_pretrained(model_name, torch_dtype=torch_dtype)
+    pipeline = DiffusionPipeline.from_pretrained(model_name, revision="75e0b4be04f60ec59a75f475837eced720f823b6", torch_dtype=torch_dtype)
     pipeline = pipeline.to(device)
 
     print(f"✅ Model loaded on {device}")

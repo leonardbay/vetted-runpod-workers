@@ -6,7 +6,8 @@
   "iconUrl": "https://cdn.prod.website-files.com/67d20fb9f56ff2ec6a7a657d/685b40411e38197aff6351df_poddy-3.webp",
   "config": {
     "runsOn": "GPU",
-    "containerDiskInGb": 5,
+    "containerDiskInGb": 100,
+    "gpuIds": "AMPERE_80",
     "env": [
       {
         "key": "HF_HOME",
