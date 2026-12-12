@@ -13,7 +13,7 @@ Pillow
 pydantic
 PyYAML
 qwen_vl_utils
-runpod
+runpod==1.8.1
 scikit_learn
 scipy
 Shapely
