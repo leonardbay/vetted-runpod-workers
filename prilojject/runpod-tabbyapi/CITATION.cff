@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+title: TabbyAPI EXL3 for Runpod Serverless
+message: If you use this worker, please cite it and upstream TabbyAPI / ExLlamaV3.
+type: software
+authors:
+  - name: prilojject
+license: AGPL-3.0
+repository-code: https://github.com/prilojject/runpod-tabbyapi
+url: https://prilojject.github.io/runpod-tabbyapi/
+abstract: >-
+  A Runpod Serverless worker that serves a headless OpenAI-compatible API
+  for large language models in EXL3 quants (and native FP16/BF16) via
+  official TabbyAPI and ExLlamaV3. Default model: turboderp/Qwen3-8B-exl3
+  4.0bpw on an RTX 4090 24 GB.
+keywords:
+  - tabbyapi
+  - exllamav3
+  - exl3
+  - openai
+  - runpod
+  - serverless
+  - llm
+  - qwen3
+references:
+  - type: software
+    title: TabbyAPI
+    authors:
+      - name: kingbri
+      - name: Splice86
+      - name: Turboderp
+    repository-code: https://github.com/theroyallab/tabbyAPI
+    license: AGPL-3.0
+  - type: software
+    title: ExLlamaV3
+    authors:
+      - name: Turboderp
+    repository-code: https://github.com/turboderp-org/exllamav3
+    license: MIT
+  - type: software
+    title: Qwen3-8B-exl3 (4.0bpw)
+    authors:
+      - name: turboderp
+      - name: Qwen Team
+      - name: Alibaba Cloud
+    url: https://huggingface.co/turboderp/Qwen3-8B-exl3
+    notes: Licensed under Apache-2.0 according to the Hugging Face model card. Base model Qwen/Qwen3-8B.

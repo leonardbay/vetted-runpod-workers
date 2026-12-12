@@ -1,0 +1,34 @@
+runpod-tabbyapi
+===============
+
+This worker is licensed under the GNU Affero General Public License v3.0
+(AGPL-3.0), the same license as upstream TabbyAPI. Do not describe this
+repository or the container image as MIT-licensed.
+
+Upstream software
+-----------------
+
+- TabbyAPI (https://github.com/theroyallab/tabbyAPI), GNU Affero GPL v3.0.
+  Creators / developers: kingbri (https://github.com/bdashore3),
+  Splice86 (https://github.com/Splice86), and Turboderp
+  (https://github.com/turboderp). The official LICENSE from the pinned
+  commit is included as LICENSE in this repository. A public GitHub
+  repository for this worker is required so that the AGPL source offer
+  is met when the API is provided over a network.
+
+- ExLlamaV3 (https://github.com/turboderp-org/exllamav3), MIT License,
+  Copyright (c) 2025 Turboderp. Official wheels are used (version 1.6.7
+  on the pinned TabbyAPI SHA). ExLlamaV2 is not installed in this image.
+
+Default model weights
+---------------------
+
+- turboderp/Qwen3-8B-exl3, revision 4.0bpw
+  (commit 1fd66d10f8fbdf071a0ff35842a2d1bf0df94b45), Apache License 2.0,
+  gated: false. Base model: Qwen/Qwen3-8B (Apache-2.0) by Qwen / Alibaba
+  Cloud. Quantized by turboderp. Weights are downloaded at runtime and
+  are not baked into the image.
+
+Optional weights you may select yourself (not the default) can carry
+other licenses, including the Llama 3.1 Community License for
+turboderp/Llama-3.1-70B-Instruct-exl3. Check the model card before use.
