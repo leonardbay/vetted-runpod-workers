@@ -172,6 +172,7 @@ repository.
 - [runpod-workers/worker-clipstral](https://github.com/runpod-workers/worker-clipstral) (`runpod-workers/worker-clipstral`)
 - [runpod-workers/worker-ollama](https://github.com/runpod-workers/worker-ollama) (`runpod-workers/worker-ollama`)
 - [runpod-workers/worker-vllm-omni](https://github.com/runpod-workers/worker-vllm-omni) (`runpod-workers/worker-vllm-omni`)
+- [Sharkoon1/code-complexity-llm-performance](https://github.com/Sharkoon1/code-complexity-llm-performance) (`sharkoon1/code-complexity-llm-performance`)
 <!-- nolicense:end -->
 
 ## Workers not included
@@ -247,4 +248,5 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [vLLM-Omni](https://console.runpod.io/hub/runpod-workers/worker-vllm-omni) | [runpod-workers/worker-vllm-omni](runpod-workers/worker-vllm-omni/VETTED.md) | 0.1.6 (`714c23f`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
 | [vLLM](https://console.runpod.io/hub/runpod-workers/worker-vllm) | [runpod-workers/worker-vllm](runpod-workers/worker-vllm/VETTED.md) | v2.32.2 (`61e9ee7`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
 | [Juno: A vLLM Handler](https://console.runpod.io/hub/sayhijuno/juno-handler) | [sayhijuno/juno-handler](sayhijuno/juno-handler/VETTED.md) | 1.0.0 (`b1b2eee`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
+| [LM-CC](https://console.runpod.io/hub/Sharkoon1/code-complexity-llm-performance) | [sharkoon1/code-complexity-llm-performance](sharkoon1/code-complexity-llm-performance/VETTED.md) | v0.1.20 (`e957f39`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 <!-- status:end -->
