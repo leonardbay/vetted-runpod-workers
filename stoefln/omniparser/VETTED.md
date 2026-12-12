@@ -1,6 +1,6 @@
 # stoefln/OmniParser: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing OmniParser (`cmq7wz541000007l7e2h6fse3`), release runpod-v0.1.3 = [90a72ed](https://github.com/stoefln/OmniParser/commit/90a72ed52face471f25f0488640ac4b947071787) of 2026-06-10T13:55:48Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -41,7 +41,7 @@ Endpoint: pool ADA_24, 20 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -58,4 +58,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 - the CUDA floor rises from 11.8, the lowest CUDA version the release allows, to 12.8
 - model downloads without a revision (pin them where the code allows): util/utils.py:48 from_pretrained(); util/utils.py:50 from_pretrained(model_name_or_path): check by hand; util/utils.py:60 from_pretrained(model_name_or_path): check by hand; util/utils.py:54 from_pretrained(model_name_or_path): check by hand
 
-<!-- vet-row: | [OmniParser](https://console.runpod.io/hub/stoefln/OmniParser) | [stoefln/omniparser](stoefln/omniparser/VETTED.md) | runpod-v0.1.3 (`90a72ed`) | local OK, RunPod pending: cap | COMPLETED 2/2 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [OmniParser](https://console.runpod.io/hub/stoefln/OmniParser) | [stoefln/omniparser](stoefln/omniparser/VETTED.md) | runpod-v0.1.3 (`90a72ed`) | fixed | COMPLETED 2/2 | not run: not prioritised | 2026-12-12 | -->
