@@ -565,7 +565,7 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
   [ ! -f "$tests" ] || test_env=$(cat "$tests" | jqc -c '[.config.env[]? | select(.value != null and .value != "") | {(.key): (.value | tostring)}] | add // {}')
   jqc -n -c --arg name "$ep_name" --arg image "$pull_ref" --argjson disk "$disk" --argjson env "$env_json" --argjson tenv "$test_env" \
     --arg pool "$pool" --argjson count "$count" --argjson excl "$excluded" --arg floor "$floor" --argjson init "$init_s" --argjson jobms "$job_ms" --arg volume "$volume" \
-    '{name: $name, image: $image, disk: $disk, env: ($env + $tenv),
+    '{name: $name, image: $image, disk: $disk, env: ($env + $tenv + {RUNPOD_MIN_DISK_PERCENT: "1"}),
       gpu: ({pools: [$pool], count: $count, excludedTypes: $excl} + (if $floor != "" then {minCudaVersion: $floor, allowedCudaVersions: []} else {} end)),
       workers: {min: 0, max: 1, idleTimeout: 5, initTimeout: $init}, timeout: $jobms}
       + (if $volume != "" then {networkVolumes: [$volume]} else {} end)' > "$run_dir/endpoint-body.json"
@@ -741,6 +741,7 @@ log "status: $status"
   printf '# %s, %s\n\n' "$folder" "$(et)"
   printf -- '- listing `%s`, %s = `%s`\n- status: %s\n' "$listing" "$tag" "$commit" "$status"
   printf -- '- endpoint `%s` (`%s`), image `%s` `%s`\n' "$ep_name" "${endpoint_id:--}" "$pull_ref" "${image_digest:--}"
+  [ -z "$endpoint_id" ] || printf -- '- endpoint env `RUNPOD_MIN_DISK_PERCENT=1` (lanGPU endpoint only, not in the folder): the SDK'"'"'s disk check reads the free space of the shared Data disk, which other builds shrink mid-run\n'
   printf -- '- RunPod: %s%s\n' "${runpod_state:--}" "${runpod_detail:+; $runpod_detail}"
   [ ! -f "$run_dir/prepare-final.json" ] || jqc -r '.task | "- Make available \(.state): " + ([.steps[]? | "\(.id) \(.state)\(if .detail then " (\(.detail))" else "" end)"] | join("; "))' < "$run_dir/prepare-final.json"
   cat "$run_dir/record-rows.md" 2>/dev/null || true
