@@ -86,26 +86,27 @@ tools/vet <listing-id>
    against the lock, the number of Pythons, PyTorch's CUDA build, the CUDA floor, model downloads without a revision;
 5. creates the lanGPU endpoint `vetted-<owner>-<repo>` (pool, disk and env from hub.json and tests.json, the CUDA
    floor, workers 0 to 1, idle 5 s, as long to start as the longest `tests.json` timeout and at least 600 s) and sends
-   every `tests.json` input with `policy.cloud: never`;
+   every `tests.json` input with `policy.cloud: never`; when five of its workers exit within 2 minutes of starting
+   (a crash loop), the jobs are cancelled and the worker is marked broken with the end of the last one's log;
 6. when all of them completed: Make available on RunPod (`POST /v2/serverless/<id>/runpod/prepare`) and the same inputs
    one at a time with `policy.cloud: force` (`--no-runpod` skips this), so only the first carries the reserve for
    RunPod's first start of the image. When lanGPU refuses for its RunPod daily or monthly cap,
    the worker is marked "local OK, RunPod pending: cap" and every later `tools/vet` skips RunPod until
    `$VET_STATE/runpod-capped` is removed; `--runpod-pending <why>` skips it the same way for another reason (e.g.
-   Docker Hub down) and marks the worker "local OK, RunPod pending: <why>";
-7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool) and the worker's row below, the run record
-   to `VET_RUNS`, and commits;
-8. deletes the endpoint with its RunPod twin (`?deleteTwin=true`), the registry tag and the local image, unless the
-   folder is in `VET_KEEP`; when the RunPod step is still to come (pending, Make available failed, or too big for the
-   local GPUs), the registry tag stays so that step can be done later from the same image. Earlier builds of the same
-   listing left dangling in the image store go too (their build time is the upstream commit's, which identifies them).
+   Docker Hub down, or a worker that downloads its model at start) and marks the worker "local OK, RunPod pending:
+   <why>". A worktree holds one RunPod twin at a time (RunPod counts every twin against the account's workers);
+7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool; URLs, registry addresses and cost figures
+   in quoted errors and logs replaced) and the worker's row below, the run record to `VET_RUNS`, and commits;
+8. deletes the endpoint with its RunPod twin, the registry tag and the local image, unless the folder is in
+   `VET_KEEP`; when the RunPod step is pending or Make available failed, the registry tag stays, so the RunPod step
+   can be done later. Earlier builds of the same listing left dangling in the image store go too (their build time
+   is the upstream commit's, which identifies them).
 
 When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
 folder, write what and why under "Changes and why" in its `VETTED.md` (tools/vet keeps that section), and run
 `tools/vet <listing-id>` again: it continues from what is there. Workers that need more GPU than the local GPUs have
-are built, pinned and made available on RunPod (their endpoint and twin stay), but no job is sent: they are marked
-"not runnable locally" and run on RunPod by hand. Workers whose container disk is over `VET_MAX_BUILD_GB` are not
-built.
+are built and pinned, their registry tag stays, and they are marked "not runnable locally" with their RunPod step
+pending, for one pass at the end. Workers whose container disk is over `VET_MAX_BUILD_GB` are not built.
 
 A worker that still doesn't work as released after that isn't included: its folder is removed and a line in
 `not-included.tsv` (repository, listing, release, the commit of our last attempt, the reason) puts it in "Workers not
@@ -157,6 +158,8 @@ repository.
 - [runpod-workers/astabrief](https://github.com/runpod-workers/astabrief) (`runpod-workers/astabrief`)
 - [runpod-workers/deep-cogito-cogito-671b-v2.1-FP8](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) (`runpod-workers/deep-cogito-cogito-671b-v2.1-fp8`)
 - [runpod-workers/worker-clipstral](https://github.com/runpod-workers/worker-clipstral) (`runpod-workers/worker-clipstral`)
+- [runpod-workers/worker-ollama](https://github.com/runpod-workers/worker-ollama) (`runpod-workers/worker-ollama`)
+- [runpod-workers/worker-vllm-omni](https://github.com/runpod-workers/worker-vllm-omni) (`runpod-workers/worker-vllm-omni`)
 <!-- nolicense:end -->
 
 ## Workers not included
@@ -201,12 +204,18 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Reflex: classify, route and extract JSON with GGUF models on scale-to-zero GPUs](https://console.runpod.io/hub/lateos-ai/reflex) | [lateos-ai/reflex](lateos-ai/reflex/VETTED.md) | v0.2.15-runpod-hub (`0591f57`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
 | [MinerU PDF Parser](https://console.runpod.io/hub/magictutor-ai/mineru-runpod) | [magictutor-ai/mineru-runpod](magictutor-ai/mineru-runpod/VETTED.md) | v1.8.0-magitutor.3 (`ed55e52`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
-| [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | fixed | COMPLETED 1/1 | FAILED | 2026-12-11 |
-| [vLLM - DeepCogito Cogito-671B-V2.1-FP8](https://console.runpod.io/hub/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) | [runpod-workers/deep-cogito-cogito-671b-v2.1-fp8](runpod-workers/deep-cogito-cogito-671b-v2.1-fp8/VETTED.md) | v1.0.0 (`71b36e4`) | not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built, pinned, on Docker Hub; RunPod run at the end) | - | made available on HOPPER_141; no job sent, RunPod run at the end | 2026-12-11 |
+| [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | local run pending: on lanGPU's 96 GB card the pool-rescaled memory share leaves vLLM no room for its KV cache; it passed on a 32 GB card before | FAILED | pending: it downloads its model at start | 2026-12-11 |
+| [vLLM - DeepCogito Cogito-671B-V2.1-FP8](https://console.runpod.io/hub/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) | [runpod-workers/deep-cogito-cogito-671b-v2.1-fp8](runpod-workers/deep-cogito-cogito-671b-v2.1-fp8/VETTED.md) | v1.0.0 (`71b36e4`) | not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built and pinned; RunPod pending: one pass at the end) | - | pending: too big for the local GPUs, one pass at the end | 2026-12-11 |
 | [Automatic1111 Stable Diffusion web UI](https://console.runpod.io/hub/runpod-workers/worker-a1111) | [runpod-workers/worker-a1111](runpod-workers/worker-a1111/VETTED.md) | 1.0.6 (`022c309`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Mistral Multimodal Embed 1B (Clipstral)](https://console.runpod.io/hub/runpod-workers/worker-clipstral) | [runpod-workers/worker-clipstral](runpod-workers/worker-clipstral/VETTED.md) | v1.0.0 (`493e95f`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [ComfyUI](https://console.runpod.io/hub/runpod-workers/worker-comfyui) | [runpod-workers/worker-comfyui](runpod-workers/worker-comfyui/VETTED.md) | 5.11.0 (`b7574c8`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Faster Whisper](https://console.runpod.io/hub/runpod-workers/worker-faster_whisper) | [runpod-workers/worker-faster_whisper](runpod-workers/worker-faster_whisper/VETTED.md) | 1.0.10 (`bd500dc`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
-| [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | fixed | COMPLETED 1/1 | not run: Make available failed | 2026-12-11 |
+| [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [Infinity Embedding](https://console.runpod.io/hub/runpod-workers/worker-infinity-embedding) | [runpod-workers/worker-infinity-embedding](runpod-workers/worker-infinity-embedding/VETTED.md) | 1.1.4 (`8ef2eed`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Ollama](https://console.runpod.io/hub/runpod-workers/worker-ollama) | [runpod-workers/worker-ollama](runpod-workers/worker-ollama/VETTED.md) | v1.3.0 (`1848765`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 6/6 | pending: it downloads its model at start | 2026-12-11 |
+| [SDXL (Stable Diffusion XL)](https://console.runpod.io/hub/runpod-workers/worker-sdxl) | [runpod-workers/worker-sdxl](runpod-workers/worker-sdxl/VETTED.md) | 2.1.1 (`dc33cd3`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [SDXL-turbo (Stable Diffusion XL turbo)](https://console.runpod.io/hub/runpod-workers/worker-sdxl-turbo) | [runpod-workers/worker-sdxl-turbo](runpod-workers/worker-sdxl-turbo/VETTED.md) | 1.1.1 (`8b93a56`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 |
+| [SGLang](https://console.runpod.io/hub/runpod-workers/worker-sglang) | [runpod-workers/worker-sglang](runpod-workers/worker-sglang/VETTED.md) | 3.0.0 (`9dbb861`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
+| [vLLM-Omni](https://console.runpod.io/hub/runpod-workers/worker-vllm-omni) | [runpod-workers/worker-vllm-omni](runpod-workers/worker-vllm-omni/VETTED.md) | 0.1.6 (`714c23f`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
+| [vLLM](https://console.runpod.io/hub/runpod-workers/worker-vllm) | [runpod-workers/worker-vllm](runpod-workers/worker-vllm/VETTED.md) | v2.32.2 (`61e9ee7`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
 <!-- status:end -->
