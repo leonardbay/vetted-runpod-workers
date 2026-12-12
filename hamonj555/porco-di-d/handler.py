@@ -52,7 +52,7 @@ def process_zoom(media_data, params):
         if gpu_available:
             # GPU command
             cmd = [
-                'ffmpeg', '-hwaccel', 'cuda',
+                'ffmpeg', '-hwaccel', 'cuda', '-hwaccel_output_format', 'cuda',
                 '-i', input_path,
                 '-vf', f'scale_cuda=iw*{zoom_factor}:ih*{zoom_factor}',
                 '-c:v', 'h264_nvenc',
