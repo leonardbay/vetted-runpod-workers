@@ -30,6 +30,7 @@ RUN [ -x /usr/bin/python ] || { echo "vetted: /usr/bin/python is not installed a
     sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
 ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN pip install --upgrade pip && \
+    pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128 && \
     pip install -r requirements-runpod.txt
 
 COPY . .
