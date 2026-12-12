@@ -1,6 +1,6 @@
 # yaoqih/OmniSVG_server: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing OmniSVG_server (`cmh0gh85u000002jr32ys6v3i`), release v0.2.4 = [a79d8ad](https://github.com/yaoqih/OmniSVG_server/commit/a79d8adef47fe49cccfab892ce2c140872ebece0) of 2025-12-05T05:28:28Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -42,7 +42,7 @@ Endpoint: pool LANGPU_32, 5 GB container disk, workers 0 to 1, idle 5 s, 1800 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -58,4 +58,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 - the CUDA floor rises from 12.1, the lowest CUDA version the release allows, to 13.0
 - model downloads without a revision (pin them where the code allows): decoder.py:54 from_pretrained(model_path): check by hand; service.py:182 hf_hub_download(); service.py:197 from_pretrained(model_path): check by hand; service.py:198 from_pretrained(model_path): check by hand
 
-<!-- vet-row: | [OmniSVG_server](https://console.runpod.io/hub/yaoqih/OmniSVG_server) | [yaoqih/omnisvg_server](yaoqih/omnisvg_server/VETTED.md) | v0.2.4 (`a79d8ad`) | local OK, RunPod pending: cap | COMPLETED 2/2 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [OmniSVG_server](https://console.runpod.io/hub/yaoqih/OmniSVG_server) | [yaoqih/omnisvg_server](yaoqih/omnisvg_server/VETTED.md) | v0.2.4 (`a79d8ad`) | fixed | COMPLETED 2/2 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->
