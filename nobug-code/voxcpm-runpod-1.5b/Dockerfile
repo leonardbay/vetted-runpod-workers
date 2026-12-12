@@ -31,7 +31,7 @@ COPY handler.py .
 # MODEL_PATH       : where the VoxCPM1.5 weights live on the Network Volume
 # ZIPENHANCER_PATH : where ZipEnhancer weights live on the Network Volume
 # ENABLE_DENOISER  : "1" to enable, "0" to disable
-ENV VOXCPM_MODEL=openbmb/VoxCPM-1.5B
+ENV VOXCPM_MODEL=openbmb/VoxCPM1.5
 
 
 CMD ["python", "-u", "./handler.py"]

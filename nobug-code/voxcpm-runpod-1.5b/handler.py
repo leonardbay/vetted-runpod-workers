@@ -10,6 +10,7 @@ import torchaudio
 import runpod
 from voxcpm import VoxCPM
 from transformers.trainer_utils import set_seed
+from huggingface_hub import snapshot_download
 
 # --- Env ---
 VOXCPM_MODEL = os.getenv("VOXCPM_MODEL", "openbmb/VoxCPM1.5")
@@ -22,8 +23,9 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 
 # --- Load once at startup ---
 print(f"[VoxCPM] Loading model '{VOXCPM_MODEL}' on {device}...")
+MODEL_REVISIONS = {"openbmb/VoxCPM1.5": "21c5944939d8750786d45603a313ba4e382313a8"}
 model = VoxCPM.from_pretrained(
-    hf_model_id=VOXCPM_MODEL,
+    hf_model_id=VOXCPM_MODEL if os.path.isdir(VOXCPM_MODEL) else snapshot_download(VOXCPM_MODEL, revision=MODEL_REVISIONS.get(VOXCPM_MODEL)),
     load_denoiser=ENABLE_DENOISER,
     zipenhancer_model_id=ZIPENHANCER_PATH,
 )

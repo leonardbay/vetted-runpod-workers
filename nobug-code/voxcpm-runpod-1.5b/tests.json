@@ -22,6 +22,12 @@
     }
   ],
   "config": {
-    "gpuTypeId": "NVIDIA GeForce RTX 4090"
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "env": [
+      {
+        "key": "ENABLE_DENOISER",
+        "value": "0"
+      }
+    ]
   }
 }
