@@ -123,7 +123,7 @@ def check_access(cfg, token: str | None = None) -> dict[str, Any]:
     for rel in required_files(cfg.version, cfg.sample_rate):
         hub_name = "rmvpe.pt" if rel == "rmvpe/rmvpe.pt" else rel
         try:
-            meta = get_hf_file_metadata(hf_hub_url(HF_REPO, hub_name), token=token)
+            meta = get_hf_file_metadata(hf_hub_url(HF_REPO, hub_name, revision=HF_REVISION), token=token)
             size = meta.size or 0
             expected = SIZES.get(rel)
             rec: dict[str, Any] = {
