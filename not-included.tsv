@@ -12,3 +12,6 @@ paxonlee/madgraph-serverless	https://github.com/paxonlee/madgraph-serverless	Mad
 tanujdargan/runpod-worker-ollama	https://github.com/tanujdargan/runpod-worker-ollama	Runpod Worker Ollama	cmfb59uh5000002l43v0ycg3l	v2.0.0	4a4f16d50073555b2e36aef52ed42b9d99f1fe69	dc2e30407	2026-12-12	Its handler.py doesn't parse (an IndentationError at line 15, where part of a function is missing), so the worker exits at every start.
 unlikeacorn/f	https://github.com/UnlikeAcorn/f	Instareels	cmggljqkj000002lb9hlpdo6c	1	a5dfde78c	-	2026-12-12	The repository is no longer available on GitHub.
 unlikeacorn/g	https://github.com/UnlikeAcorn/g	Wan2.2-Animate Local GPU	cmggmhq6a000002l79mlhb87w	0.01	44606c651	-	2026-12-12	The repository is no longer available on GitHub.
+victorftrdba/ocr-endpoint	https://github.com/victorftrdba/ocr-endpoint	RolmOCR Endpoint	cmgh9t4qp000002jm5ex5g7gh	0.5	54aea4a4e	-	2026-12-12	The repository is no longer available on GitHub.
+victorftrdba/olmocr-endpoint	https://github.com/victorftrdba/olmocr-endpoint	Olmocr Endpoint	cmfwxmcsw000002l17zlpdef6	3.9	9acb6b6f2	-	2026-12-12	The repository is no longer available on GitHub.
+victorftrdba/rolmocr-endpoint	https://github.com/victorftrdba/rolmocr-endpoint	RolmOCR Endpoint	cmgdxwzyf000002il4eg593vc	2.2	6475b8259	-	2026-12-12	The repository is no longer available on GitHub.

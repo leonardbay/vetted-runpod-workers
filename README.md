@@ -197,6 +197,9 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [tanujdargan/runpod-worker-ollama](https://github.com/tanujdargan/runpod-worker-ollama) (Runpod Worker Ollama) | v2.0.0 (`4a4f16d`) | Its handler.py doesn't parse (an IndentationError at line 15, where part of a function is missing), so the worker exits at every start. | 2026-12-12 |
 | [UnlikeAcorn/f](https://github.com/UnlikeAcorn/f) (Instareels) | 1 (`a5dfde7`) | The repository is no longer available on GitHub. | 2026-12-12 |
 | [UnlikeAcorn/g](https://github.com/UnlikeAcorn/g) (Wan2.2-Animate Local GPU) | 0.01 (`44606c6`) | The repository is no longer available on GitHub. | 2026-12-12 |
+| [victorftrdba/ocr-endpoint](https://github.com/victorftrdba/ocr-endpoint) (RolmOCR Endpoint) | 0.5 (`54aea4a`) | The repository is no longer available on GitHub. | 2026-12-12 |
+| [victorftrdba/olmocr-endpoint](https://github.com/victorftrdba/olmocr-endpoint) (Olmocr Endpoint) | 3.9 (`9acb6b6`) | The repository is no longer available on GitHub. | 2026-12-12 |
+| [victorftrdba/rolmocr-endpoint](https://github.com/victorftrdba/rolmocr-endpoint) (RolmOCR Endpoint) | 2.2 (`6475b82`) | The repository is no longer available on GitHub. | 2026-12-12 |
 <!-- notincluded:end -->
 
 ## Status
