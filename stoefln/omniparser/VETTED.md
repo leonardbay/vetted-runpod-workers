@@ -1,6 +1,6 @@
 # stoefln/OmniParser: vetted
 
-Status: broken: the worker keeps exiting at start (5 exits within 2 min of starting)
+Status: local OK, RunPod pending: cap
 
 RunPod Hub listing OmniParser (`cmq7wz541000007l7e2h6fse3`), release runpod-v0.1.3 = [90a72ed](https://github.com/stoefln/OmniParser/commit/90a72ed52face471f25f0488640ac4b947071787) of 2026-06-10T13:55:48Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -28,7 +28,7 @@ Upstream licence: CC-BY-4.0, kept as brought in (LICENSE); the worker's code sta
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (11.8) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1781099748 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/stoefln/omniparser:90a72ed` `sha256:1308154a1891f13e6ba56417c3d12245a3599aa13c749ab8224c3b632b2fed49`: 10.1 GB as zstd layers, 29GB unpacked with its layers | tools/vet |
+| image | `vetted/stoefln/omniparser:90a72ed` `sha256:142e00f44e1ce67011ae530dd0b06e97162598508c3aebf0437483a299b0019a`: 10.1 GB as zstd layers, 29GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -36,12 +36,12 @@ Endpoint: pool ADA_24, 20 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| parse_sample_image | CANCELLED | a GPU of pool ADA_24 | 0 s | 0 s |  |  |
-| parse_google_page | CANCELLED | a GPU of pool ADA_24 | 0 s | 0 s |  |  |
+| parse_sample_image | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.4 s | 11 s | 1.4 GB | {"latency": 0.3706018924713135, "parsed_content_list": [], "timings": {"validate_s": 0.03467917442321777, "init_s": 10.583689451217651, "parse_s": 0.3706018924713135, "total_s": 10.988973617553711, "decode_image_s": 0.0001685619354248047, "ocr_s": 0.1755986213684082, "yolo_s": 0.1942613124847412, "caption_s": 7.963180541992188e-05, "annotate_s": 0.0, "encode_image_s": 0.0}} |
+| parse_google_page | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 11.8 s | 0.9 s | 6.1 GB | {"latency": 0.852064847946167, "parsed_content_list": [{"type": "text", "interactivity": false, "content": "Google", "source": "box_ocr_content_ocr", "bbox": [0.10960172861814499, 0.007410838268697262, 0.13707934319972992, 0.025474756956100464]}, "… 52 items"], "timings": {"validate_s": 0.002054929733276367, "init_s": 9.<worker>-07, "parse_s": 0.852064847946167, "total_s": 0.8541216850280762, "decode_image_s": 0.0006613731384277344, "ocr_s": 0.46985316276550293, "yolo_s": 0.13386321067810059, "caption_s": 0.22389650344848633, "annotate_s": 0.0, "encode_image_s": 0.0}} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: cap
 
 ## Files changed from upstream
 
@@ -57,6 +57,5 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 - the CUDA floor rises from 11.8, the lowest CUDA version the release allows, to 12.8
 - model downloads without a revision (pin them where the code allows): util/utils.py:48 from_pretrained(); util/utils.py:50 from_pretrained(model_name_or_path): check by hand; util/utils.py:60 from_pretrained(model_name_or_path): check by hand; util/utils.py:54 from_pretrained(model_name_or_path): check by hand
-- the worker kept exiting within 2 min of starting; the last one's log ends: data: {"line":"{\"requestId\": null, \"message\": \"Fitness check failed: _disk_check | RuntimeError: Insufficient disk space: 355.78GB free (9.7%), 10.0% required\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T17:09:54.625346102Z"} data: {"line":"{\"requestId\": null, \"message\": \"Traceback: Traceback (most recent call last):\\n  File \\\"/usr/local/lib/python3.10/dist-packages
 
-<!-- vet-row: | [OmniParser](https://console.runpod.io/hub/stoefln/OmniParser) | [stoefln/omniparser](stoefln/omniparser/VETTED.md) | runpod-v0.1.3 (`90a72ed`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-12 | -->
+<!-- vet-row: | [OmniParser](https://console.runpod.io/hub/stoefln/OmniParser) | [stoefln/omniparser](stoefln/omniparser/VETTED.md) | runpod-v0.1.3 (`90a72ed`) | local OK, RunPod pending: cap | COMPLETED 2/2 | pending: cap | 2026-12-12 | -->
