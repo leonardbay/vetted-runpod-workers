@@ -43,12 +43,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV PATH="/opt/venv/bin:${PATH}"
 
 # ===========================================================================
-# Layer 2: PyTorch nightly (CUDA 12.6) + ComfyUI + deps (cached — stable)
+# Layer 2: PyTorch 2.13.0 (CUDA 13.0) + ComfyUI + deps (cached — stable)
 # ===========================================================================
 RUN uv pip install pip setuptools wheel \
-    && echo "Installing PyTorch 2.13.0 for CUDA 12.9..." \
+    && echo "Installing PyTorch 2.13.0 for CUDA 13.0..." \
     && uv pip install torch==2.13.0 torchvision torchaudio \
-        --index-url https://download.pytorch.org/whl/cu129 \
+        --index-url https://download.pytorch.org/whl/cu130 \
     && echo "Cloning ComfyUI v0.27.0..." \
     && git clone --depth 1 --branch v0.27.0 \
         https://github.com/Comfy-Org/ComfyUI.git /comfyui \
