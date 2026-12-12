@@ -1,0 +1,17 @@
+{
+  "tests": [
+    {
+      "name": "validation_text_input",
+      "input": {
+        "text": "Hello world",
+        "language": "en"
+      },
+      "timeout": 60000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "allowedCudaVersions": ["12.4"]
+  }
+}
