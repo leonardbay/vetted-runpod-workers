@@ -1,0 +1,38 @@
+{
+  "tests": [
+    {
+      "name": "ocr_demo",
+      "input": {
+        "image": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/release/2.7/doc/imgs/11.jpg",
+        "output_format": "json"
+      },
+      "timeout": 300000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA RTX A5000",
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "PIPELINE_VERSION",
+        "value": "v1.6"
+      },
+      {
+        "key": "DEFAULT_TASKS",
+        "value": "ocr"
+      },
+      {
+        "key": "OUTPUT_FORMAT",
+        "value": "json"
+      },
+      {
+        "key": "MAX_NEW_TOKENS",
+        "value": "128"
+      }
+    ],
+    "allowedCudaVersions": [
+      "12.8", "12.7", "12.6", "12.5", "12.4",
+      "12.3", "12.2", "12.1", "12.0", "11.8"
+    ]
+  }
+}
