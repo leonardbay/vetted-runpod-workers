@@ -1,5 +1,33 @@
 {
   "tests": [
+    {
+      "name": "transcribe",
+      "input": {
+        "engine": "faster-whisper",
+        "model": "ivrit-ai/whisper-large-v3-turbo-ct2",
+        "streaming": false,
+        "transcribe_args": {
+          "url": "https://github.com/metaldaniel/HebrewASR-Comparison/raw/cacbe9f0e23489688ea5640e4282a5ce2f071842/HaTankistiot_n12-mp3.mp3",
+          "language": "he"
+        }
+      },
+      "timeout": 600000
+    },
+    {
+      "name": "transcribe_diarize",
+      "input": {
+        "engine": "stable-whisper",
+        "model": "ivrit-ai/whisper-large-v3-turbo-ct2",
+        "streaming": false,
+        "transcribe_args": {
+          "url": "https://github.com/metaldaniel/HebrewASR-Comparison/raw/cacbe9f0e23489688ea5640e4282a5ce2f071842/HaTankistiot_n12-mp3.mp3",
+          "language": "he",
+          "diarize": true,
+          "verbose": false
+        }
+      },
+      "timeout": 900000
+    }
   ],
   "config": {
     "gpuId": "AMPERE_16",
