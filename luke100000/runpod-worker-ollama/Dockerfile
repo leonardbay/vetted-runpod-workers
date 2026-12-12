@@ -33,6 +33,7 @@ RUN apt-get update --yes --quiet && DEBIAN_FRONTEND=noninteractive apt-get insta
 WORKDIR /work
 
 # Add my src as /work
+ENV PIP_IGNORE_INSTALLED=1
 ADD ./src /work
 
 # Set defaut ollama models directory to /runpod-volume where runpod will mount the volume by default
