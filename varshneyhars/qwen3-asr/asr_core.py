@@ -23,6 +23,10 @@ import requests
 
 MODEL_ID = os.environ.get("QWEN_MODEL_ID", "Qwen/Qwen3-ASR-1.7B-hf")
 ALIGNER_MODEL_ID = os.environ.get("QWEN_ALIGNER_MODEL_ID", "Qwen/Qwen3-ForcedAligner-0.6B-hf")
+MODEL_REVISIONS = {
+    "Qwen/Qwen3-ASR-1.7B-hf": "bcd2b5b7f32b480ab5790554cfa8347f246a14f3",
+    "Qwen/Qwen3-ForcedAligner-0.6B-hf": "c07281df297b9905d24a508279258cccf987a064",
+}
 # Word timestamps need a second model (~1.8 GB). Disable to shrink the image
 # and skip its load if you only ever need plain text.
 ENABLE_ALIGNER = os.environ.get("QWEN_ENABLE_ALIGNER", "true").lower() == "true"
@@ -132,9 +136,9 @@ def _get_model():
                 dtype = torch.float32  # bf16 on CPU is unusably slow
             print(f"[lazy-init] Loading {MODEL_ID} (device={device}, dtype={dtype})")
 
-            processor = AutoProcessor.from_pretrained(MODEL_ID)
+            processor = AutoProcessor.from_pretrained(MODEL_ID, revision=MODEL_REVISIONS.get(MODEL_ID))
             model = Qwen3ASRForConditionalGeneration.from_pretrained(
-                MODEL_ID, dtype=dtype, device_map=device
+                MODEL_ID, dtype=dtype, device_map=device, revision=MODEL_REVISIONS.get(MODEL_ID)
             )
             model.eval()
 
@@ -175,9 +179,9 @@ def _get_aligner():
                 dtype = torch.float32
             print(f"[lazy-init] Loading aligner {ALIGNER_MODEL_ID}")
 
-            processor = AutoProcessor.from_pretrained(ALIGNER_MODEL_ID)
+            processor = AutoProcessor.from_pretrained(ALIGNER_MODEL_ID, revision=MODEL_REVISIONS.get(ALIGNER_MODEL_ID))
             aligner = AutoModelForTokenClassification.from_pretrained(
-                ALIGNER_MODEL_ID, dtype=dtype, device_map=device
+                ALIGNER_MODEL_ID, dtype=dtype, device_map=device, revision=MODEL_REVISIONS.get(ALIGNER_MODEL_ID)
             )
             aligner.eval()
             _MODEL_INFO["aligner_load_seconds"] = round(time.perf_counter() - started, 2)
