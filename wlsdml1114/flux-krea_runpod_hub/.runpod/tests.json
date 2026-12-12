@@ -1,0 +1,19 @@
+{
+  "tests": [
+    {
+      "name": "z_image_text_to_image",
+      "input": {
+        "prompt": "a beautiful landscape with mountains and a lake",
+        "seed": 12345,
+        "width": 512,
+        "height": 512
+      },
+      "timeout": 600000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "minCudaVersion": "12.8"
+  }
+}

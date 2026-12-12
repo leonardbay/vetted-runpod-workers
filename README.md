@@ -173,6 +173,7 @@ repository.
 - [runpod-workers/worker-ollama](https://github.com/runpod-workers/worker-ollama) (`runpod-workers/worker-ollama`)
 - [runpod-workers/worker-vllm-omni](https://github.com/runpod-workers/worker-vllm-omni) (`runpod-workers/worker-vllm-omni`)
 - [Sharkoon1/code-complexity-llm-performance](https://github.com/Sharkoon1/code-complexity-llm-performance) (`sharkoon1/code-complexity-llm-performance`)
+- [wlsdml1114/Flux-krea_Runpod_hub](https://github.com/wlsdml1114/Flux-krea_Runpod_hub) (`wlsdml1114/flux-krea_runpod_hub`)
 <!-- nolicense:end -->
 
 ## Workers not included
@@ -257,4 +258,5 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [LM-CC](https://console.runpod.io/hub/Sharkoon1/code-complexity-llm-performance) | [sharkoon1/code-complexity-llm-performance](sharkoon1/code-complexity-llm-performance/VETTED.md) | v0.1.20 (`e957f39`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 | [llama.cpp inference](https://console.runpod.io/hub/sullivanmatt/inference-worker) | [sullivanmatt/inference-worker](sullivanmatt/inference-worker/VETTED.md) | server-cuda12-b8967 (`0fc5b3b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 | [LTX 2.5 ComfyUI Worker](https://console.runpod.io/hub/vavo/LTX2.5-serverless) | [vavo/ltx2.5-serverless](vavo/ltx2.5-serverless/VETTED.md) | v5.8.7 (`26a9e5b`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod pending: one pass at the end) | - | pending: too big for the local GPUs, one pass at the end | 2026-12-12 |
+| [Flux Krea, Z-image](https://console.runpod.io/hub/wlsdml1114/Flux-krea_Runpod_hub) | [wlsdml1114/flux-krea_runpod_hub](wlsdml1114/flux-krea_runpod_hub/VETTED.md) | zimage_v0.3 (`5e0066c`) | local OK, RunPod pending: waiting for lanGPU to count RunPod's image pull in a first start (X40) | COMPLETED 1/1 | pending: waiting for lanGPU to count RunPod's image pull in a first start (X40) | 2026-12-12 |
 <!-- status:end -->
