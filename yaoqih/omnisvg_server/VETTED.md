@@ -1,6 +1,6 @@
 # yaoqih/OmniSVG_server: vetted
 
-Status: broken: the listed release doesn't build: error: resolution-too-deep
+Status: local OK, RunPod pending: cap
 
 RunPod Hub listing OmniSVG_server (`cmh0gh85u000002jr32ys6v3i`), release v0.2.4 = [a79d8ad](https://github.com/yaoqih/OmniSVG_server/commit/a79d8adef47fe49cccfab892ce2c140872ebece0) of 2025-12-05T05:28:28Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -24,26 +24,38 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 |---|---|---|
 | base image | `runpod/pytorch:2.2.0-py3.10-cuda12.1.1-devel-ubuntu22.04@sha256:75bf115d87ee3813f8026fed3e11bae3bf68bfd789a9566878735245b723ef8b` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
+| Python packages | requirements.lock: 136 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v0.2.4 with only the base image and apt pinned, 2026-12-12 14:07:35 ET |
+| Python | 3.10.12 (/usr/bin/python3.10) | the image |
+| PyTorch | 2.14.1 (CUDA 13.0) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 13.0 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.1) and torch's CUDA build (13.0) |
 | build time | SOURCE_DATE_EPOCH 1764912508 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/yaoqih/omnisvg_server:a79d8ad` `sha256:b9f18d1f2b8b8e140eb8c7b7b98a395643636ebff9e4451f46d850bc0f9551f4`: 9.0 GB as zstd layers, 28.9GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the listed release doesn't build: error: resolution-too-deep
+Endpoint: pool LANGPU_32, 5 GB container disk, workers 0 to 1, idle 5 s, 1800 s to start, 1800 s per job.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| validation_text_input | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.9 s | 78.1 s | 12.1 GB | {"status": "ok", "task_type": "text-to-svg", "model_size": "4B", "subtype": "icon", "elapsed_ms": 78056, "num_candidates": 1, "return_png": true, "parameters": {"temperature": 0.4, "top_p": 0.9, "top_k": 50, "repetition_penalty": 1.05, "num_candidates": 1, "max_length": 512}, "candidates": [{"index": 1, "path_count": 2, "svg": "<svg xmlns=\"<url>" viewBox=\"0.0 0.0 200.0 200.0\" height=\"200px\" width=\"200px\"><path fill=\"currentColor\" fill-opacity=\"1.0\"  filling=\"0\" d=\"M100.0 199.0 C45.0 199.0 0.0 155.0 0.0 1… (650 chars)", "png_base64": "<png 1024x1024, 52 KB>"}], "primary_svg": "<svg xmlns=\"<url>" viewBox=\"0.0 0.0 200.0 200.0\" heigh |
+| validation_image_input | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 80.3 s | 8.2 s | 9.2 GB | {"status": "no_valid_candidates", "task_type": "image-to-svg", "model_size": "4B", "subtype": "image", "elapsed_ms": 8201, "num_candidates": 0, "return_png": true, "message": "No valid SVG generated. Try adjusting parameters.", "parameters": {"temperature": 0.3, "top_p": 0.9, "top_k": 50, "repetition_penalty": 1.05, "num_candidates": 1, "max_length": 512}, "candidates": [], "processed_input_png_base64": "<png 448x448, 37 KB>"} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: cap
 
 ## Files changed from upstream
 
 - `Dockerfile`
 - `requirements.txt`
+- `.runpod/hub.json`
 - `.runpod/tests.json`
 
-Added by vetted-runpod-workers (MIT): `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-None.
+- the CUDA floor rises from 12.1, the lowest CUDA version the release allows, to 13.0
+- model downloads without a revision (pin them where the code allows): decoder.py:54 from_pretrained(model_path): check by hand; service.py:182 hf_hub_download(); service.py:197 from_pretrained(model_path): check by hand; service.py:198 from_pretrained(model_path): check by hand
 
-<!-- vet-row: | [OmniSVG_server](https://console.runpod.io/hub/yaoqih/OmniSVG_server) | [yaoqih/omnisvg_server](yaoqih/omnisvg_server/VETTED.md) | v0.2.4 (`a79d8ad`) | broken: the listed release doesn't build: error: resolution-too-deep | - | - | 2026-12-12 | -->
+<!-- vet-row: | [OmniSVG_server](https://console.runpod.io/hub/yaoqih/OmniSVG_server) | [yaoqih/omnisvg_server](yaoqih/omnisvg_server/VETTED.md) | v0.2.4 (`a79d8ad`) | local OK, RunPod pending: cap | COMPLETED 2/2 | pending: cap | 2026-12-12 | -->
