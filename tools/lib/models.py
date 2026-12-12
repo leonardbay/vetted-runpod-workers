@@ -11,16 +11,53 @@ def name_of(func):
     return func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
 
 
-def unpinned(call, local):
+def string_of(value):
+    if isinstance(value, ast.Constant) and isinstance(value.value, str):
+        return value.value
+    if (isinstance(value, ast.Call) and name_of(value.func) in ("getenv", "get") and len(value.args) >= 2
+            and isinstance(value.args[1], ast.Constant) and isinstance(value.args[1].value, str)):
+        return value.args[1].value
+    return None
+
+
+def assigned_strings(tree):
+    values = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            targets = node.targets
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            targets = [node.target]
+        else:
+            continue
+        for target in targets:
+            if isinstance(target, ast.Name):
+                values.setdefault(target.id, set()).add(string_of(node.value))
+    return values
+
+
+def remote(repo):
+    return not repo.startswith(("/", "."))
+
+
+def unpinned(call, local, values):
     name = name_of(call.func)
     keywords = {k.arg for k in call.keywords}
     if "revision" in keywords or None in keywords or name in local:
-        return False
+        return None
     if name in DOWNLOADS:
-        return True
-    if name == "from_pretrained" and call.args and isinstance(call.args[0], ast.Constant) and isinstance(call.args[0].value, str):
-        return not call.args[0].value.startswith(("/", "."))
-    return False
+        return "%s()" % name
+    if name != "from_pretrained" or not call.args:
+        return None
+    arg = call.args[0]
+    repo = string_of(arg) if isinstance(arg, ast.Constant) else None
+    if repo is not None:
+        return "from_pretrained()" if remote(repo) else None
+    if isinstance(arg, ast.Name):
+        seen = values.get(arg.id, set())
+        if len(seen) == 1 and None not in seen:
+            repo = next(iter(seen))
+            return "from_pretrained(%s = %r)" % (arg.id, repo) if remote(repo) else None
+    return "from_pretrained(%s): check by hand" % ast.unparse(arg)[:60]
 
 
 root = sys.argv[1]
@@ -44,9 +81,12 @@ for base, dirs, files in os.walk(root):
 local = {n.name for t in trees.values() for n in ast.walk(t) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
 found = []
 for rel, tree in sorted(trees.items()):
+    values = assigned_strings(tree)
     for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and unpinned(node, local):
-            found.append("%s:%d %s()" % (rel, node.lineno, name_of(node.func)))
+        if isinstance(node, ast.Call):
+            what = unpinned(node, local, values)
+            if what:
+                found.append("%s:%d %s" % (rel, node.lineno, what))
 for rel, text in sorted(shell.items()):
     for n, line in enumerate(text.splitlines(), 1):
         m = SHELL_RE.search(line)

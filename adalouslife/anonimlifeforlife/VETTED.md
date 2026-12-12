@@ -15,11 +15,11 @@ None beyond the pins below.
 | What | Pinned to | From |
 |---|---|---|
 | base image | `python:3.10-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d` | the tag the release names, resolved to its digest |
-| apt (Ubuntu) | snapshot.ubuntu.com 20261211T161500Z | the archive as it was then |
+| apt (Debian) | snapshot.debian.org 20261211T161500Z | the archive as it was then |
 | Python packages | requirements.lock: 104 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v.1.7.1 with only the base image and apt pinned, 2026-12-11 11:15:12 ET |
 | Python | 3.10.22 (/usr/local/bin/python3.10) | the image |
 | build time | SOURCE_DATE_EPOCH 1758430477 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/adalouslife/anonimlifeforlife:d0a76e3` `sha256:be80335f6754e9ff7c33d308b8447f52a8bcb6bdb7cfce66436bc2d50e450514`: 0.1 GB as zstd layers, 412MB unpacked with its layers | tools/vet |
+| image | `vetted/adalouslife/anonimlifeforlife:d0a76e3` `sha256:2737756590978d6921e3921d05045a693aba3bb47ecaf1e5bbf396e451c5a280`: 0.1 GB as zstd layers, 412MB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 

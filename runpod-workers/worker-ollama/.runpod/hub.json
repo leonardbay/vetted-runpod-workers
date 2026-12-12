@@ -1,0 +1,190 @@
+{
+  "title": "Ollama",
+  "description": "Run any Ollama model or Hugging Face GGUF repo on serverless. Works with Runpod model caching, chat and completion requests, streaming, tool calling, and model caching on network volumes.",
+  "type": "serverless",
+  "category": "language",
+  "iconUrl": "https://ollama.com/public/ollama.png",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 100,
+    "gpuIds": "BLACKWELL_96,ADA_80_PRO,AMPERE_80",
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "HF_MODEL",
+        "input": {
+          "name": "Hugging Face Model (Optional)",
+          "type": "huggingface",
+          "description": "Hugging Face repo containing GGUF files, e.g. 'unsloth/Qwen3-8B-GGUF'. A 'hf.co/<org>/<repo>' form, a full huggingface.co URL, and a trailing ':<quant>' tag are all accepted and normalised. NOT the same field as 'Ollama Model': that one takes an Ollama model name, this takes a Hugging Face repo id. When both are set, this one wins and 'Ollama Model' is ignored. Also separate from the endpoint's own Model field, which controls Runpod's model caching. Must be a GGUF repo -- safetensors-only repos are rejected with an error. Set the endpoint's Model field to this same repo so Runpod's model store pre-downloads it for free.",
+          "default": "",
+          "advanced": false
+        }
+      },
+      {
+        "key": "HF_QUANTIZATION",
+        "input": {
+          "name": "Hugging Face Model Quantization (Optional)",
+          "type": "string",
+          "description": "Which GGUF quantization to load from the Hugging Face repo, e.g. 'Q4_K_M', 'Q8_0', 'IQ4_XS', 'BF16'. Optional: when left empty, a ':<quant>' tag on the repo above is used if present, otherwise Q4_K_M, the same default Ollama's own puller uses. Set it explicitly to control quality and VRAM use. Ignored unless 'Hugging Face Model' is set.",
+          "default": "",
+          "advanced": false
+        }
+      },
+      {
+        "key": "OLLAMA_MODEL",
+        "input": {
+          "name": "Ollama Model (Optional)",
+          "type": "string",
+          "description": "Ollama model to pull at startup. Any Ollama library model (e.g. 'llama3.2:3b') or an Ollama-style HuggingFace reference with a quant tag (e.g. 'hf.co/prism-ml/Bonsai-27B-gguf:Q1_0'). Ignored when 'Hugging Face Model' is set. If both are left empty the worker falls back to 'llama3.2:3b'.",
+          "default": "",
+          "advanced": false
+        }
+      },
+      {
+        "key": "HF_TOKEN",
+        "input": {
+          "name": "Hugging Face Token",
+          "type": "string",
+          "description": "Hugging Face access token, required only for gated or private models. This is separate from the Hugging Face token you enter in the endpoint's Model Caching settings: that one is used by Runpod for the pre-download, this one is used by the worker when it has to fetch the model itself. Leave empty for public models.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "HF_MODEL_FILE",
+        "input": {
+          "name": "GGUF Filename",
+          "type": "string",
+          "description": "Exact .gguf path inside the Hugging Face repo, e.g. 'Qwen3-8B-Q4_K_M.gguf'. Escape hatch for repos where the quantization name matches several files. Overrides 'Quantization'. For a multi-part GGUF, name any shard and all of them are loaded.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "RUNPOD_MODEL_CACHE_DIR",
+        "input": {
+          "name": "Model Store Path",
+          "type": "string",
+          "description": "Where Runpod's model caching places the pre-downloaded Hugging Face cache. Only change this if Runpod changes the mount path.",
+          "default": "/runpod-volume/huggingface-cache/hub",
+          "advanced": true
+        }
+      },
+      {
+        "key": "OLLAMA_TEMPLATE",
+        "input": {
+          "name": "Chat Template Override",
+          "type": "string",
+          "description": "Ollama Go template used when registering a Hugging Face GGUF. Leave empty to use the template embedded in the GGUF. Set this only if chat output looks malformed.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "OLLAMA_CONTEXT_LENGTH",
+        "input": {
+          "name": "Context Length",
+          "type": "number",
+          "description": "Context window size in tokens. Larger values use more VRAM.",
+          "default": 4096,
+          "advanced": true
+        }
+      },
+      {
+        "key": "OLLAMA_KV_CACHE_TYPE",
+        "input": {
+          "name": "KV Cache Type",
+          "type": "string",
+          "description": "Quantization type for the KV cache. q8_0 and q4_0 reduce VRAM usage at some quality cost. Requires Flash Attention.",
+          "default": "f16",
+          "options": [
+            { "label": "f16", "value": "f16" },
+            { "label": "q8_0", "value": "q8_0" },
+            { "label": "q4_0", "value": "q4_0" }
+          ],
+          "advanced": true
+        }
+      },
+      {
+        "key": "OLLAMA_FLASH_ATTENTION",
+        "input": {
+          "name": "Flash Attention",
+          "type": "boolean",
+          "description": "Enable flash attention. Reduces VRAM usage and is required for KV cache quantization.",
+          "default": true,
+          "advanced": true
+        }
+      },
+      {
+        "key": "OLLAMA_NUM_PARALLEL",
+        "input": {
+          "name": "Num Parallel",
+          "type": "number",
+          "description": "Number of requests processed in parallel per loaded model. Increases VRAM usage per parallel slot.",
+          "default": 1,
+          "advanced": true
+        }
+      },
+      {
+        "key": "OLLAMA_MAX_LOADED_MODELS",
+        "input": {
+          "name": "Max Loaded Models",
+          "type": "number",
+          "description": "Maximum number of models loaded into VRAM at the same time.",
+          "default": 1,
+          "advanced": true
+        }
+      },
+      {
+        "key": "OLLAMA_KEEP_ALIVE",
+        "input": {
+          "name": "Keep Alive",
+          "type": "string",
+          "description": "How long a model stays loaded after a request (e.g. '5m', '24h'). '-1' keeps it loaded for the lifetime of the worker (recommended for serverless).",
+          "default": "-1",
+          "advanced": true
+        }
+      },
+      {
+        "key": "OLLAMA_MAX_QUEUE",
+        "input": {
+          "name": "Max Queue",
+          "type": "number",
+          "description": "Maximum number of queued requests before Ollama rejects new ones.",
+          "default": 512,
+          "advanced": true
+        }
+      },
+      {
+        "key": "OLLAMA_LOAD_TIMEOUT",
+        "input": {
+          "name": "Load Timeout",
+          "type": "string",
+          "description": "Maximum time Ollama waits for a model to load into memory before failing the request (e.g. '10m', '60m'). Defaults to 60m so a large model loading on a fresh worker is not killed by Ollama's built-in 5m limit; only lower it if you want faster failure on misconfigured models.",
+          "default": "60m",
+          "advanced": true
+        }
+      },
+      {
+        "key": "OLLAMA_SCHED_SPREAD",
+        "input": {
+          "name": "GPU Spread",
+          "type": "boolean",
+          "description": "Spread a model across all GPUs instead of loading it on a single GPU. Only relevant for multi-GPU workers.",
+          "default": false,
+          "advanced": true
+        }
+      },
+      {
+        "key": "OLLAMA_DEBUG",
+        "input": {
+          "name": "Debug Logging",
+          "type": "boolean",
+          "description": "Enable verbose Ollama server logs for troubleshooting.",
+          "default": false,
+          "advanced": true
+        }
+      }
+    ]
+  }
+}

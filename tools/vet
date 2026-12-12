@@ -10,9 +10,11 @@ Vets one RunPod Hub listing end to end: brings in the listed commit, pins it, bu
 editing the folder: it continues from what is already there.
 
   --no-runpod            skip the RunPod step
-  --runpod-pending WHY   skip the RunPod step for now: status "local OK, RunPod pending: WHY", endpoint and registry tag kept
+  --runpod-pending WHY   skip the RunPod step for now: status "local OK, RunPod pending: WHY"; the registry tag stays,
+                         the endpoint goes
   --freeze-from IMAGE    lock the Python versions this image holds, instead of a probe build of the release
-  --apt-snapshot TS      Ubuntu snapshot for apt (YYYYMMDDTHHMMSSZ); default: --freeze-from's build time, else now
+  --apt-snapshot TS      the moment apt reads its snapshot archive at (YYYYMMDDTHHMMSSZ); default: VET_APT_SNAPSHOT,
+                         else --freeze-from's build time, else now
   --pool POOL            the GPU pool when the listing names none (default ADA_24)
   --no-cleanup           keep the endpoint and images of a worker not in VET_KEEP
   --pins-only            the code changes in the folder only pin things (status "works as-is", not "fixed")
@@ -63,9 +65,18 @@ py() {
     -v "$TOOLS/lib:/vet:ro" -v "$ROOT:/r" -v "$VET_RUNS:/runs" -w /r "$UV_IMAGE" python3 -I "/vet/$script" "$@"
 }
 
-public() { sed -E "s#https?://[^ \"')]+#<url>#g; s#${REGISTRY_PUSH//./\\.}#<registry>#g; s#${REGISTRY_PULL//./\\.}#<registry>#g"; }
+public() { sed -E "s#https?://[^ \"')]+#<url>#g; s#[$][0-9]+([.][0-9]+)?#<cost>#g; s#${REGISTRY_PUSH//./\\.}#<registry>#g; s#${REGISTRY_PULL//./\\.}#<registry>#g"; }
 
 capped_marker=$VET_STATE/runpod-capped
+twin_lock=$VET_STATE/twin-lock.$(printf %s "$ROOT" | cksum | cut -d' ' -f1)
+take_twin_lock() {
+  until mkdir "$twin_lock" 2>/dev/null; do
+    log "another RunPod step of this worktree holds a twin; waiting ($twin_lock)"
+    sleep 30
+  done
+  trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$API_BODY"' EXIT
+  trap 'exit 143' TERM INT
+}
 stop() { [ "$stop_after" = "$1" ] && { log "stopping after $1 as asked"; exit 0; } || true; }
 
 # --- the listing and its commit, from lanGPU
@@ -74,6 +85,18 @@ api GET /library/hub/listings
 jqc -c --arg id "$listing" '.listings[] | select(.id == $id)' < "$API_BODY" > "$run_dir/listing.json"
 [ -s "$run_dir/listing.json" ] || die "lanGPU lists no listing $listing"
 api GET "/library/hub/commit?listing=$listing"
+tag_unusable=
+if { [ "$API_CODE" = 409 ] && grep -q "doesn't build a moved tag" "$API_BODY"; } || { [ "$API_CODE" = 502 ] && grep -qE "has no tag [^ ]+ on GitHub" "$API_BODY"; }; then
+  built=$(jqc -r '.release.commit // ""' < "$run_dir/listing.json")
+  [[ $built =~ ^[0-9a-f]{7,40}$ ]] || die "GET /library/hub/commit: HTTP $API_CODE $(cat "$API_BODY")"
+  full=$(curl -s --max-time 20 ${GITHUB_TOKEN:+-K <(printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN")} \
+    "https://api.github.com/repos/$(jqc -r '"\(.owner)/\(.repo)"' < "$run_dir/listing.json")/commits/$built" | jqc -r '.sha // ""' 2>/dev/null) || full=
+  [[ $full =~ ^[0-9a-f]{40}$ && $full == "$built"* ]] || die "lanGPU can't use the listing's tag and GitHub doesn't know $built: $(cat "$API_BODY")"
+  tag_unusable=$(jqc -r '.detail // ""' < "$API_BODY")
+  jqc -c --arg c "$full" '{tag: .release.tag, commit: $c, tag_unusable: true}' < "$run_dir/listing.json" > "$API_BODY"
+  API_CODE=200
+  log "lanGPU can't use the tag; bringing in the commit RunPod built, $full"
+fi
 [ "$API_CODE" = 200 ] || die "GET /library/hub/commit: HTTP $API_CODE $(cat "$API_BODY")"
 cp "$API_BODY" "$run_dir/commit.json"
 IFS=$'\t' read -r owner repo title tag commit < <(cat "$run_dir/listing.json" "$run_dir/commit.json" |
@@ -124,6 +147,7 @@ dockerfile=$(dockerfile_of "$folder")
 [ -f "$dockerfile" ] || die "$folder has no Dockerfile"
 hub=$folder/.runpod/hub.json tests=$folder/.runpod/tests.json
 notes=()
+[ -z "$tag_unusable" ] || notes+=("lanGPU can't build this release from its tag $tag; this folder is the commit RunPod built, and lanGPU's Hub Get builds it only with this folder set as the listing's source (lanGPU: $(printf %s "$tag_unusable" | public))")
 
 # --- pins: base images by digest, apt by snapshot
 py rewrite.py refs "$dockerfile" > "$run_dir/refs.json"
@@ -137,6 +161,8 @@ done < <(jqc -r '.[] | select(.internal|not) | select(.pinned|not) | select(.unr
 printf %s "$digests" | py rewrite.py pin "$dockerfile" > "$run_dir/pinned.json"
 while read -r u; do notes+=("FROM $u: a build argument without a default, not pinned"); done < <(jqc -r '.[] | select(.unresolved|length>0) | .raw' < "$run_dir/refs.json")
 
+[ -n "$snapshot" ] || snapshot=${VET_APT_SNAPSHOT:-}
+[ -z "$snapshot" ] || [[ $snapshot =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || die "an apt snapshot moment looks like 20261211T161600Z, not $snapshot"
 if [ -z "$snapshot" ] && [ -n "$freeze_from" ]; then
   created=$(docker image inspect "$freeze_from" --format '{{.Created}}' 2>/dev/null) || created=
   [ -z "$created" ] || snapshot=$(date -u -d "$created" +%Y%m%dT%H%M00Z 2>/dev/null) || snapshot=
@@ -192,6 +218,30 @@ freeze() {
   docker run --rm -i --network none --entrypoint "$2" "$1" -I - < "$TOOLS/lib/freeze.py"
 }
 
+os_id() {
+  local img=$1 had=1 id=
+  docker image inspect "$img" >/dev/null 2>&1 || { had=; docker pull -q "$img" >/dev/null 2>&1 || { echo unknown; return; }; }
+  id=$(docker run --rm --network none --entrypoint sh "$img" -c '. /etc/os-release 2>/dev/null; echo "${ID:-unknown}"' 2>/dev/null | tail -1) || id=
+  [ -n "$had" ] || docker image rm "$img" >/dev/null 2>&1 || true
+  echo "${id:-unknown}"
+}
+
+os_pin_rows() {
+  local ref apt img id
+  while IFS=$'\t' read -r ref apt; do
+    img=$ref
+    [[ $ref == *@sha256:* ]] || img=$(grep -oE "${ref//./\\.}@sha256:[0-9a-f]{64}" "$dockerfile" | head -1) || true
+    id=$(os_id "${img:-$ref}")
+    if [ "$apt" = true ] && grep -q snapshot.ubuntu.com "$dockerfile" && [ "$id" = ubuntu ]; then
+      printf '| apt (Ubuntu) | snapshot.ubuntu.com %s | the archive as it was then |\n' "$snapshot"
+    elif [ "$apt" = true ] && grep -q snapshot.debian.org "$dockerfile" && [ "$id" = debian ]; then
+      printf '| apt (Debian) | snapshot.debian.org %s | the archive as it was then |\n' "$snapshot"
+    else
+      printf '| system packages (%s) | not pinned | the tools pin only the Ubuntu and Debian archives |\n' "$id"
+    fi
+  done < <(jqc -r '.[] | select(.internal|not) | select(.apt or .os_pkgs) | "\(.ref)\t\(.apt)"' < "$run_dir/refs.json" | sort -u) | sort -u
+}
+
 build_failed=
 if [ "$disk" -gt "$max_build" ]; then
   not_local=${not_local:-"container disk ${disk} GB"}
@@ -214,12 +264,14 @@ if [ -z "$build_failed" ] && [ ! -f "$folder/requirements.lock" ]; then
     freeze "$ref_image" "$py_path" > "$run_dir/ref-freeze.json"
     base=$(jqc -r '[.[] | select(.internal|not)] | last | .ref' < "$run_dir/refs.json")
     base_pinned=$(grep -o "${base//./\\.}@sha256:[0-9a-f]*" "$dockerfile" | head -1) || base_pinned=$base
+    had_base=; docker image inspect "$base_pinned" >/dev/null 2>&1 && had_base=1
     docker pull -q "$base_pinned" >/dev/null
     if docker run --rm --network none --entrypoint sh "$base_pinned" -c "[ -x $py_path ]" 2>/dev/null; then
       freeze "$base_pinned" "$py_path" > "$run_dir/base-freeze.json"
     else
       echo '{"dists": []}' > "$run_dir/base-freeze.json"
     fi
+    [ -n "$had_base" ] || docker image rm "$base_pinned" >/dev/null 2>&1 || true
     py lockin.py "$run_in/ref-freeze.json" "$run_in/base-freeze.json" "$source_note" > "$folder/requirements.lock.in"
     "$TOOLS/lock" "$folder"
     if [ -z "$freeze_from" ]; then
@@ -282,7 +334,7 @@ if [ -z "$build_failed" ]; then
 fi
 
 # --- local run through lanGPU
-endpoint_id= local_ok= local_failed= local_output_bad= local_crashloop= local_rows=() record_rows=() local_since= CRASH_WORKER=
+endpoint_id= local_ok= local_failed= local_output_bad= crash_loop= CRASH_WORKER= run_started= local_rows=() record_rows=()
 ep_name="vetted-${folder//\//-}"
 pool=$pool_override
 [ -n "$pool" ] || pool=$(jqc -r '.marks.pool // (if .marks.kind == "runpod" then .config.gpuIds[0] else null end) // "ADA_24"' < "$run_dir/listing.json")
@@ -295,19 +347,26 @@ touch "$run_dir/gpus.tsv"
 note_gpus() {
   api GET "/v2/serverless/$endpoint_id/workers"
   jqc -r '[.workers[]?, .recentlyExited[]?] | .[] | select(.gpuTypeId) | "\(.id)\t\(.gpuTypeId)"' < "$API_BODY" 2>/dev/null >> "$run_dir/gpus.tsv" || true
-  CRASH_WORKER=$(jqc -r --arg since "$local_since" '[.recentlyExited[]? | select((.startedAt // "") >= $since and ((.stopping // "") | test("exited with code")) and (.uptimeSeconds // 0) < 60)] | if length >= 5 then "\(length)\t\(.[0].id)" else "" end' < "$API_BODY" 2>/dev/null || true)
 }
 
 wait_jobs() {
-  local label=$1 deadline=$(( $(date +%s) + $2 * 60 )) pending id st
+  local label=$1 deadline=$(( $(date +%s) + $2 * 60 )) pending id st quick
   shift 2
   while :; do
     pending=0
     if [ "$label" = local ]; then
       note_gpus
-      if [ -n "$CRASH_WORKER" ]; then
-        log "the worker exited ${CRASH_WORKER%%$'\t'*} times within a minute of starting: cancelling the jobs"
-        deadline=0
+      quick=$(jqc --arg t "$run_started" '[.recentlyExited[]? | select((.startedAt // "") >= $t and (.uptimeSeconds // 999) < 120 and ((.stopping // "") | test("exited with code")))] | length' < "$API_BODY" 2>/dev/null) || quick=0
+      if [ "${quick:-0}" -ge 5 ]; then
+        CRASH_WORKER=$(jqc -r --arg t "$run_started" '[.recentlyExited[]? | select((.startedAt // "") >= $t and ((.stopping // "") | test("exited with code")))] | sort_by(.startedAt) | last | .id // ""' < "$API_BODY")
+        log "crash loop: $quick workers exited within 2 min of starting; cancelling the jobs"
+        for id in "$@"; do
+          [ -f "$run_dir/job-$id.json" ] && continue
+          api POST "/v2/$endpoint_id/cancel/$id"
+          api GET "/v2/$endpoint_id/status/$id"
+          cp "$API_BODY" "$run_dir/job-$id.json"
+        done
+        return 1
       fi
     fi
     for id in "$@"; do
@@ -386,11 +445,11 @@ job_rows() {
     gpu=$(awk -F'\t' -v w="$(jqc -r '.workerId // ""' < "$f")" '$1 == w { g = $2 } END { print g }' "$run_dir/gpus.tsv")
     gpu=${gpu:-"a GPU of pool $pool"}
   fi
-  jqc -r --arg n "$name" --arg s "$summary" --arg g "$gpu" '"| \($n) | \(.status) | \($g) | \((.delayTime // 0) / 1000 | . * 10 | round / 10) s | \((.executionTime // 0) / 1000 | . * 10 | round / 10) s | \(if .vramMiB then "\(.vramMiB / 1024 | . * 10 | round / 10) GB" else "" end) | \(if .status == "COMPLETED" then ($s | gsub("\\|"; "\\|")) else ((.error // .output.error // "") | tostring | .[0:300] | gsub("\\|"; "\\|") | gsub("\n"; " ")) end) |"' < "$f"
+  jqc -r --arg n "$name" --arg s "$summary" --arg g "$gpu" '"| \($n) | \(.status) | \($g) | \((.delayTime // 0) / 1000 | . * 10 | round / 10) s | \((.executionTime // 0) / 1000 | . * 10 | round / 10) s | \(if .vramMiB then "\(.vramMiB / 1024 | . * 10 | round / 10) GB" else "" end) | \(if .status == "COMPLETED" then ($s | gsub("\\|"; "\\|")) else ((.error // .output.error // "") | tostring | .[0:300] | gsub("\\|"; "\\|") | gsub("\n"; " ")) end) |"' < "$f" | public
   jqc -r --arg n "$name" --arg g "$gpu" '"| \($n) | `\(.id)` | `\(.workerId // "")` | \($g) | \(.status) | \((.delayTime // 0) / 1000) s | \((.executionTime // 0) / 1000) s | \(if .cloudCostUsd then "$\(.cloudCostUsd)" else "" end) |"' < "$f" >> "$run_dir/record-rows.md"
 }
 
-if [ -z "$build_failed" ] && { [ -z "$not_local" ] || [ -n "$too_big" ]; }; then
+if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
   api GET /v2/serverless
   endpoint_id=$(jqc -r --arg n "$ep_name" '[(if type == "array" then . else (.endpoints // .data // []) end)[] | select(.name == $n) | .id] | first // ""' < "$API_BODY")
   env_json=$(cat "$hub" | jqc -c '[.config.env[]? | {key, v: (if has("value") then .value elif .input then (if .input.type == "boolean" then (if .input.default == true then (.input.trueValue // "true") elif .input.default == false then (.input.falseValue // "false") else null end) else .input.default end) else null end)} | select(.v != null and .v != "") | {(.key): (.v | tostring)}] | add // {}')
@@ -408,26 +467,13 @@ if [ -z "$build_failed" ] && { [ -z "$not_local" ] || [ -n "$too_big" ]; }; then
     endpoint_id=$(jqc -r '.id // ""' < "$API_BODY")
   fi
   cp "$API_BODY" "$run_dir/endpoint.json"
-  if [ -n "$too_big" ] && ! { [ -n "$endpoint_id" ] && [[ $API_CODE =~ ^20 ]]; }; then
-    notes+=("lanGPU refused the endpoint: HTTP $API_CODE $(head -c 300 "$API_BODY" | public)")
-    endpoint_id=
-  fi
-  [ -n "$too_big" ] || { [ -n "$endpoint_id" ] && [[ $API_CODE =~ ^20 ]]; } || die "creating endpoint $ep_name: HTTP $API_CODE $(head -c 300 "$API_BODY")"
-  [ -z "$endpoint_id" ] || log "endpoint $ep_name = $endpoint_id ($pool, disk $disk GB, CUDA floor ${floor:-none})"
-fi
-if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
+  [ -n "$endpoint_id" ] && [[ $API_CODE =~ ^20 ]] || die "creating endpoint $ep_name: HTTP $API_CODE $(head -c 300 "$API_BODY")"
+  log "endpoint $ep_name = $endpoint_id ($pool, disk $disk GB, CUDA floor ${floor:-none})"
 
   printf '\n### Local\n\n| Test | Job | Worker | GPU | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
-  local_since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  run_started=$(date -u +%Y-%m-%dT%H:%M:%SZ) CRASH_WORKER=
   run_tests never local || true
   local_ok=1
-  if [ -n "$CRASH_WORKER" ]; then
-    local_ok= local_failed=1 local_crashloop=${CRASH_WORKER%%$'\t'*}
-    wid=${CRASH_WORKER#*$'\t'}
-    api GET "/v2/serverless/$endpoint_id/workers/$wid/logs?tail=3000"
-    cp "$API_BODY" "$run_dir/worker-$wid.log"
-    notes+=("the worker exited $local_crashloop times within a minute of starting, so the local jobs were cancelled; its log ends: $(grep -aiE 'error|exception|traceback' "$run_dir/worker-$wid.log" | tail -3 | tr '\n' ' ' | public | cut -c1-400)")
-  fi
   for i in "${!JOB_IDS[@]}"; do
     local_rows+=("$(job_rows "${JOB_IDS[$i]}" "${JOB_NAMES[$i]}" local)")
     st=$(jqc -r '.status' < "$run_dir/job-${JOB_IDS[$i]}.json")
@@ -447,22 +493,28 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
       fi
     fi
   done
+  if [ -n "$CRASH_WORKER" ]; then
+    crash_loop=1 local_ok=
+    api GET "/v2/serverless/$endpoint_id/workers/$CRASH_WORKER/logs?tail=3000"
+    cp "$API_BODY" "$run_dir/worker-$CRASH_WORKER.log"
+    notes+=("the worker kept exiting within 2 min of starting; the last one's log ends: $(grep -aiE 'error|exception|traceback' "$run_dir/worker-$CRASH_WORKER.log" | tail -3 | tr '\n' ' ' | public | cut -c1-400)")
+  fi
   [ "${#JOB_IDS[@]}" -gt 0 ] || { local_ok=; notes+=("no test was sent: $(printf %s "${SUBMIT_ERROR:-tests.json has no tests}" | public)"); }
 fi
 stop local
 
-# --- RunPod, through lanGPU, only after the local run completed; too big for the local GPUs: Make available only
+# --- RunPod, through lanGPU, only after the local run completed; too big for the local GPUs: later, in one pass
 runpod_state= runpod_detail= runpod_rows=() runpod_pool=$pool
-if [ -n "$local_ok" ] || { [ -n "$too_big" ] && [ -n "$endpoint_id" ]; }; then
+[ -z "$too_big" ] || [ -n "$build_failed" ] || runpod_state="pending: too big for the local GPUs, one pass at the end"
+if [ -n "$local_ok" ]; then
   if [ -n "$no_runpod" ]; then
     runpod_state="skipped (--no-runpod)"
   elif [ -n "$runpod_pending" ]; then
     runpod_state="pending: $runpod_pending"
-  elif [ -n "$too_big" ]; then
-    runpod_state="pending: too big for the local GPUs"
   elif [ -f "$capped_marker" ]; then
     runpod_state="pending: cap" runpod_detail="lanGPU refused an earlier job of this batch for its RunPod cap"
   else
+    take_twin_lock
     api POST "/v2/serverless/$endpoint_id/runpod/prepare"
     cp "$API_BODY" "$run_dir/prepare-start.json"
     if [[ $API_CODE =~ ^20 ]] || [ "$API_CODE" = 409 ]; then
@@ -479,9 +531,6 @@ if [ -n "$local_ok" ] || { [ -n "$too_big" ] && [ -n "$endpoint_id" ]; }; then
       if [ "$st" = done ]; then
         twin_pool=$(jqc -r '.task.steps[]? | select(.id == "twin") | .detail // ""' < "$run_dir/prepare-final.json" | sed -n 's/.* on \([A-Z0-9_]*\)$/\1/p')
         runpod_pool=${twin_pool:-$pool}
-        if [ -n "$too_big" ]; then
-          runpod_state="made available on $runpod_pool; no job sent, RunPod run at the end"
-        else
         printf '\n### RunPod\n\n| Test | Job | Worker | Pool | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
         run_tests force runpod
         all=1 capped= cost_files=()
@@ -507,7 +556,6 @@ if [ -n "$local_ok" ] || { [ -n "$too_big" ] && [ -n "$endpoint_id" ]; }; then
           runpod_state="not all sent" runpod_detail+="; $SUBMIT_ERROR"
         else
           runpod_state=$([ -n "$all" ] && echo "COMPLETED ${#JOB_IDS[@]}/${#JOB_IDS[@]}" || echo "FAILED")
-        fi
         fi
       else
         err=$(jqc -r '.task.error // "no error given"' < "$API_BODY" | head -c 300)
@@ -541,18 +589,14 @@ if [ -n "$build_failed" ]; then
   status="broken: $build_failed"
   [ -n "$not_local" ] && status="not runnable locally: $not_local; $build_failed"
 elif [ -n "$too_big" ]; then
-  case $runpod_state in
-    "made available"*) status="not runnable locally: $not_local (built, pinned, on Docker Hub; RunPod run at the end)" ;;
-    "pending: "*) status="not runnable locally: $not_local (built and pinned; Make available and RunPod run at the end)" ;;
-    *) status="not runnable locally: $not_local (built and pinned; RunPod: ${runpod_state:-not made available})" ;;
-  esac
+  status="not runnable locally: $not_local (built and pinned; RunPod pending: one pass at the end)"
 elif [ -n "$not_local" ]; then
   status="not runnable locally: $not_local (built and pinned)"
 elif [ -n "$local_ok" ]; then
   status=$([ -n "$changed_other" ] && echo fixed || echo "works as-is")
   case $runpod_state in "pending: "*) status="local OK, RunPod $runpod_state" ;; esac
-elif [ -n "$local_crashloop" ]; then
-  status="broken: the worker exits at start ($local_crashloop times within a minute of starting)"
+elif [ -n "$crash_loop" ]; then
+  status="broken: the worker keeps exiting at start (5 exits within 2 min of starting)"
 elif [ -n "$local_output_bad" ] && [ -z "$local_failed" ]; then
   status="broken: the local run completed, but its output fails the output check"
 else
@@ -573,6 +617,7 @@ log "status: $status"
 
 # --- VETTED.md and the README row
 vetted=$folder/VETTED.md
+os_rows=$(os_pin_rows)
 changes="None beyond the pins below."
 if [ -f "$vetted" ] && grep -q '^## Changes and why' "$vetted"; then
   changes=$(sed -n '/^## Changes and why/,/^<!-- generated by tools\/vet/p' "$vetted" | sed '1d;$d')
@@ -592,7 +637,7 @@ row="| [$title](https://console.runpod.io/hub/$owner/$repo) | [$folder]($folder/
   printf '<!-- generated by tools/vet below; edits there are overwritten -->\n\n'
   printf '## Pins\n\n| What | Pinned to | From |\n|---|---|---|\n'
   grep -oE '[^ =]+@sha256:[0-9a-f]{64}' "$dockerfile" | sort -u | sed 's/^/| base image | `/; s/$/` | the tag the release names, resolved to its digest |/' || true
-  grep -q snapshot.ubuntu.com "$dockerfile" && printf '| apt (Ubuntu) | snapshot.ubuntu.com %s | the archive as it was then |\n' "$snapshot"
+  [ -z "$os_rows" ] || printf '%s\n' "$os_rows"
   [ "$lock_count" -gt 0 ] && printf '| Python packages | requirements.lock: %s packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | %s |\n' "$lock_count" "$(grep -m1 '^# from ' "$folder/requirements.lock.in" | sed 's/^# from //' | public)"
   [ -n "$python_version" ] && printf '| Python | %s (%s) | the image |\n' "$python_version" "$pythons"
   [ -n "$torch" ] && printf '| PyTorch | %s (CUDA %s) | requirements.lock or the base image |\n' "$torch" "${cuda_torch:-?}"
@@ -633,28 +678,32 @@ fi
 
 # --- clean up a worker not in VET_KEEP
 runpod_later=
-case $runpod_state in "pending: "*|"not run: Make available"*|"not run: lanGPU refused Make available"*) [ -z "$endpoint_id" ] || runpod_later=1 ;; esac
-if [ -n "$no_cleanup" ]; then
+case $runpod_state in "pending: "*|"not run: Make available"*|"not run: lanGPU refused Make available"*) runpod_later=1 ;; esac
+if [ -n "$no_cleanup" ] || kept "$folder"; then
   :
-elif [ -n "$too_big" ] || { [ -n "$runpod_later" ] && ! kept "$folder"; }; then
-  if [ -n "$endpoint_id" ]; then
-    api DELETE "/v2/serverless/$endpoint_id?deleteTwin=true"
-    log "endpoint $endpoint_id deleted with any twin: HTTP $API_CODE; registry tag kept for the RunPod pass at the end ($runpod_state)"
-  fi
-  docker image rm -f "$push_ref" "$pull_ref" >/dev/null 2>&1 || true
-elif ! kept "$folder"; then
+else
   if [ -n "$endpoint_id" ]; then
     api DELETE "/v2/serverless/$endpoint_id?deleteTwin=true"
     log "endpoint $endpoint_id deleted with its twin: HTTP $API_CODE"
   fi
+  if [ -n "$runpod_later" ]; then
+    log "registry tag kept for the RunPod step later ($runpod_state)"
+  else
   dg=$(registry HEAD "/v2/$(image_name "$folder")/manifests/$short" -I -H 'Accept: application/vnd.oci.image.manifest.v1+json' | tr -d '\r' | sed -n 's/^[Dd]ocker-[Cc]ontent-[Dd]igest: //p') || true
   [ -n "$dg" ] && registry DELETE "/v2/$(image_name "$folder")/manifests/$dg" -o /dev/null -w "registry tag deleted: HTTP %{http_code}\n" >&2 || true
+  fi
   docker image rm -f "$push_ref" "$pull_ref" >/dev/null 2>&1 || true
 fi
+built_at=$(TZ=UTC date -d "@$epoch" +%Y-%m-%dT%H:%M:%SZ)
+for id in $(docker images --filter dangling=true -q --no-trunc | sort -u); do
+  [ "$(docker image inspect --format '{{.Created}}' "$id" 2>/dev/null)" = "$built_at" ] || continue
+  docker image rm "$id" >/dev/null 2>&1 && log "removed $id, an earlier build of this listing" || true
+done
 docker buildx prune --builder "$BUILDER" -f --max-used-space "${VET_BUILD_CACHE_GB:-300}gb" >/dev/null 2>&1 || true
 
 git add -A "$folder" README.md
 [ ! -f "$ROOT/not-included.tsv" ] || git add not-included.tsv
+for f in UPSTREAM VETTED.md requirements.lock requirements.lock.in .dockerignore .runpod/tests.json; do [ ! -e "$folder/$f" ] || git add -f "$folder/$f"; done
 git commit -q -m "Vet $owner/$repo $tag: $status" && log "committed $(git rev-parse --short HEAD)"
 if [ -n "$not_included" ] && [[ $status == broken:* ]]; then
   "$TOOLS/not-included" "$folder" "$not_included"

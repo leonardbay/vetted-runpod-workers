@@ -1,6 +1,6 @@
 # Eximius-Labs/ember: vetted
 
-Status: fixed
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing Ember — thermal embedding (`cms5oic8c000402laaacaf5dl`), release v0.1.1 = [159bd50](https://github.com/Eximius-Labs/ember/commit/159bd50f3722b780f733c211e3ddec1002af9423) of 2026-07-29T03:16:35Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -26,13 +26,13 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | What | Pinned to | From |
 |---|---|---|
 | base image | `python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34` | the tag the release names, resolved to its digest |
-| apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
+| apt (Debian) | snapshot.debian.org 20261211T161600Z | the archive as it was then |
 | Python packages | requirements.lock: 137 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v0.1.1 with only the base image and apt pinned, 2026-12-11 14:07:23 ET |
 | Python | 3.11.18 (/usr/local/bin/python3.11) | the image |
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1785294995 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/eximius-labs/ember:159bd50` `sha256:951ac4bfdd1056e27f1abca48ff87f6c452d6724097a6dcd8764b44fea6bc3d7`: 3.6 GB as zstd layers, 11.6GB unpacked with its layers | tools/vet |
+| image | `vetted/eximius-labs/ember:159bd50` `sha256:0947aeff07b11d7677db7522421d178c00979c53f5e53d8cca91e2b77f4883a1`: 3.6 GB as zstd layers, 11.6GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -40,17 +40,12 @@ Endpoint: pool ADA_24, 30 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| text_embedding_smoke | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 4.8 s | 61.3 s | 5.1 GB | {"object": "list", "model": "EximiusLabs/fusion-embedding-2-ember", "dim": 2048, "data": [{"object": "embedding", "index": 0, "embedding": "<list of 2048 float>"}]} |
-| thermal_embedding_from_url | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 65.1 s | 1.2 s | 5.4 GB | {"object": "list", "model": "EximiusLabs/fusion-embedding-2-ember", "dim": 2048, "data": [{"object": "embedding", "index": 0, "embedding": "<list of 2048 float>"}]} |
+| text_embedding_smoke | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 53.2 s | 0 s |  | {"object": "list", "model": "EximiusLabs/fusion-embedding-2-ember", "dim": 2048, "data": [{"object": "embedding", "index": 0, "embedding": "<list of 2048 float>"}]} |
+| thermal_embedding_from_url | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.4 s | 50.7 s | 5.4 GB | {"object": "list", "model": "EximiusLabs/fusion-embedding-2-ember", "dim": 2048, "data": [{"object": "embedding", "index": 0, "embedding": "<list of 2048 float>"}]} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
-
-| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
-|---|---|---|---|---|---|---|
-| text_embedding_smoke | COMPLETED | RunPod ADA_24 | 0 s | 161 s |  | {"dim": 2048, "model": "EximiusLabs/fusion-embedding-2-ember", "object": "list", "data": [{"index": 0, "object": "embedding", "embedding": "<list of 2048 float>"}]} |
-| thermal_embedding_from_url | COMPLETED | RunPod ADA_24 | 0 s | 11 s |  | {"dim": 2048, "model": "EximiusLabs/fusion-embedding-2-ember", "object": "list", "data": [{"index": 0, "object": "embedding", "embedding": "<list of 2048 float>"}]} |
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
@@ -63,4 +58,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [Ember — thermal embedding](https://console.runpod.io/hub/Eximius-Labs/ember) | [eximius-labs/ember](eximius-labs/ember/VETTED.md) | v0.1.1 (`159bd50`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-11 | -->
+<!-- vet-row: | [Ember — thermal embedding](https://console.runpod.io/hub/Eximius-Labs/ember) | [eximius-labs/ember](eximius-labs/ember/VETTED.md) | v0.1.1 (`159bd50`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 | -->

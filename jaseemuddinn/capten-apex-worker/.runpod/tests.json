@@ -1,0 +1,50 @@
+{
+  "tests": [
+    {
+      "name": "health_ok",
+      "input": {
+        "health_check": true
+      },
+      "timeout": 180000
+    },
+    {
+      "name": "transcribe_audio_url",
+      "input": {
+        "audio_url": "https://github.com/runpod-workers/sample-inputs/raw/cd21c32e5db4a3c2e323318266b15ecdbc5eb29a/audio/gettysburg.wav"
+      },
+      "timeout": 300000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "containerDiskInGb": 50,
+    "env": [
+      {
+        "key": "MODEL_ID",
+        "value": "Oriserve/Whisper-Hindi2Hinglish-Apex"
+      },
+      {
+        "key": "ALIGN_MODEL",
+        "value": "MahmoudAshraf/mms-300m-1130-forced-aligner"
+      },
+      {
+        "key": "ALIGN_LANGUAGE",
+        "value": "hin"
+      },
+      {
+        "key": "ENABLE_ALIGNMENT",
+        "value": "false"
+      },
+      {
+        "key": "RUNPOD_INIT_TIMEOUT",
+        "value": "900"
+      },
+      {
+        "key": "PYTHONUNBUFFERED",
+        "value": "1"
+      }
+    ],
+    "minCudaVersion": "12.8"
+  }
+}

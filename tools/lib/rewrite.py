@@ -4,6 +4,7 @@ import sys
 
 PIP_RE = re.compile(r"\b(pip3?(\.\d+)?|python[0-9.]*\s+-m\s+pip|uv\s+pip|uv\s+sync)\s+(install|sync)\b|\buv\s+sync\b")
 APT_RE = re.compile(r"\bapt(-get)?\s+(-\S+\s+)*(install|update|upgrade|dist-upgrade)\b")
+OS_PKG_RE = re.compile(r"\b(apk\s+(-\S+\s+)*(add|upgrade)|(yum|dnf|microdnf|zypper)\s+(-\S+\s+)*(install|update|upgrade))\b")
 HEREDOC_RE = re.compile(r"<<-?\s*[\"']?([A-Za-z_][A-Za-z0-9_]*)[\"']?")
 VAR_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::?-([^}]*))?\}|\$([A-Za-z_][A-Za-z0-9_]*)")
 LOCK_MARK = "/vetted/requirements.lock"
@@ -91,7 +92,8 @@ def cmd_refs(path):
                     "via": s["via"], "unresolved": s["unresolved"], "internal": s["internal"],
                     "pinned": "@sha256:" in s["ref"],
                     "pip": any(ins["kw"] == "RUN" and PIP_RE.search(ins["body"]) for ins in s["instrs"]),
-                    "apt": any(ins["kw"] == "RUN" and APT_RE.search(ins["body"]) for ins in s["instrs"])})
+                    "apt": any(ins["kw"] == "RUN" and APT_RE.search(ins["body"]) for ins in s["instrs"]),
+                    "os_pkgs": any(ins["kw"] == "RUN" and OS_PKG_RE.search(ins["body"]) for ins in s["instrs"])})
     print(json.dumps(out))
 
 
@@ -124,8 +126,17 @@ def cmd_pin(path):
 
 
 def apt_snapshot_line(ts):
-    return ("RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do "
-            "[ ! -f \"$f\" ] || sed -i -E 's#https?://(archive|security)\\.ubuntu\\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/%s/#' \"$f\"; done\n" % ts)
+    return ("RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources; do "
+            "[ ! -f \"$f\" ] || sed -i -E "
+            "'s#https?://(archive|security)\\.ubuntu\\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/%s/#; "
+            "s#https?://(deb|security)\\.debian\\.org/debian-security/?#http://snapshot.debian.org/archive/debian-security/%s/#; "
+            "s#https?://deb\\.debian\\.org/debian/?#http://snapshot.debian.org/archive/debian/%s/#' \"$f\"; done && "
+            "{ [ ! -d /etc/apt/apt.conf.d ] || echo 'Acquire::Check-Valid-Until \"false\";' > /etc/apt/apt.conf.d/99vetted-snapshot; }\n"
+            % (ts, ts, ts))
+
+
+def is_snapshot_line(line):
+    return line.startswith("RUN for f in /etc/apt/sources.list") and SNAPSHOT_MARK in line
 
 
 def lock_lines(python, force):
@@ -143,7 +154,14 @@ def lock_lines(python, force):
 def cmd_snapshot(path, ts):
     lines = open(path, newline="").read().splitlines(True)
     if SNAPSHOT_MARK in "".join(lines):
-        print(json.dumps({"snapshot": "already"}))
+        current = apt_snapshot_line(ts)
+        updated = 0
+        for n, line in enumerate(lines):
+            if is_snapshot_line(line) and line != current:
+                lines[n] = current
+                updated += 1
+        open(path, "w", newline="").write("".join(lines))
+        print(json.dumps({"snapshot": ts, "updated": updated}))
         return
     stages, _ = parse(lines)
     inserts = []

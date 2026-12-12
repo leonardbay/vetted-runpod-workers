@@ -1,0 +1,21 @@
+{
+  "tests": [
+    {
+      "name": "parse_baked_fixture_page_0",
+      "input": {
+        "volume_path": "/worker/test-fixture.pdf",
+        "start_page": 0,
+        "end_page": 0,
+        "transport": "tarball_b64",
+        "basename": "smoke"
+      },
+      "timeout": 600000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA A40",
+    "gpuCount": 1,
+    "containerDiskInGb": 50,
+    "minCudaVersion": "12.9"
+  }
+}

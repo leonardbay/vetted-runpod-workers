@@ -1,6 +1,6 @@
 # runpod-workers/deep-cogito-cogito-671b-v2.1-FP8: vetted
 
-Status: not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built, pinned, on Docker Hub; RunPod run at the end)
+Status: not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built and pinned; RunPod pending: one pass at the end)
 
 RunPod Hub listing vLLM - DeepCogito Cogito-671B-V2.1-FP8 (`cmiesmtl9000002jo5wnl673z`), release v1.0.0 = [71b36e4](https://github.com/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8/commit/71b36e48ccd4d36e6f31f28b109902ab081e7d01) of 2025-11-24T19:39:49Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -34,7 +34,7 @@ needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-made available on HOPPER_141; no job sent, RunPod run at the end
+pending: too big for the local GPUs, one pass at the end
 
 ## Files changed from upstream
 
@@ -47,4 +47,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [vLLM - DeepCogito Cogito-671B-V2.1-FP8](https://console.runpod.io/hub/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) | [runpod-workers/deep-cogito-cogito-671b-v2.1-fp8](runpod-workers/deep-cogito-cogito-671b-v2.1-fp8/VETTED.md) | v1.0.0 (`71b36e4`) | not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built, pinned, on Docker Hub; RunPod run at the end) | - | made available on HOPPER_141; no job sent, RunPod run at the end | 2026-12-11 | -->
+<!-- vet-row: | [vLLM - DeepCogito Cogito-671B-V2.1-FP8](https://console.runpod.io/hub/runpod-workers/deep-cogito-cogito-671b-v2.1-FP8) | [runpod-workers/deep-cogito-cogito-671b-v2.1-fp8](runpod-workers/deep-cogito-cogito-671b-v2.1-fp8/VETTED.md) | v1.0.0 (`71b36e4`) | not runnable locally: needs 8× 141 GB GPUs (HOPPER_141), more than the local GPUs have (built and pinned; RunPod pending: one pass at the end) | - | pending: too big for the local GPUs, one pass at the end | 2026-12-11 | -->
