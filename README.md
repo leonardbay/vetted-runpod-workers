@@ -192,6 +192,7 @@ repository.
 - [KAJdev/waifu2x-runpod](https://github.com/KAJdev/waifu2x-runpod) (`kajdev/waifu2x-runpod`)
 - [Larsperceus/runpod-worker-ollama](https://github.com/Larsperceus/runpod-worker-ollama) (`larsperceus/runpod-worker-ollama`)
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
+- [Luke100000/runpod-worker-ollama](https://github.com/Luke100000/runpod-worker-ollama) (`luke100000/runpod-worker-ollama`)
 - [lukepiette/worker-ollama](https://github.com/lukepiette/worker-ollama) (`lukepiette/worker-ollama`)
 - [peteratnsight/whisperx-runpod](https://github.com/peteratnsight/whisperx-runpod) (`peteratnsight/whisperx-runpod`)
 - [runpod-serverless-templates/qwen3.8-27b-q8_0](https://github.com/runpod-serverless-templates/qwen3.8-27b-q8_0) (`runpod-serverless-templates/qwen3.8-27b-q8_0`)
@@ -278,6 +279,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Runpod Worker Ollama](https://console.runpod.io/hub/Larsperceus/runpod-worker-ollama) | [larsperceus/runpod-worker-ollama](larsperceus/runpod-worker-ollama/VETTED.md) | 0.0.1 (`d92dc30`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
 | [waifu2x](https://console.runpod.io/hub/LarveyOfficial/waifu2x-runpod) | [larveyofficial/waifu2x-runpod](larveyofficial/waifu2x-runpod/VETTED.md) | v1.2b (`f6d9b11`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Reflex: classify, route and extract JSON with GGUF models on scale-to-zero GPUs](https://console.runpod.io/hub/lateos-ai/reflex) | [lateos-ai/reflex](lateos-ai/reflex/VETTED.md) | v0.2.15-runpod-hub (`0591f57`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
+| [Runpod Worker Ollama](https://console.runpod.io/hub/Luke100000/runpod-worker-ollama) | [luke100000/runpod-worker-ollama](luke100000/runpod-worker-ollama/VETTED.md) | ollama@0.23.3-1 (`c950a81`) | broken: the listed release doesn't build: error: uninstall-no-record-file | - | - | 2026-12-12 |
 | [Ollama](https://console.runpod.io/hub/lukepiette/worker-ollama) | [lukepiette/worker-ollama](lukepiette/worker-ollama/VETTED.md) | v1.0.9 (`f525a6b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 4/4 | pending: it downloads its model at start | 2026-12-11 |
 | [MinerU PDF Parser](https://console.runpod.io/hub/magictutor-ai/mineru-runpod) | [magictutor-ai/mineru-runpod](magictutor-ai/mineru-runpod/VETTED.md) | v1.8.0-magitutor.3 (`ed55e52`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [SEA-LION Gemma 4 vLLM](https://console.runpod.io/hub/marendra/sealionvllm) | [marendra/sealionvllm](marendra/sealionvllm/VETTED.md) | v1.0.5 (`e15919a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
