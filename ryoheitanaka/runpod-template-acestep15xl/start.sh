@@ -96,6 +96,7 @@ download_model() {
 
   echo "[start] downloading ${include_pattern}"
   hf download Comfy-Org/ace_step_1.5_ComfyUI_files \
+    --revision 371bb1680f8c88d8c1083f6ffb6330d3d55bff76 \
     --include "${include_pattern}" \
     --local-dir "${MODEL_ROOT}/comfy-files"
 }
