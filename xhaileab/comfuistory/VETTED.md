@@ -1,6 +1,6 @@
 # xHaileab/comfuiStory: vetted
 
-Status: broken: the listed release doesn't build: Error: No release found for version '0.3.68'.
+Status: broken: the worker keeps exiting at start (5 exits within 2 min of starting)
 
 RunPod Hub listing ComfyUI (Network Volume) (`cmhyix55v000002l7bqi295ll`), release V10 = [64c9967](https://github.com/xHaileab/comfuiStory/commit/64c99670b7d39f10d06f5bb1ed818bcad6d7231c) of 2025-11-14T21:13:24Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -37,11 +37,21 @@ Upstream licence: AGPL-3.0, kept as brought in (LICENSE); the worker's code stay
 |---|---|---|
 | base image | `nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04@sha256:8aef630a54bc5c5146ae5ce68e6af5caa3df0fb690bb91544175c91f307e4356` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
+| Python packages | requirements.lock: 178 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of V10 with only the base image and apt pinned, 2026-12-12 12:31:31 ET |
+| Python | 3.12.3 (/usr/bin/python3.12) | the image |
+| PyTorch | 2.11.0+cu128 (CUDA 12.8) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.6) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1763154804 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/xhaileab/comfuistory:64c9967` `sha256:38e42903f48b6130b56095e5670da38b1635fa28adac29098d563afeb8a4c28c`: 12.5 GB as zstd layers, 39.1GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the listed release doesn't build: Error: No release found for version '0.3.68'.
+Endpoint: pool LANGPU_24, 10 GB container disk, workers 0 to 1, idle 5 s, 900 s to start, 900 s per job.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| minimal_start_test | CANCELLED | a GPU of pool LANGPU_24 | 0 s | 0 s |  |  |
+| lumina2_txt2img_from_volume | CANCELLED | a GPU of pool LANGPU_24 | 0 s | 0 s |  |  |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -53,10 +63,11 @@ not run: the local run did not complete
 - `.runpod/hub.json`
 - `.runpod/tests.json`
 
-Added by vetted-runpod-workers (MIT): `.dockerignore`, `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-None.
+- the CUDA floor rises from 12.6, the lowest CUDA version the release allows, to 12.8
+- the worker kept exiting within 2 min of starting; the last one's log ends: data: {"line":"{\"requestId\": null, \"message\": \"Fitness check failed: _disk_check | RuntimeError: Insufficient disk space: 332.52GB free (9.1%), 10.0% required\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T17:45:11.774266169Z"} data: {"line":"{\"requestId\": null, \"message\": \"Traceback: Traceback (most recent call last):\\n  File \\\"/opt/venv/lib/python3.12/site-packages/
 
-<!-- vet-row: | [ComfyUI (Network Volume)](https://console.runpod.io/hub/xHaileab/comfuiStory) | [xhaileab/comfuistory](xhaileab/comfuistory/VETTED.md) | V10 (`64c9967`) | broken: the listed release doesn't build: Error: No release found for version '0.3.68'. | - | - | 2026-12-12 | -->
+<!-- vet-row: | [ComfyUI (Network Volume)](https://console.runpod.io/hub/xHaileab/comfuiStory) | [xhaileab/comfuistory](xhaileab/comfuistory/VETTED.md) | V10 (`64c9967`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-12 | -->
