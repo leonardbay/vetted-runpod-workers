@@ -1,6 +1,6 @@
 # RyoheiTanaka/runpod-template-acestep15xl: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing ComfyUI ACE-Step 1.5 XL — FreeCraftLog (`cmtckusx9000007l4bl1c98v3`), release v0.4.7 = [03f9ab3](https://github.com/RyoheiTanaka/runpod-template-acestep15xl/commit/03f9ab384567fc0b50b4e10e6fe671b12bb2ce49) of 2026-11-04T01:49:48Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -36,7 +36,12 @@ Endpoint: pool AMPERE_24, 60 GB container disk, workers 0 to 1, idle 5 s, 900 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| comfyui_serves_system_stats | COMPLETED | RunPod AMPERE_24 | 0 s | 96.3 s |  | {"status": "ready", "usage": "POST {\"input\": {\"workflow\": <ComfyUI API-format workflow>}}", "comfyui": {"devices": [{"index": 0, "name": "cuda:0 NVIDIA L4 : cudaMallocAsync", "torch_vram_free": 0, "torch_vram_total": 0, "type": "cuda", "vram_free": 23171432448, "vram_total": 23661248512}], "system": {"comfyui_version": "0.32.0", "deploy_environment": "local-git", "embedded_python": false, "installed_templates_version": "0.11.39", "os": "linux", "python_version": "3.11.13 \| packaged by conda-forge \| (main, Jun  4 2025, 14:48:23) [GCC 13.3.0]", "pytorch_version": "2.8.0+cu128", "ram_free": 908087570432, "ram_total": 1082054017024, "required_frontend_version": "1.48.7", "required_templates_ |
+| generates_audio_with_official_xl_turbo_workflow | COMPLETED | RunPod AMPERE_24 | 0 s | 64.5 s |  | {"prompt_id": "89e0a6b5-185a-4325-a5ed-0b12a0866bf5", "files": [{"filename": "hub_test_00001.mp3", "kind": "audio", "node_id": "10", "size_bytes": 313068, "subfolder": "audio", "type": "output", "data": "<mp3, 305 KB>"}]} |
 
 ## Files changed from upstream
 
@@ -52,4 +57,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [ComfyUI ACE-Step 1.5 XL — FreeCraftLog](https://console.runpod.io/hub/RyoheiTanaka/runpod-template-acestep15xl) | [ryoheitanaka/runpod-template-acestep15xl](ryoheitanaka/runpod-template-acestep15xl/VETTED.md) | v0.4.7 (`03f9ab3`) | local OK, RunPod pending: cap | COMPLETED 2/2 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [ComfyUI ACE-Step 1.5 XL — FreeCraftLog](https://console.runpod.io/hub/RyoheiTanaka/runpod-template-acestep15xl) | [ryoheitanaka/runpod-template-acestep15xl](ryoheitanaka/runpod-template-acestep15xl/VETTED.md) | v0.4.7 (`03f9ab3`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 | -->
