@@ -1,6 +1,6 @@
 # prilojject/runpod-diffusion-pipe-trainer: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing Diffusion-Pipe LoRA Trainer (SDXL, Wan, FLUX) (`cmwspwdta000007jm271nbwhb`), release v1.0.0 = [4f1dcb5](https://github.com/prilojject/runpod-diffusion-pipe-trainer/commit/4f1dcb5084a983cce862262d8e62c62f752fab7a) of 2026-11-23T03:32:45Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -33,7 +33,7 @@ Endpoint: pool ADA_24, 150 GB container disk, workers 0 to 1, idle 5 s, 1500 s t
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -48,4 +48,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 - model downloads without a revision (pin them where the code allows): src/models.py:251 snapshot_download(); src/models.py:169 hf_hub_url(); src/models.py:218 hf_hub_download()
 
-<!-- vet-row: | [Diffusion-Pipe LoRA Trainer (SDXL, Wan, FLUX)](https://console.runpod.io/hub/prilojject/runpod-diffusion-pipe-trainer) | [prilojject/runpod-diffusion-pipe-trainer](prilojject/runpod-diffusion-pipe-trainer/VETTED.md) | v1.0.0 (`4f1dcb5`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Diffusion-Pipe LoRA Trainer (SDXL, Wan, FLUX)](https://console.runpod.io/hub/prilojject/runpod-diffusion-pipe-trainer) | [prilojject/runpod-diffusion-pipe-trainer](prilojject/runpod-diffusion-pipe-trainer/VETTED.md) | v1.0.0 (`4f1dcb5`) | works as-is | COMPLETED 1/1 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->

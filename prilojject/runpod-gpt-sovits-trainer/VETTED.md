@@ -1,6 +1,6 @@
 # prilojject/runpod-gpt-sovits-trainer: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing GPT-SoVITS Voice Cloning Trainer (`cmwss0pzm000007kwewfh2dg0`), release v1.0.0 = [8f5004d](https://github.com/prilojject/runpod-gpt-sovits-trainer/commit/8f5004dc9b7eb56d360bb97281b55ef3a096a57d) of 2026-11-23T04:28:02Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -38,7 +38,7 @@ Endpoint: pool ADA_24, 80 GB container disk, workers 0 to 1, idle 5 s, 1500 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -52,4 +52,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 - model downloads without a revision (pin them where the code allows): src/models.py:156 hf_hub_download(); src/models.py:176 snapshot_download(); src/models.py:248 hf_hub_download(); src/models.py:112 hf_hub_url()
 
-<!-- vet-row: | [GPT-SoVITS Voice Cloning Trainer](https://console.runpod.io/hub/prilojject/runpod-gpt-sovits-trainer) | [prilojject/runpod-gpt-sovits-trainer](prilojject/runpod-gpt-sovits-trainer/VETTED.md) | v1.0.0 (`8f5004d`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [GPT-SoVITS Voice Cloning Trainer](https://console.runpod.io/hub/prilojject/runpod-gpt-sovits-trainer) | [prilojject/runpod-gpt-sovits-trainer](prilojject/runpod-gpt-sovits-trainer/VETTED.md) | v1.0.0 (`8f5004d`) | fixed | COMPLETED 1/1 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->

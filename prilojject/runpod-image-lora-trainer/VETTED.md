@@ -1,6 +1,6 @@
 # prilojject/runpod-image-lora-trainer: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Image LoRA Trainer (SDXL & FLUX.1) (`cmwsatane000007l567kh0ahl`), release v1.0.1 = [eee9e1a](https://github.com/prilojject/runpod-image-lora-trainer/commit/eee9e1af4a40d3533affd60b8447ce6e412681d7) of 2026-11-22T20:30:59Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -43,7 +43,7 @@ Endpoint: pool ADA_24, 100 GB container disk, workers 0 to 1, idle 5 s, 1500 s t
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -61,4 +61,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 - model downloads without a revision (pin them where the code allows): src/dataset.py:132 snapshot_download()
 
-<!-- vet-row: | [Image LoRA Trainer (SDXL & FLUX.1)](https://console.runpod.io/hub/prilojject/runpod-image-lora-trainer) | [prilojject/runpod-image-lora-trainer](prilojject/runpod-image-lora-trainer/VETTED.md) | v1.0.1 (`eee9e1a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Image LoRA Trainer (SDXL & FLUX.1)](https://console.runpod.io/hub/prilojject/runpod-image-lora-trainer) | [prilojject/runpod-image-lora-trainer](prilojject/runpod-image-lora-trainer/VETTED.md) | v1.0.1 (`eee9e1a`) | fixed | COMPLETED 1/1 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->

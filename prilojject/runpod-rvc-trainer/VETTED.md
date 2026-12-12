@@ -1,6 +1,6 @@
 # prilojject/runpod-rvc-trainer: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing RVC Voice Conversion Trainer (`cmwstnwrp000007l6ffxjdnzq`), release v1.0.2 = [9405a59](https://github.com/prilojject/runpod-rvc-trainer/commit/9405a59c30f4a6a1c678ebecff4607a831a391b5) of 2026-11-23T06:15:56Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -39,7 +39,7 @@ Endpoint: pool ADA_24, 80 GB container disk, workers 0 to 1, idle 5 s, 1200 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -56,4 +56,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [RVC Voice Conversion Trainer](https://console.runpod.io/hub/prilojject/runpod-rvc-trainer) | [prilojject/runpod-rvc-trainer](prilojject/runpod-rvc-trainer/VETTED.md) | v1.0.2 (`9405a59`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [RVC Voice Conversion Trainer](https://console.runpod.io/hub/prilojject/runpod-rvc-trainer) | [prilojject/runpod-rvc-trainer](prilojject/runpod-rvc-trainer/VETTED.md) | v1.0.2 (`9405a59`) | fixed | COMPLETED 1/1 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->
