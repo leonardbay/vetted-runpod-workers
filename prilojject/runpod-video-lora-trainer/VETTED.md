@@ -1,6 +1,6 @@
 # prilojject/runpod-video-lora-trainer: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Video LoRA Trainer (Wan 2.1 & Wan 2.2) (`cmwslox5x000007lcackh1h5u`), release v1.0.1 = [0a0986c](https://github.com/prilojject/runpod-video-lora-trainer/commit/0a0986c8554a8118c82e3bc73662ddbe6b6e19e2) of 2026-11-23T01:36:09Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -39,7 +39,7 @@ Endpoint: pool ADA_24, 150 GB container disk, workers 0 to 1, idle 5 s, 1800 s t
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -55,4 +55,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Video LoRA Trainer (Wan 2.1 & Wan 2.2)](https://console.runpod.io/hub/prilojject/runpod-video-lora-trainer) | [prilojject/runpod-video-lora-trainer](prilojject/runpod-video-lora-trainer/VETTED.md) | v1.0.1 (`0a0986c`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [Video LoRA Trainer (Wan 2.1 & Wan 2.2)](https://console.runpod.io/hub/prilojject/runpod-video-lora-trainer) | [prilojject/runpod-video-lora-trainer](prilojject/runpod-video-lora-trainer/VETTED.md) | v1.0.1 (`0a0986c`) | fixed | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->
