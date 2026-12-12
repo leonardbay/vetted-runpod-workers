@@ -15,3 +15,6 @@ docs
 outputs/
 *.safetensors
 *.zip
+UPSTREAM
+VETTED.md
+!requirements.lock
