@@ -5,7 +5,9 @@
   same PyTorch built for CUDA 12.6 has no kernels for Blackwell GPUs, and `handler.py` turns such jobs away; the
   release excluded only the Blackwell MIG slices in hub.json. CUDA 13.0 is the lowest build of PyTorch 2.14.1 with
   Blackwell support. The message for an unsupported GPU in `handler.py` names the new build.
-- `Dockerfile`: kohya-ss/sd-scripts v0.13.0 is fetched by its commit (`8c088eb`) instead of by its tag.
+- `Dockerfile`: kohya-ss/sd-scripts v0.13.0 is fetched by its commit (`8c088eb`) instead of by its tag. Its own
+  requirements are installed without the lock as a constraint: they pin rich 14.1.0, which the next step raises to the
+  lock's 15.0.0 for runpod 2.4.0, as in the release's own build.
 - `src/models.py`: each base model file is downloaded at a fixed revision (the `owner/repo@revision/file` form that
   `model_file` already takes): SDXL 1.0 base, FLUX.1 dev and schnell, and the FLUX text encoders. `src/captions.py`:
   Florence-2 for auto-captions likewise, `FLORENCE_MODEL` taking an optional `@revision`.
