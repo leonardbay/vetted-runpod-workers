@@ -1,0 +1,45 @@
+{
+    "tests": [
+      {
+        "name": "basic_inference_test",
+        "input": {
+          "prompt": "Write a short poem about artificial intelligence."
+        },
+        "timeout": 100000
+      },
+      {
+        "name": "openai_messages_test",
+        "input": {
+          "openai_route": "/v1/chat/completions",
+          "openai_input": {
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are a helpful assistant that writes concise responses."
+              },
+              {
+                "role": "user",
+                "content": "Explain what a neural network is in one sentence."
+              }
+            ],
+            "max_tokens": 200,
+            "temperature": 0.1
+          }
+        },
+        "timeout": 100000
+      }
+    ],
+    "config": {
+      "gpuTypeId": "NVIDIA H100 80GB HBM3",
+      "gpuCount": 1,
+      "env": [
+        { "key": "MODEL", "value": "baidu/ERNIE-4.5-0.3B-Paddle" },
+        { "key": "MAX_MODEL_LEN", "value": "2048" },
+        { "key": "MAX_NUM_BATCHED_TOKENS", "value": "2048" },
+        { "key": "MAX_NUM_SEQS", "value": "8" },
+        { "key": "ENABLE_V1_KVCACHE_SCHEDULER", "value": "1" }
+      ],
+      "allowedCudaVersions": ["12.9", "12.8", "12.7", "12.6", "12.5"]
+    }
+  }
+  
