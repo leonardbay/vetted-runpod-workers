@@ -6,7 +6,7 @@
   "iconUrl": "https://raw.githubusercontent.com/huchukato/runpod-qwen21/main/media/icon.png",
   "config": {
     "runsOn": "GPU",
-    "containerDiskInGb": 30,
+    "containerDiskInGb": 120,
     "gpuCount": 1,
     "gpuIds": "ADA_48_PRO",
     "minCudaVersion": "13.0",
