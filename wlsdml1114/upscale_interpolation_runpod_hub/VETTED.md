@@ -1,6 +1,6 @@
 # wlsdml1114/upscale_interpolation_runpod_hub: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing upscale_interpolation_Runpod_hub (`cmffzg1v8000202jm3xlma0r7`), release upscale_interpolation_v1.8 = [78b79f1](https://github.com/wlsdml1114/upscale_interpolation_runpod_hub/commit/78b79f1b2ba0e4bcb264da136e623a1142c26139) of 2026-02-21T05:13:38Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -44,7 +44,7 @@ Endpoint: pool ADA_24, 10 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -57,4 +57,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [upscale_interpolation_Runpod_hub](https://console.runpod.io/hub/wlsdml1114/upscale_interpolation_runpod_hub) | [wlsdml1114/upscale_interpolation_runpod_hub](wlsdml1114/upscale_interpolation_runpod_hub/VETTED.md) | upscale_interpolation_v1.8 (`78b79f1`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [upscale_interpolation_Runpod_hub](https://console.runpod.io/hub/wlsdml1114/upscale_interpolation_runpod_hub) | [wlsdml1114/upscale_interpolation_runpod_hub](wlsdml1114/upscale_interpolation_runpod_hub/VETTED.md) | upscale_interpolation_v1.8 (`78b79f1`) | fixed | COMPLETED 1/1 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->
