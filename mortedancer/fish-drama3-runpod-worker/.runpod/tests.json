@@ -1,11 +1,19 @@
 {
   "tests": [
     {
-      "name": "health",
+      "name": "download_weights",
       "input": {
-        "action": "health"
+        "action": "download_weights"
       },
-      "timeout": 180000
+      "timeout": 3600000
+    },
+    {
+      "name": "tts_default_voice_sample_01",
+      "input": {
+        "text": "[спокойно, тепло] Привет! Это проверка голоса Drama 3.",
+        "format": "wav"
+      },
+      "timeout": 900000
     }
   ],
   "config": {
@@ -23,6 +31,14 @@
       {
         "key": "WARMUP_ON_START",
         "value": "0"
+      },
+      {
+        "key": "RUNPOD_VOLUME_PATH",
+        "value": "/tmp"
+      },
+      {
+        "key": "WEIGHTS_DIR",
+        "value": "/tmp/checkpoints/drama-3"
       }
     ],
     "minCudaVersion": "12.9"

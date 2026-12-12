@@ -64,7 +64,7 @@
           "name": "Hugging Face revision",
           "type": "string",
           "description": "Optional commit hash of fishaudio/drama-3 to pin for download_weights. Leave empty to use main.",
-          "default": "",
+          "default": "78e5ab79e49aa9a25abe8799eff2c4d73a1c3216",
           "advanced": true
         }
       },
