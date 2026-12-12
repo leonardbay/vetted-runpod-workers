@@ -1,4 +1,5 @@
 #!/bin/bash
+# Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why.
 set -e  # Exit immediately if a command exits with a non-zero status
 
 # Define cache and model directories
@@ -33,11 +34,11 @@ download() {
 faster_whisper_model_dir="${MODELS_DIR}/faster-whisper-large-v3"
 mkdir -p "$faster_whisper_model_dir"
 
-download "https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/config.json"              "$faster_whisper_model_dir/config.json"
-download "https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/model.bin"              "$faster_whisper_model_dir/model.bin"
-download "https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/preprocessor_config.json" "$faster_whisper_model_dir/preprocessor_config.json"
-download "https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/tokenizer.json"          "$faster_whisper_model_dir/tokenizer.json"
-download "https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/vocabulary.json"         "$faster_whisper_model_dir/vocabulary.json"
+download "https://huggingface.co/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/config.json"              "$faster_whisper_model_dir/config.json"
+download "https://huggingface.co/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/model.bin"              "$faster_whisper_model_dir/model.bin"
+download "https://huggingface.co/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/preprocessor_config.json" "$faster_whisper_model_dir/preprocessor_config.json"
+download "https://huggingface.co/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/tokenizer.json"          "$faster_whisper_model_dir/tokenizer.json"
+download "https://huggingface.co/Systran/faster-whisper-large-v3/resolve/edaa852ec7e145841d8ffdb056a99866b5f0a478/vocabulary.json"         "$faster_whisper_model_dir/vocabulary.json"
 
 echo "Faster Whisper model downloaded."
 
@@ -68,7 +69,7 @@ except Exception as e:
     hf_token = os.environ.get('HF_TOKEN')
 
 # Download SpeechBrain speaker recognition model
-snapshot_download(repo_id='speechbrain/spkrec-ecapa-voxceleb')
+snapshot_download(repo_id='speechbrain/spkrec-ecapa-voxceleb', revision='0f99f2d0ebe89ac095bcc5903c4dd8f72b367286')
 
 # Optionally download PyAnnote models if HF_TOKEN is set
 if hf_token:
