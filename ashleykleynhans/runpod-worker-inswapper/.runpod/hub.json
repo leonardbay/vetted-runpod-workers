@@ -1,0 +1,26 @@
+{
+  "title": "Face Swap",
+  "description": "Runpod Serverless Worker for Face Swapping with 13 FaceFusion Models, CodeFormer Restoration, Face Mask Controls and Face Selector",
+  "type": "serverless",
+  "category": "image",
+  "iconUrl": "https://raw.githubusercontent.com/ashleykleynhans/runpod-worker-inswapper/main/assets/faceswap.png",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 40,
+    "gpuIds": "AMPERE_24,ADA_24",
+    "gpuCount": 1,
+    "allowedCudaVersions": [
+      "13.4",
+      "13.3",
+      "13.2",
+      "13.1",
+      "13.0",
+      "12.9",
+      "12.8",
+      "12.7",
+      "12.6",
+      "12.5",
+      "12.4"
+    ]
+  }
+}
