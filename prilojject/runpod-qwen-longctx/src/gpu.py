@@ -9,6 +9,7 @@ to the CUDA driver API (cuDeviceGetName / cuDeviceTotalMem, no context created).
 from __future__ import annotations
 
 import ctypes
+import os
 import subprocess
 import threading
 from typing import Any
@@ -86,6 +87,9 @@ def gpu_info() -> dict[str, Any]:
         for k, v in drv.items():
             if v and not info.get(k):
                 info[k] = v
+    pool_mib = os.environ.get("LANGPU_VRAM_MIB")
+    if pool_mib and info.get("vram_total_gib"):
+        info["vram_total_gib"] = min(info["vram_total_gib"], round(int(pool_mib) / 1024, 2))
     return info
 
 

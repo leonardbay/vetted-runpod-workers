@@ -7,3 +7,4 @@
 # sm_86 / sm_89 / sm_120a verified at build time).
 # Releases of this repo still use targetCommitish=main.
 FROM ghcr.io/prilojject/runpod-qwen-longctx@sha256:a6dcb3d689949b2b0a465db553b616d79634c9b5fc9ff392f16069f9d4146dc3
+COPY src/gpu.py /app/src/gpu.py
