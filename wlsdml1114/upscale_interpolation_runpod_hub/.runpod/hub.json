@@ -11,8 +11,6 @@
   
       "gpuCount": 1,
       "gpuIds": "ADA_24",
-      "allowedCudaVersions": [
-        "12.8"
-      ]
+      "minCudaVersion": "12.8"
     }
 }
