@@ -1,0 +1,64 @@
+{
+  "tests": [
+    {
+      "name": "speech_mp3_default_voice",
+      "input": {
+        "input": "Hello from Kokoro on Runpod.",
+        "voice": "af_heart",
+        "response_format": "mp3"
+      },
+      "timeout": 300000
+    },
+    {
+      "name": "speech_wav_openai_alias_speed",
+      "input": {
+        "input": "Testing speed and an OpenAI voice alias.",
+        "voice": "alloy",
+        "speed": 1.2,
+        "response_format": "wav"
+      },
+      "timeout": 60000
+    },
+    {
+      "name": "openai_route_blend",
+      "input": {
+        "openai_route": "/v1/audio/speech",
+        "openai_input": {
+          "model": "tts-1",
+          "input": "Blended voice test.",
+          "voice": "af_bella(2)+af_sky(1)",
+          "response_format": "mp3"
+        }
+      },
+      "timeout": 60000
+    },
+    {
+      "name": "list_voices",
+      "input": {
+        "action": "list_voices"
+      },
+      "timeout": 30000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuTypeIds": [
+      "NVIDIA GeForce RTX 4090",
+      "NVIDIA L4",
+      "NVIDIA RTX A5000",
+      "NVIDIA GeForce RTX 3090",
+      "NVIDIA RTX A4500",
+      "NVIDIA RTX A4000",
+      "NVIDIA RTX 4000 Ada Generation",
+      "NVIDIA RTX 2000 Ada Generation"
+    ],
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "KOKORO_LANGS",
+        "value": "a,b"
+      }
+    ],
+    "minCudaVersion": "12.8"
+  }
+}

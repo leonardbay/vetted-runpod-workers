@@ -1,0 +1,21 @@
+{
+  "tests": [
+    {
+      "name": "seedvr2_3b_image_smoke",
+      "input": {
+        "model": "3b",
+        "image_url": "https://raw.githubusercontent.com/prilojject/runpod-seedvr2-upscale/79d4f6b905260cb831613416d54570218db08fa2/examples/images/tiny_pd.png",
+        "res_h": 512,
+        "res_w": 768,
+        "seed": 666,
+        "run_name": "hub-test-seedvr2"
+      },
+      "timeout": 1200000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA H100 80GB HBM3",
+    "gpuCount": 1,
+    "minCudaVersion": "12.8"
+  }
+}
