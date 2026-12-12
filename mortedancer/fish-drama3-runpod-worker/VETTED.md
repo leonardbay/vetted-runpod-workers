@@ -1,6 +1,6 @@
 # mortedancer/fish-drama3-runpod-worker: vetted
 
-Status: broken: the pinned build fails: error: In `--require-hashes` mode, all requirements must have their versions pinned with `==`, but found: protobuf>=3.20.0, <6.0.0
+Status: fixed
 
 RunPod Hub listing Fish Audio Drama 3 TTS (fish-speech api_server) (`cmwzjs5iz000007jy5iw9dy30`), release v0.1.5 = [9b08dd6](https://github.com/mortedancer/fish-drama3-runpod-worker/commit/9b08dd64ac8f585cc0737b9bc41f9942d35ebefd) of 2026-11-30T23:06:21Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -18,20 +18,33 @@ volume, text-to-speech itself isn't exercised here.
 |---|---|---|
 | base image | `fishaudio/fish-speech:server-cuda@sha256:b5d72a2f39aa3e08c897140c5f381171d2aac57779cb3ef416a0324b445772a0` | the tag the release names, resolved to its digest |
 | Python packages | requirements.lock: 108 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v0.1.5 with only the base image and apt pinned, 2026-12-11 20:18:03 ET |
+| Python | 3.12.3 (/usr/bin/python3.12) | the image |
+| CUDA floor | minCudaVersion 12.9 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.9) and torch's CUDA build (-) |
 | build time | SOURCE_DATE_EPOCH 1796079981 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/mortedancer/fish-drama3-runpod-worker:9b08dd6` `sha256:a0ad3126906bc4f07b014eef761d659317d9b9d366e3b9d187440a611f4cb231`: 6.3 GB as zstd layers, 19.5GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the pinned build fails: error: In `--require-hashes` mode, all requirements must have their versions pinned with `==`, but found: protobuf>=3.20.0, <6.0.0
+Endpoint: pool ADA_48_PRO, 30 GB container disk, workers 0 to 1, idle 5 s, 600 s to start, 300 s per job.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| health | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.8 s | 0 s |  | {"status": "degraded", "worker_version": "0.1.5", "model": "fishaudio/drama-3", "max_text_length": 3000, "device": "cuda:0", "ffmpeg": true, "weights": {"ok": false, "path": "/runpod-volume/checkpoints/drama-3", "source": "none", "problems": ["/runpod-volume/checkpoints/drama-3 does not exist"], "missing_shards": []}, "server": {"state": "not_started", "load_time_s": null, "error": null}, "gpu": {"used_gb": 8.15, "total_gb": 95.59, "name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"}, "hint": "no network volume is mounted at /runpod-volume. Fix: attach a network volume of at least 80 GB to the endpoint, then run the job {\"input\": {\"action\": \"download_weights\"}} once, or set the |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| health | COMPLETED | RunPod ADA_48_PRO | 0 s | 21.7 s |  | {"device": "cuda:0", "ffmpeg": true, "gpu": null, "max_text_length": 3000, "model": "fishaudio/drama-3", "status": "degraded", "worker_version": "0.1.5", "hint": "no network volume is mounted at /runpod-volume. Fix: attach a network volume of at least 80 GB to the endpoint, then run the job {\"input\": {\"action\": \"download_weights\"}} once, or set the endpoint Mod… (252 chars)", "server": {"error": null, "load_time_s": null, "state": "not_started"}, "weights": {"ok": false, "path": "/runpod-volume/checkpoints/drama-3", "source": "none", "missing_shards": [], "problems": ["/runpod-volume/checkpoints/drama-3 does not exist"]}} |
 
 ## Files changed from upstream
 
 - `Dockerfile`
 - `.dockerignore`
+- `.runpod/hub.json`
+- `.runpod/tests.json`
 
 Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
@@ -39,4 +52,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Fish Audio Drama 3 TTS (fish-speech api_server)](https://console.runpod.io/hub/mortedancer/fish-drama3-runpod-worker) | [mortedancer/fish-drama3-runpod-worker](mortedancer/fish-drama3-runpod-worker/VETTED.md) | v0.1.5 (`9b08dd6`) | broken: the pinned build fails: error: In `--require-hashes` mode, all requirements must have their versions pinned with `==`, but found: protobuf>=3.20.0, <6.0.0 | - | - | 2026-12-11 | -->
+<!-- vet-row: | [Fish Audio Drama 3 TTS (fish-speech api_server)](https://console.runpod.io/hub/mortedancer/fish-drama3-runpod-worker) | [mortedancer/fish-drama3-runpod-worker](mortedancer/fish-drama3-runpod-worker/VETTED.md) | v0.1.5 (`9b08dd6`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 | -->
