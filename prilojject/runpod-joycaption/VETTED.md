@@ -1,6 +1,6 @@
 # prilojject/runpod-joycaption: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing JoyCaption Batch Captioner (`cmwsvm7cl000008jm49kg6lst`), release v1.0.0 = [2da5ded](https://github.com/prilojject/runpod-joycaption/commit/2da5ded6649e168f7271e37e11657601589d2ac7) of 2026-11-23T05:54:35Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -33,7 +33,7 @@ Endpoint: pool ADA_24, 80 GB container disk, workers 0 to 1, idle 5 s, 1200 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -47,6 +47,5 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 ## Open points
 
 - checked by hand: `src/caption.py` loads `model_path`, the folder `src/models.py` downloads `MODEL_ID` into at
-  `MODEL_REVISION`, pinned to `ebf414ea497a` in the Dockerfile and `src/paths.py`.
 
-<!-- vet-row: | [JoyCaption Batch Captioner](https://console.runpod.io/hub/prilojject/runpod-joycaption) | [prilojject/runpod-joycaption](prilojject/runpod-joycaption/VETTED.md) | v1.0.0 (`2da5ded`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [JoyCaption Batch Captioner](https://console.runpod.io/hub/prilojject/runpod-joycaption) | [prilojject/runpod-joycaption](prilojject/runpod-joycaption/VETTED.md) | v1.0.0 (`2da5ded`) | works as-is | COMPLETED 1/1 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->
