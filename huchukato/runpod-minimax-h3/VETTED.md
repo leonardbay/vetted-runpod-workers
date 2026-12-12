@@ -1,6 +1,6 @@
 # huchukato/runpod-minimax-h3: vetted
 
-Status: local OK, RunPod pending: it downloads its models at start
+Status: local OK, RunPod pending: cap
 
 RunPod Hub listing MiniMax H3 - Video & Audio Generation (`cmuwh1r4i000002k30w9wgxmh`), release v1.1.20 = [42f5f56](https://github.com/huchukato/runpod-minimax-h3/commit/42f5f5690e9c5c81dc5cba9a98438d7f02ee008c) of 2026-12-11T00:32:56Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -55,20 +55,20 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | PyTorch | 2.10.0+cu130 (CUDA 13.0) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 13.0 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (13.0) |
 | build time | SOURCE_DATE_EPOCH 1796949176 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/huchukato/runpod-minimax-h3:42f5f56` `sha256:0862a069a27301f968c703a6756bb97663ec4675c41182a16752ffd7dd6f94a0`: 8.5 GB as zstd layers, 24GB unpacked with its layers | tools/vet |
+| image | `vetted/huchukato/runpod-minimax-h3:42f5f56` `sha256:5dd11f7bb0053ca86e54fa479de78f0019c72b55c391867373da3701b7ba5368`: 8.5 GB as zstd layers, 24GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-Endpoint: pool ADA_80_PRO, 30 GB container disk, workers 0 to 1, idle 5 s, 2700 s to start.
+Endpoint: pool ADA_80_PRO, 30 GB container disk, workers 0 to 1, idle 5 s, 2700 s to start, 2700 s per job.
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| health_check | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 0.9 s | 0 s |  | {"status": "ok", "comfyui": "booting", "comfyui_error": null, "volume_mounted": true, "workflows": []} |
-| text_to_video_short | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 0.1 s | 738.7 s | 39.5 GB | {"outputs": [{"filename": "MMH3_T2VA_2026-12-12_00001-audio.mp4", "b64": "<mp4, 1481 KB>"}], "texts": {"Wildcards expanded": "a red apple on a wooden table, soft daylight", "Final prompt (QwenVL)": "a red apple on a wooden table, soft daylight"}} |
+| health_check | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.9 s | 0 s |  | {"status": "ok", "comfyui": "booting", "comfyui_error": null, "volume_mounted": true, "workflows": []} |
+| text_to_video_short | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.1 s | 503.1 s | 39.9 GB | {"outputs": [{"filename": "MMH3_T2VA_2026-12-12_00001-audio.mp4", "b64": "<mp4, 1490 KB>"}], "texts": {"Wildcards expanded": "a red apple on a wooden table, soft daylight", "Final prompt (QwenVL)": "a red apple on a wooden table, soft daylight"}} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its models at start
+pending: cap
 
 ## Files changed from upstream
 
@@ -84,4 +84,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [MiniMax H3 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-minimax-h3) | [huchukato/runpod-minimax-h3](huchukato/runpod-minimax-h3/VETTED.md) | v1.1.20 (`42f5f56`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 | -->
+<!-- vet-row: | [MiniMax H3 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-minimax-h3) | [huchukato/runpod-minimax-h3](huchukato/runpod-minimax-h3/VETTED.md) | v1.1.20 (`42f5f56`) | local OK, RunPod pending: cap | COMPLETED 2/2 | pending: cap | 2026-12-12 | -->
