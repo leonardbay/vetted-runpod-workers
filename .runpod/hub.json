@@ -1,0 +1,95 @@
+{
+  "title": "TTS Serverless — Qwen3-TTS 1.7B RU-stress + GigaAM-v3 CTC (Russian voiceover)",
+  "description": "RunPod serverless worker for the video_gen tts stand: one Russian phrase becomes 1–2 takes with the pinned Qwen3-TTS 1.7B RU-stress checkpoint (fine-tune of Base) using voice cloning from an uploaded reference (preset voices do not exist and fail visibly), plus DSP-only prosody: author stress marks (`+` -> U+0301) and exact `[[pause]]` segmentation, and explicit rate/gain/sentence pause/whisper numbers resolved by the service (no instruct/emotional styles — those are rejected by the service before a job). Word timestamps/WER and trim_safe facts come from GigaAM-v3 CTC. The worker never chooses a model or style (the model is the image and the attached network volume), ships no weights (pinned manifest, sha256 verified by populate-volume.sh) and returns the takes plus execution-fact telemetry (engine, engine version, aligner version, model hash, voice mode, reference hash, GPU seconds, license, normalization/stress_marks/pauses, prosody facts).",
+  "type": "serverless",
+  "category": "audio",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 40,
+    "gpuCount": 1,
+    "gpuIds": "ADA_24,AMPERE_24,AMPERE_48,ADA_48_PRO,ADA_80_PRO,AMPERE_80",
+    "allowedCudaVersions": [
+      "13.2",
+      "13.0"
+    ],
+    "env": [
+      {
+        "key": "JOB_TIMEOUT_SECONDS",
+        "input": {
+          "name": "Job timeout (seconds)",
+          "type": "number",
+          "description": "Maximum time a single phrase job (synthesis + alignment) may run. Must be less than or equal to the endpoint timeout.",
+          "min": 30,
+          "max": 900,
+          "default": 120,
+          "advanced": true
+        }
+      },
+      {
+        "key": "TTS_MAX_TEXT_CHARS",
+        "input": {
+          "name": "Max phrase length (characters)",
+          "type": "number",
+          "description": "Input phrase cap; longer text fails with input_invalid.",
+          "min": 1,
+          "max": 5000,
+          "default": 1000,
+          "advanced": true
+        }
+      },
+      {
+        "key": "S3_ENDPOINT",
+        "input": {
+          "name": "S3 endpoint",
+          "type": "string",
+          "description": "Optional S3/MinIO endpoint. Configure S3_* to return large takes as a presigned audio_url instead of inline base64.",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "S3_ACCESS_KEY",
+        "input": {
+          "name": "S3 access key",
+          "type": "string",
+          "description": "S3/MinIO access key (secret — endpoint env only).",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "S3_SECRET_KEY",
+        "input": {
+          "name": "S3 secret key",
+          "type": "string",
+          "description": "S3/MinIO secret key (secret — endpoint env only).",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "S3_BUCKET",
+        "input": {
+          "name": "S3 bucket",
+          "type": "string",
+          "description": "Bucket for large take output (alias: OUTPUT_BUCKET).",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "VOLUME_AUTOPOPULATE",
+        "input": {
+          "type": "boolean",
+          "name": "Auto-download models",
+          "description": "Download the pinned Qwen3-TTS and GigaAM files listed in models-manifest.txt to the attached volume at worker boot (sha256 verified). Disable to prepare the volume manually.",
+          "default": true,
+          "trueValue": "true",
+          "falseValue": "false"
+        }
+      }
+    ]
+  },
+  "version": "v0.6.2",
+  "changelog": "## v0.6.2\n\n- `reference_cleanup` is delivered inline as `audio_b64` when the cleaned WAV fits output limits (typical reference); S3 is only needed for oversized files. This removes the mandatory `S3_*` env for the first source job and matches the v1.2 take delivery behavior.\n\n## v0.6.1\n\n- FFmpeg is installed in the worker image: Silero VAD decodes reference audio and writes cleaned WAV; without it the first source job failed with `reference_cleanup_unavailable: ffmpeg не найден`.\n\n## v0.6.0\n\n- Silero VAD 6.3 ONNX moved into the worker: source references are cleaned on RunPod (trim + 0.5 s silence), cached on the network volume by `(source sha256, params_hash)`, and returned as `reference_cleanup` for the service to store; `prepared=true` skips VAD.\n- Cut policy: `<50 ms` fails `voiceover_reference_cut` unless `accept_cut=true` (`override`), `50–150 ms` is `warn`, `>=150 ms` is `ok`; cleaned WAV is delivered via deterministic S3 key `reference-cleanup/<sha>/<params_hash>.wav`.\n- Contract `tts-serverless/v1.4` additive: `voice.reference.prepared`/`accept_cut`, top-level `reference_cleanup`, `telemetry.reference_cleanup`; old v1.2/v1.3 payloads remain valid.\n- Manifest role `vad` adds pinned `silero-vad/silero_vad.onnx` (commit 63d4a2a, MIT); health reports `vad`.\n\n## v0.5.0\n\n- GigaAM-v3 CTC aligner: forced alignment, extra/head words, coverage/confidence; `trim_safe`; contract v1.3 (`aligner.trim`, `takes[].trim`, `telemetry.aligner`)."
+}

@@ -1,0 +1,780 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/tts-serverless/output.schema.json",
+  "title": "TTS serverless worker output (tts-serverless/v1.4)",
+  "description": "Result of one phrase job (contract tts-serverless/v1.4, worker 0.6.0): 1–2 takes (each with exactly one of audio_b64/audio_url), GigaAM-v3 CTC words/WER, execution-fact telemetry and optional trim facts for aligner.trim != off. v1.3 is additive: old v1.2 payloads/outputs remain valid; trim is absent when trim mode is off. v1.4 adds optional reference_cleanup (cleaned WAV URL/facts when VAD ran) and telemetry.reference_cleanup facts; prepared references and old payloads have no new fields.",
+  "type": "object",
+  "required": [
+    "request_id",
+    "takes",
+    "telemetry"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Echo of input.request_id."
+    },
+    "takes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "take",
+          "duration_seconds",
+          "sample_rate",
+          "channels",
+          "seed",
+          "words",
+          "wer"
+        ],
+        "properties": {
+          "take": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2,
+            "description": "1-based take index."
+          },
+          "audio_b64": {
+            "type": "string",
+            "minLength": 1,
+            "contentEncoding": "base64",
+            "description": "Base64 WAV bytes for results within OUTPUT_INLINE_MAX_MB / OUTPUT_INLINE_BUDGET_MB."
+          },
+          "audio_url": {
+            "type": "string",
+            "pattern": "^https?://",
+            "description": "Presigned HTTP(S) URL for results uploaded to S3-compatible storage."
+          },
+          "duration_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Fact duration read from the take's WAV header — not the window length."
+          },
+          "sample_rate": {
+            "type": "integer",
+            "minimum": 4000,
+            "description": "Fact sample rate from the take's header."
+          },
+          "channels": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "description": "Fact channel count from the take's header."
+          },
+          "seed": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Seed actually used by the engine for this take (null when the engine reports none)."
+          },
+          "words": {
+            "type": "array",
+            "description": "Word timestamps from GigaAM-v3 (absolute ms from the take start), not from the TTS model. Empty when the aligner is disabled or word_timestamps=false.",
+            "items": {
+              "type": "object",
+              "required": [
+                "text",
+                "start_ms",
+                "end_ms"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Recognized word."
+                },
+                "start_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Word start in milliseconds from the take start."
+                },
+                "end_ms": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "Word end in milliseconds from the take start; > start_ms."
+                },
+                "accent": {
+                  "type": "string",
+                  "description": "Optional stress mark from the aligner/dictionary data."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "wer": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1,
+            "description": "GigaAM-v3 word error rate against the normalized phrase; null when the aligner is disabled."
+          },
+          "trim": {
+            "type": "object",
+            "description": "v1.3 trim facts (present only when input.aligner.trim != off). applied=false is a visible warning: the WAV was not changed. head_extra is reported but never cut in v1.",
+            "required": [
+              "mode",
+              "applied",
+              "reason",
+              "cut_ms",
+              "prompt_end_ms",
+              "extra_words",
+              "head_extra",
+              "extra_duration_ms",
+              "coverage",
+              "confidence",
+              "wer",
+              "segments"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "warn",
+                  "safe",
+                  "trim"
+                ]
+              },
+              "applied": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cut_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "prompt_end_ms": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "extra_words": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "text",
+                    "start_ms",
+                    "end_ms",
+                    "segment_index"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "start_ms": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "end_ms": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "segment_index": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "head_extra": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "text",
+                    "start_ms",
+                    "end_ms",
+                    "segment_index"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "start_ms": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "end_ms": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "segment_index": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "extra_duration_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "coverage": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "confidence": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "wer": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "segments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "segment_index",
+                    "applied",
+                    "reason",
+                    "cut_ms",
+                    "prompt_end_ms",
+                    "extra_words_count",
+                    "head_extra_count",
+                    "extra_duration_ms",
+                    "coverage",
+                    "confidence",
+                    "last_word_exact"
+                  ],
+                  "properties": {
+                    "segment_index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "applied": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "cut_ms": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "prompt_end_ms": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "extra_words_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "head_extra_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "extra_duration_ms": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "coverage": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "confidence": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "last_word_exact": {
+                      "type": "boolean"
+                    },
+                    "wer": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "wer_prompt": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "wer_prompt": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "extra_words_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "head_extra_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "audio_b64"
+            ]
+          },
+          {
+            "required": [
+              "audio_url"
+            ]
+          }
+        ],
+        "not": {
+          "required": [
+            "audio_b64",
+            "audio_url"
+          ]
+        },
+        "additionalProperties": false
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "description": "Execution-fact telemetry. Versions, hash, seconds and license come from the loaded engine/aligner and the pinned weight files on the volume; input fields are never substituted.",
+      "required": [
+        "engine",
+        "engine_version",
+        "aligner_version",
+        "model_hash",
+        "gpu_seconds",
+        "license",
+        "voice_mode"
+      ],
+      "properties": {
+        "engine": {
+          "type": "string",
+          "enum": [
+            "qwen3_tts",
+            "chatterbox"
+          ],
+          "description": "TTS engine id of the executed image. This worker reports qwen3_tts (Chatterbox, if ever enabled, is a separate image/stand)."
+        },
+        "engine_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Version of the loaded TTS engine/model, e.g. qwen3-tts-12hz-1.7b@2026-01."
+        },
+        "aligner_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Version of the aligner that actually ran, e.g. gigaam-v3-ctc@2026-12-01; null when aligner.enabled=false."
+        },
+        "model_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Measured sha256 of the executed TTS weight file, prefixed with sha256:."
+        },
+        "gpu_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Measured wall-clock seconds of synthesis + alignment."
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "description": "License identifier of the executed TTS weights, from the pinned manifest row (Apache-2.0 for Qwen3-TTS)."
+        },
+        "voice_mode": {
+          "type": "string",
+          "enum": [
+            "preset",
+            "clone"
+          ],
+          "description": "Voice mode the job actually executed (input.voice.mode fact). On the RU-stress image only clone is executable; preset fails visibly before this telemetry exists."
+        },
+        "reference_hash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Verified sha256 (lowercase hex) of the input file used for cloning: source on a first/source job, cleaned file on a prepared job; required when voice_mode=clone."
+        },
+        "normalization": {
+          "type": "object",
+          "description": "v1.2 fact: the pinned normalization data version and applied rules (incl. stress:<word>/pause:<seconds>).",
+          "required": [
+            "version",
+            "applied"
+          ],
+          "properties": {
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Version string from the pinned dictionary file (e.g. ru-normalization@2026-11-18)."
+            },
+            "applied": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Applied rules in report order: abbreviation:*, brand:*, number:*, pause:<seconds>, stress:<word>."
+            }
+          },
+          "additionalProperties": false
+        },
+        "stress_marks": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "v1.2 fact: number of author `+` stress marks converted to U+0301."
+        },
+        "pauses": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 2.0
+          },
+          "description": "v1.2 fact: author `[[pause:<seconds>]]` values in text order (sentence pauses are reported via prosody.sentence_pause_ms; total ≤6 s)."
+        },
+        "prosody": {
+          "type": "object",
+          "description": "v1.2 fact: executed DSP prosody (present only when input.prosody was sent); effective_rate is input.speed × prosody.rate.",
+          "required": [
+            "style_id",
+            "effective_rate",
+            "gain_db",
+            "pitch_semitones",
+            "sentence_pause_ms",
+            "whisper"
+          ],
+          "properties": {
+            "style_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Echo of the resolved catalog style id."
+            },
+            "effective_rate": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2.0,
+              "description": "Executed time-stretch factor = input.speed × prosody.rate; one time_stretch, no auto-atempo."
+            },
+            "gain_db": {
+              "type": "number",
+              "minimum": -6,
+              "maximum": 6,
+              "description": "Requested DSP gain in dB (the peak limiter may apply less to avoid clipping)."
+            },
+            "pitch_semitones": {
+              "type": "number",
+              "minimum": -2,
+              "maximum": 2,
+              "description": "Requested DSP pitch shift; 0 in variant A."
+            },
+            "sentence_pause_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500,
+              "description": "Sentence-pause parameter used during segmentation."
+            },
+            "whisper": {
+              "type": "boolean",
+              "description": "Whether the experimental whisper DSP ran."
+            }
+          },
+          "additionalProperties": false
+        },
+        "aligner": {
+          "type": "object",
+          "description": "v1.3 fact (present only when input.aligner.trim != off): GigaAM CTC execution facts.",
+          "required": [
+            "version",
+            "model_hash",
+            "coverage",
+            "confidence"
+          ],
+          "properties": {
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model_hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "coverage": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "confidence": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "reference_cleanup": {
+          "type": "object",
+          "description": "v1.4 fact: cleaned-reference facts without the URL; present exactly when output.reference_cleanup is present.",
+          "required": [
+            "sha256",
+            "duration_seconds",
+            "sample_rate",
+            "channels",
+            "params_hash",
+            "vad_version",
+            "pad_ms",
+            "trimmed_ms",
+            "tail_silence_ms",
+            "ends_at_speech",
+            "cut_policy",
+            "accepted_cut",
+            "speech_ratio"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "duration_seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sample_rate": {
+              "type": "integer",
+              "minimum": 4000
+            },
+            "channels": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "params_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "vad_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pad_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "trimmed_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tail_silence_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ends_at_speech": {
+              "type": "boolean"
+            },
+            "cut_policy": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "warn",
+                "override"
+              ]
+            },
+            "accepted_cut": {
+              "type": "boolean"
+            },
+            "speech_ratio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "voice_mode": {
+                "const": "clone"
+              }
+            },
+            "required": [
+              "voice_mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "reference_hash"
+            ],
+            "properties": {
+              "reference_hash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "reference_cleanup": {
+      "type": "object",
+      "description": "v1.4: cleaned reference delivered to the API after the first source job (VAD ran or cache hit). Exactly one of audio_b64/audio_url; inline is used when the cleaned WAV fits the output limits. Absent for prepared=true and preset voices.",
+      "required": [
+        "sha256",
+        "duration_seconds",
+        "sample_rate",
+        "channels",
+        "params_hash",
+        "vad_version",
+        "pad_ms",
+        "trimmed_ms",
+        "tail_silence_ms",
+        "ends_at_speech",
+        "cut_policy",
+        "accepted_cut",
+        "speech_ratio"
+      ],
+      "properties": {
+        "audio_url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "duration_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sample_rate": {
+          "type": "integer",
+          "minimum": 4000
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "params_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "vad_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pad_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trimmed_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tail_silence_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ends_at_speech": {
+          "type": "boolean"
+        },
+        "cut_policy": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "warn",
+            "override"
+          ]
+        },
+        "accepted_cut": {
+          "type": "boolean"
+        },
+        "speech_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "audio_b64": {
+          "type": "string",
+          "description": "Base64 cleaned WAV; used when the file fits inline limits (typical reference ≤15 s 24 kHz mono)."
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "audio_b64"
+          ]
+        },
+        {
+          "required": [
+            "audio_url"
+          ]
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

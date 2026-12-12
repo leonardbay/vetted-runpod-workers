@@ -1,0 +1,59 @@
+# Model manifest for the video_gen TTS serverless worker (Qwen3-TTS + GigaAM-v3).
+#
+# Format (tab-separated):
+#   <path under MODELS_ROOT>\t<URL>\t<sha256>\t<version>\t<license>\t<role>
+#
+# role: engine   — the TTS weights whose sha256 becomes telemetry.model_hash and
+#                  whose license becomes telemetry.license (exactly one row);
+#       aligner  — the GigaAM-v3 CTC weights that power forced alignment/words/WER
+#                  (exactly one row);
+#       support  — config/tokenizer support files of either model (0..n rows).
+#
+# Consumed by populate-volume.sh (or by the service's runpod.provision): files
+# land in <MODELS_ROOT>/<path>, e.g. /runpod-volume/models/qwen3-tts-1.7b/model.safetensors.
+# Every URL is pinned to an immutable Hugging Face commit revision (LFS oid =
+# sha256); `main` is forbidden and populate-volume.sh rejects non-pinned URLs.
+# Weights are never baked into the image or committed to git (see .gitignore).
+#
+# Volume budget: Qwen3-TTS 1.7B RU-stress ~3.86 GB + speech tokenizer ~0.68 GB,
+# GigaAM-v3 CTC ~0.44 GB, configs ~0.02 GB → ~5.1 GB; attach at least
+# 15 GB (ComfyUI-free image, outputs/temp and future voices need headroom).
+# The previous Base checkpoint may stay on the volume for image rollback but is
+# no longer listed here: populate verifies only manifest rows at boot.
+#
+# Chatterbox (if the pilot ever asks for it) is a SEPARATE image/stand with its
+# own manifest, not a row here: one worker = one engine (contract §1.1).
+
+# ── Qwen3-TTS 1.7B RU-stress (Apache-2.0) ────────────────────────────────────
+# Repo: https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf @ c16b3af3
+# Дообучение Qwen3-TTS-12Hz-1.7B-Base: следует авторским ударениям U+0301,
+# в том числе против словаря (карточка: 96% против ~17% у Base). Архитектура,
+# speech tokenizer и tokenizer-файлы совпадают с Base; native 24 kHz, RU.
+# Base-строки из этого файла удалены: один worker = один engine (contract §1.1). Старые
+# файлы qwen3-tts-1.7b/ остаются на томе для отката образа на прежний тег.
+qwen3-tts-1.7b-ru-stress/model.safetensors	https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf/resolve/c16b3af3db3095120efc1ebb73f6522442bcb3b1/model.safetensors	3bd0eb6fe97120d8039a138032f72d238f366f57392a6f99a849103c3839f51b	qwen3-tts-12hz-1.7b-ru-stress@2026-12	Apache-2.0	engine
+qwen3-tts-1.7b-ru-stress/speech_tokenizer/model.safetensors	https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf/resolve/c16b3af3db3095120efc1ebb73f6522442bcb3b1/speech_tokenizer/model.safetensors	836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258	qwen3-tts-12hz-1.7b-ru-stress@2026-12	Apache-2.0	support
+qwen3-tts-1.7b-ru-stress/config.json	https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf/resolve/c16b3af3db3095120efc1ebb73f6522442bcb3b1/config.json	b4f01752d15a488abde3e1ab44723ae4f4b9e68a4037257b098b3737893cc1f9	qwen3-tts-12hz-1.7b-ru-stress@2026-12	Apache-2.0	support
+qwen3-tts-1.7b-ru-stress/generation_config.json	https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf/resolve/c16b3af3db3095120efc1ebb73f6522442bcb3b1/generation_config.json	f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa	qwen3-tts-12hz-1.7b-ru-stress@2026-12	Apache-2.0	support
+qwen3-tts-1.7b-ru-stress/preprocessor_config.json	https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf/resolve/c16b3af3db3095120efc1ebb73f6522442bcb3b1/preprocessor_config.json	efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119	qwen3-tts-12hz-1.7b-ru-stress@2026-12	Apache-2.0	support
+qwen3-tts-1.7b-ru-stress/tokenizer_config.json	https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf/resolve/c16b3af3db3095120efc1ebb73f6522442bcb3b1/tokenizer_config.json	dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670	qwen3-tts-12hz-1.7b-ru-stress@2026-12	Apache-2.0	support
+qwen3-tts-1.7b-ru-stress/merges.txt	https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf/resolve/c16b3af3db3095120efc1ebb73f6522442bcb3b1/merges.txt	599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3	qwen3-tts-12hz-1.7b-ru-stress@2026-12	Apache-2.0	support
+qwen3-tts-1.7b-ru-stress/vocab.json	https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf/resolve/c16b3af3db3095120efc1ebb73f6522442bcb3b1/vocab.json	ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910	qwen3-tts-12hz-1.7b-ru-stress@2026-12	Apache-2.0	support
+qwen3-tts-1.7b-ru-stress/speech_tokenizer/config.json	https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf/resolve/c16b3af3db3095120efc1ebb73f6522442bcb3b1/speech_tokenizer/config.json	ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167	qwen3-tts-12hz-1.7b-ru-stress@2026-12	Apache-2.0	support
+qwen3-tts-1.7b-ru-stress/speech_tokenizer/configuration.json	https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf/resolve/c16b3af3db3095120efc1ebb73f6522442bcb3b1/speech_tokenizer/configuration.json	6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd	qwen3-tts-12hz-1.7b-ru-stress@2026-12	Apache-2.0	support
+qwen3-tts-1.7b-ru-stress/speech_tokenizer/preprocessor_config.json	https://huggingface.co/siriusfreak/qwen3-tts-12hz-1.7b-ru-stress-cf/resolve/c16b3af3db3095120efc1ebb73f6522442bcb3b1/speech_tokenizer/preprocessor_config.json	fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb	qwen3-tts-12hz-1.7b-ru-stress@2026-12	Apache-2.0	support
+
+# ── GigaAM-v3 CTC (MIT) — aligner / forced alignment / words / WER ───────────
+# Repo: https://huggingface.co/ai-sage/GigaAM-v3 @ 15ef3b5a (revision ctc)
+# CTC model: frame-level posteriors give forced alignment of the phrase and the
+# greedy hypothesis gives extra/head words for trim_safe. Charwise config; no
+# tokenizer.model is needed. The previous e2e_rnnt weights are no longer used.
+gigaam-v3-ctc/pytorch_model.bin	https://huggingface.co/ai-sage/GigaAM-v3/resolve/15ef3b5a88da78f93134b3cb7f015c70aefa8946/pytorch_model.bin	64d9c925df4bfd57e19f7b26d001106f9c5a35bd088a71c5bde071bf92c4a559	gigaam-v3-ctc@2026-12-01	MIT	aligner
+gigaam-v3-ctc/config.json	https://huggingface.co/ai-sage/GigaAM-v3/resolve/15ef3b5a88da78f93134b3cb7f015c70aefa8946/config.json	5db9b9e3f8c1a6193f3e262857cbaa75f4fd7653990de846162ad7318f61bdb5	gigaam-v3-ctc@2026-12-01	MIT	support
+gigaam-v3-ctc/modeling_gigaam.py	https://huggingface.co/ai-sage/GigaAM-v3/resolve/15ef3b5a88da78f93134b3cb7f015c70aefa8946/modeling_gigaam.py	269be43b635b1e510115baa2a843c5cbaa052e8adf0be30dc133a2ba5b5f2d86	gigaam-v3-ctc@2026-12-01	MIT	support
+
+# ── Silero VAD 6.3 (MIT) — очистка референса в воркере ───────────────────────
+# Repo: https://github.com/snakers4/silero-vad @ 63d4a2a (v6.3), ONNX CPU.
+# First TTS job with a source reference runs VAD, caches cleaned WAV on the
+# volume and returns reference_cleanup; prepared references skip VAD.
+silero-vad/silero_vad.onnx	https://raw.githubusercontent.com/snakers4/silero-vad/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01/src/silero_vad/data/silero_vad.onnx	f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31	silero-vad-6.3@onnx	MIT	vad

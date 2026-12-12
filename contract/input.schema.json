@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/tts-serverless/input.schema.json",
+  "title": "TTS serverless worker input (tts-serverless/v1.4)",
+  "description": "RunPod serverless input (contract tts-serverless/v1.4, worker 0.6.0): one Russian phrase, voice/parameter snapshot and render/aligner settings. The worker loads the pinned Qwen3-TTS 1.7B RU-stress model from its own image/volume and never receives a model choice. Voice is either a clone reference (url/sha256/text/language) or the additive-compatible preset shape (unsupported on Base). Optional `prosody` carries the explicit DSP parameters of a style already resolved by the service (no instruct/emotional styles in variant A). `text` may carry author markup: `+` before a Cyrillic stressed vowel and `[[pause:<seconds>]]` markers; the `[[style:<id>]]` tag is stripped by the service and is not part of this contract. v1.3 adds the optional aligner.trim mode: off|warn|safe|trim. Absent trim keeps the old v1.2 path (off); the service sends safe explicitly. v1.4 adds additive voice.reference.prepared (cleaned file, skip VAD) and accept_cut (override the <50 ms cut policy) plus top-level output.reference_cleanup.",
+  "type": "object",
+  "required": [
+    "input"
+  ],
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "health"
+          ],
+          "description": "Health check without loading the model or running synthesis; the phrase fields are not required with this action (contract §3)."
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "Application request UUID; echoed back in the output so batched phrase runs can be matched."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Phrase text (1–1000 chars). Normalization (numbers, abbreviations, brands, dictionary stress — data dictionaries) happens inside the worker (contract §1.2). v1.2 author markup: `+` immediately before a Cyrillic stressed vowel is converted to a combining acute (U+0301) after the vowel; `[[pause:<seconds>]]` (0.05–2.0, step 0.05, ≤6 per phrase, total ≤6 s) splits the phrase into segments with exact silence. Neither marker is silently stripped: invalid markup fails visibly (`stress_invalid`/`pause_invalid`). The `[[style:<id>]]` tag is removed by the service before the job."
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "ru"
+          ],
+          "description": "Voice language of the phrase; the product voices are Russian."
+        },
+        "voice": {
+          "description": "Voice selection. v1 keeps the preset shape for compatibility; in worker 0.3.0 (pinned Qwen3-TTS 1.7B RU-stress) only `clone` is executable and `preset` fails visibly with voice_mode_unsupported — Base has no preset voices and there is no silent fallback.",
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "mode",
+                "speaker_id"
+              ],
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "preset",
+                  "description": "Preset voice mode (additive-compatible shape; unsupported on the RU-stress image)."
+                },
+                "speaker_id": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 99,
+                  "description": "Preset speaker index in a preset-voice model's catalog."
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "mode",
+                "reference"
+              ],
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "clone",
+                  "description": "Voice cloning from an uploaded reference (Qwen3-TTS Base generate_voice_clone)."
+                },
+                "reference": {
+                  "type": "object",
+                  "required": [
+                    "url",
+                    "sha256",
+                    "text",
+                    "language"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "pattern": "^https?://",
+                      "description": "Presigned HTTP(S) URL of the reference audio (the service signs its own storage object; the worker never logs this URL)."
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$",
+                      "description": "sha256 of the reference file (lowercase hex), equal to the media item content_hash in the service; verified by the worker (reference_hash otherwise)."
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500,
+                      "description": "Exact transcript of the reference recording (needed for ICL mode; 1–500 chars)."
+                    },
+                    "language": {
+                      "type": "string",
+                      "enum": [
+                        "ru"
+                      ],
+                      "description": "Reference language; the product voices are Russian."
+                    },
+                    "prepared": {
+                      "type": "boolean",
+                      "description": "v1.4: true means the reference file is already cleaned; the worker decodes it and does not run Silero VAD/cache. Absent = false (old v1.2/v1.3 payload)."
+                    },
+                    "accept_cut": {
+                      "type": "boolean",
+                      "description": "v1.4: explicit permission to use a reference whose speech reaches the end (tail < 50 ms); the worker reports cut_policy=override. Absent = false."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2.0,
+          "description": "Speech speed factor. Default 1.0."
+        },
+        "takes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "description": "Number of takes to synthesize (plan §7.2: 1–2). Default 1."
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Optional seed; null means the engine's default sampling. The reported take seed is the execution fact."
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "start",
+            "end"
+          ],
+          "properties": {
+            "start": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Phrase window start on the scenario timeline (seconds)."
+            },
+            "end": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Phrase window end on the scenario timeline (seconds); must be > start."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Tracing data only: the worker does NOT fit/stretch the phrase to the window (contract §1.3). Overflow is handled by the service."
+        },
+        "render": {
+          "type": "object",
+          "required": [
+            "sample_rate",
+            "channels",
+            "format"
+          ],
+          "properties": {
+            "sample_rate": {
+              "type": "integer",
+              "enum": [
+                22050,
+                24000,
+                32000,
+                44100,
+                48000
+              ],
+              "description": "Requested output sample rate. Qwen3-TTS is 24 kHz native; resampling is the engine boundary's job."
+            },
+            "channels": {
+              "type": "integer",
+              "enum": [
+                1,
+                2
+              ],
+              "description": "Requested output channel count."
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "wav"
+              ],
+              "description": "Container format. v1 is WAV (PCM); mp3/opus are additive later."
+            }
+          },
+          "additionalProperties": false
+        },
+        "aligner": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Run the GigaAM-v3 aligner/QC (words + WER). Default true. When false: words=[] and wer=null in the output."
+            },
+            "word_timestamps": {
+              "type": "boolean",
+              "description": "Return word timestamps. Default true. With enabled=true and false: WER is still measured, words are [] (aligner runs, timings omitted)."
+            },
+            "trim": {
+              "type": "string",
+              "enum": [
+                "off",
+                "warn",
+                "safe",
+                "trim"
+              ],
+              "description": "v1.3 trim mode. off = no trim (old v1.2 payload when absent); warn = facts only, WAV unchanged; safe = high-confidence cut with warn fallback; trim = manual experiment without gates. The service sends safe explicitly; absent keeps the old path."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Optional; defaults are {\"enabled\": true, \"word_timestamps\": true}; trim absent = off (v1.2 compatibility)."
+        },
+        "prosody": {
+          "type": "object",
+          "description": "v1.2 (optional; absent = old v1 path): explicit deterministic DSP parameters of the author's style, resolved by the service from the DSP-only catalog (shared/seeds/voice_styles.json, catalog version voice-styles@2026-11-18). The worker executes these numbers and does not choose or resolve a style. Emotional/instruct styles are not part of variant A and are rejected by the service (`style_unknown`) before the job; an old worker image rejects `prosody` as an unknown field, so the service gates on capabilities.prosody (`prosody_unsupported`) instead of sending it.",
+          "required": [
+            "style_id",
+            "style_catalog_version",
+            "rate",
+            "gain_db",
+            "pitch_semitones",
+            "sentence_pause_ms",
+            "whisper"
+          ],
+          "properties": {
+            "style_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Canonical catalog style id (e.g. confident); echo of the resolved style, not a worker choice."
+            },
+            "style_catalog_version": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Version of the style catalog data the service used (e.g. voice-styles@2026-11-18)."
+            },
+            "rate": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2.0,
+              "description": "Style speech-rate factor; effective rate = input.speed × rate, must stay 0.5–2.0 (`prosody_rate`)."
+            },
+            "gain_db": {
+              "type": "number",
+              "minimum": -6,
+              "maximum": 6,
+              "description": "Gain in dB applied with a peak limiter (no clipping; the limiter may reduce the actual gain)."
+            },
+            "pitch_semitones": {
+              "type": "number",
+              "minimum": -2,
+              "maximum": 2,
+              "description": "Bounded pitch shift; applied only when non-zero (DSP-only registry uses 0 in variant A)."
+            },
+            "sentence_pause_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500,
+              "description": "Silence inserted after sentence-ending punctuation (`.!?…`) during segmentation; 0 disables."
+            },
+            "whisper": {
+              "type": "boolean",
+              "description": "Experimental whisper DSP (lowpass + gain); marked experimental in the catalog/UI."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "const": "health"
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "request_id",
+              "text",
+              "language",
+              "voice",
+              "render"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "description": "Optional RunPod policy (executionTimeout/ttl). The worker does not read it; RunPod applies it before the handler runs.",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
