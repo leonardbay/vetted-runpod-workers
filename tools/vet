@@ -399,7 +399,7 @@ run_tests() {
   JOB_IDS=() JOB_NAMES=() SUBMIT_ERROR=
   n=$(jqc '.tests | length' < "$tests")
   for ((i = 0; i < n; i++)); do
-    jqc -c --argjson i "$i" --arg c "$cloud" '{input: .tests[$i].input, policy: {cloud: $c}}' < "$tests" > "$run_dir/$label-submit-$i.json"
+    jqc -c --argjson i "$i" --arg c "$cloud" '{input: .tests[$i].input, policy: ({cloud: $c} + (if (.tests[$i].timeout // 0) > 0 then {executionTimeout: .tests[$i].timeout} else {} end))}' < "$tests" > "$run_dir/$label-submit-$i.json"
     api POST "/v2/$endpoint_id/run" "$run_dir/$label-submit-$i.json"
     cp "$API_BODY" "$run_dir/$label-submitted-$i.json"
     if ! [[ $API_CODE =~ ^20 ]]; then
