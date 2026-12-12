@@ -1,0 +1,60 @@
+name: Publish RunPod Hub Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".runpod/release-trigger"
+      - ".github/workflows/publish-release.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag"
+        required: true
+        default: "v0.1.2"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Resolve release version
+        id: version
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="$(tr -d '[:space:]' < .runpod/release-trigger)"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release targeting main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release $VERSION already exists."
+            exit 0
+          fi
+
+          gh release create "$VERSION" \
+            --target main \
+            --title "$VERSION — Bonsai 2 27B RunPod Serverless" \
+            --notes "RunPod Hub release for Bonsai 2 27B Serverless.
+
+          Includes:
+          - PrismML llama.cpp CUDA runtime
+          - PTQ1_0 default model packing
+          - Optional PQ2_0 preset
+          - RunPod Serverless handler
+          - RunPod Hub configuration and validation tests
+          - CUDA driver-stub link fix for container builds"
