@@ -46,6 +46,7 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 ## Open points
 
-- model downloads without a revision (pin them where the code allows): src/caption.py:99 from_pretrained(model_path): check by hand; src/caption.py:111 from_pretrained(model_path): check by hand; src/caption.py:115 from_pretrained(model_path): check by hand
+- checked by hand: `src/caption.py` loads `model_path`, the folder `src/models.py` downloads `MODEL_ID` into at
+  `MODEL_REVISION`, pinned to `ebf414ea497a` in the Dockerfile and `src/config.py`.
 
 <!-- vet-row: | [JoyCaption Batch Captioner](https://console.runpod.io/hub/prilojject/runpod-joycaption) | [prilojject/runpod-joycaption](prilojject/runpod-joycaption/VETTED.md) | v1.0.0 (`2da5ded`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
