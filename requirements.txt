@@ -1,0 +1,11 @@
+# Worker deps on top of the CUDA / vLLM install in the Dockerfile.
+# torch / torchvision / torchaudio / triton / vllm come from the Dockerfile
+# and are frozen as pip constraints. Do not reinstall or upgrade them here.
+runpod==2.4.0
+boto3==1.44.9
+hf_transfer==0.1.9
+huggingface_hub>=0.26.0
+requests>=2.31
+qwen-vl-utils==0.0.14
+pypdfium2>=4.30.0
+Pillow>=10.0.0

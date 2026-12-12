@@ -1,0 +1,10 @@
+{
+  "input": {
+    "dry_run": true,
+    "task": "ocr",
+    "dataset_url": "examples/datasets/tiny_docs.zip",
+    "greedy": true,
+    "max_tokens": 256,
+    "run_name": "local-dry-run"
+  }
+}
