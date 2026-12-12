@@ -9,7 +9,7 @@
     "containerDiskInGb": 120,
     "gpuIds": "BLACKWELL_180",
     "gpuCount": 1,
-    "allowedCudaVersions": ["13.0", "12.8"],
+    "minCudaVersion": "13.0",
     "env": [
       {
         "key": "LTX25_PRELOAD_VARIANT",
