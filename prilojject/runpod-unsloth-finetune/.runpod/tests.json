@@ -85,6 +85,25 @@
         "dry_run_rows": 20
       },
       "timeout": 300000
+    },
+    {
+      "name": "qlora_chat_sample_10_steps",
+      "input": {
+        "base_model": "unsloth/Qwen2.5-0.5B-Instruct",
+        "model_revision": "ae616882a38b36759fc46ac3fd6769498833b913",
+        "dataset": "https://raw.githubusercontent.com/prilojject/runpod-unsloth-finetune/1c33767a357e47765654003b7b7aa891c6549ae6/examples/sample_chat.jsonl",
+        "dataset_format": "chat",
+        "dry_run": false,
+        "max_steps": 10,
+        "max_seq_length": 1024,
+        "lora_r": 8,
+        "lora_alpha": 8,
+        "per_device_train_batch_size": 1,
+        "gradient_accumulation_steps": 1,
+        "save_steps": 10,
+        "run_name": "vet-qlora-0p5b"
+      },
+      "timeout": 1800000
     }
   ],
   "config": {

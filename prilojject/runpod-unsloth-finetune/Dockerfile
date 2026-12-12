@@ -1,6 +1,6 @@
 # Unsloth LoRA/QLoRA fine-tuning worker for Runpod Serverless.
-# Base: official PyTorch runtime image (CUDA 12.6 -> runs on drivers for CUDA 12.6 .. 13.x).
-ARG BASE_IMAGE=pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime
+# Base: official PyTorch runtime image (CUDA 13.0 -> runs on drivers for CUDA 13.x).
+ARG BASE_IMAGE=pytorch/pytorch:2.14.1-cuda13.0-cudnn9-runtime
 FROM ${BASE_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive \
