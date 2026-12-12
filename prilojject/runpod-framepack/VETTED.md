@@ -1,6 +1,6 @@
 # prilojject/runpod-framepack: vetted
 
-Status: broken: the local run of tests.json failed
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing FramePack F1 Image-to-Video (`cmwt2m59r000107jt8m4n27ww`), release v1.0.1 = [64a8243](https://github.com/prilojject/runpod-framepack/commit/64a824332bc3ec4ab9f8562c5b160d6ca4cb7f94) of 2026-11-23T09:58:08Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -27,7 +27,7 @@ Upstream licence: MIT, kept as brought in (LICENSE LICENSE.hunyuan LICENSE.upstr
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.6) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1795427888 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/prilojject/runpod-framepack:64a8243` `sha256:9207a10a929b654daa017b6f29644ae994c7a63d22f2e5149b6adb9315e7c98c`: 7.8 GB as zstd layers, 24.4GB unpacked with its layers | tools/vet |
+| image | `vetted/prilojject/runpod-framepack:64a8243` `sha256:049ccb8d8d8353044f1ad0f767a64dca08d0ef83c6dbb4cca7eb21139fca3786`: 7.8 GB as zstd layers, 24.4GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -35,15 +35,14 @@ Endpoint: pool ADA_24, 80 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| framepack_f1_1s_smoke | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.7 s | 278.9 s | 67.4 GB | out of GPU memory: the worker used 67.4 GiB, more than the 24 GB of its endpoint's gpu pool ADA_24, while other work needed the GPU |
+| framepack_f1_1s_smoke | COMPLETED | NVIDIA GeForce RTX 5090 | 1720.8 s | 491.6 s | 22.8 GB | {"worker_version": "1.0.0", "run_name": "hub-test-framepack", "status": "completed", "elapsed_seconds": 491.6, "config": {"variant": "f1", "transformer_id": "lllyasviel/FramePack_F1_I2V_HY_20250503", "transformer_revision": "ab239828e0b384fed75580f186f078717d4020f7", "transformer_dtype": "bfloat16", "aux_dtype": "float16", "hunyuan_id": "hunyuanvideo-community/HunyuanVideo", "hunyuan_revision": "e8c2aaa66fe3742a32c11a6766aecbf07c56e773", "siglip_id": "lllyasviel/flux_redux_bfl", "siglip_revision": "45b801affc54ff2af4e5daf1b282e0921901db87", "prompt": "The camera slowly moves forward, light clouds drift across the sky.", "total_second_length": 1.0, "steps": 25, "use_teacache": true, "seed": 3 |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
-- `Dockerfile`
 - `.dockerignore`
 - `.runpod/Dockerfile`
 - `.runpod/hub.json`
@@ -55,6 +54,5 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 ## Open points
 
 - model downloads without a revision (pin them where the code allows): src/models.py:338 from_pretrained(hunyuan): check by hand; src/models.py:339 from_pretrained(hunyuan): check by hand; src/models.py:343 from_pretrained(siglip): check by hand; src/models.py:332 from_pretrained(hunyuan): check by hand; src/models.py:335 from_pretrained(hunyuan): check by hand; src/models.py:340 from_pretrained(hunyuan): check by hand; src/models.py:346 from_pretrained(siglip): check by hand; src/models.py:349 from_pretrained(transformer_dir): check by hand
-- the local run of framepack_f1_1s_smoke ended FAILED; the worker's log ends: 
 
-<!-- vet-row: | [FramePack F1 Image-to-Video](https://console.runpod.io/hub/prilojject/runpod-framepack) | [prilojject/runpod-framepack](prilojject/runpod-framepack/VETTED.md) | v1.0.1 (`64a8243`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-11 | -->
+<!-- vet-row: | [FramePack F1 Image-to-Video](https://console.runpod.io/hub/prilojject/runpod-framepack) | [prilojject/runpod-framepack](prilojject/runpod-framepack/VETTED.md) | v1.0.1 (`64a8243`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
