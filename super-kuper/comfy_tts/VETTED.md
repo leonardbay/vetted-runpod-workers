@@ -26,7 +26,7 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1796327924 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/super-kuper/comfy_tts:4c2a70b` `sha256:edac267c2cf269ae3fcbce14464d7f59ad99c31f5bb5e8ee6aab5a36c11a20c6`: 3.9 GB as zstd layers, 9.48GB unpacked with its layers | tools/vet |
+| image | `vetted/super-kuper/comfy_tts:4c2a70b` `sha256:48f8944357056b446905230ade08d4f6af8a72a7c0247887bba81de4033a0565`: 3.9 GB as zstd layers, 9.48GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -34,8 +34,8 @@ Endpoint: pool ADA_24, 40 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| health_check | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1 s | 0.1 s |  | {"status": "degraded", "volume_mounted": false, "engine": "missing", "aligner": "missing", "vad": "missing"} |
-| clone_ru_phrase | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 0.3 s | 0.3 s |  | {"error_type": "<class 'tts_worker.errors.WorkerError'>", "error_message": "model_file_missing: /runpod-volume/models/qwen3-tts-1.7b-ru-stress/model.safetensors \u043d\u0435\u0442 \u043d\u0430 \u0442\u043e\u043c\u0435: \u043f\u0440\u043e\u0433\u043d\u0430\u0442\u044c populate-volume.sh \u0434\u043b\ |
+| health_check | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 55.1 s | 0 s |  | {"status": "ok", "volume_mounted": true, "engine": "ready", "aligner": "ready", "vad": "ready"} |
+| clone_ru_phrase | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 53.9 s | 2.8 s |  | {"error_type": "<class 'tts_worker.errors.WorkerError'>", "error_message": "reference_invalid: \u0441\u043a\u0430\u0447\u0438\u0432\u0430\u043d\u0438\u0435 \u0440\u0435\u0444\u0435\u0440\u0435\u043d\u0441\u0430: HTTP 403", "error_traceback": "Traceback (most recent call last):\n  File \"/opt/conda/l |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -52,6 +52,6 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 ## Open points
 
-- the local run of clone_ru_phrase ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"5be86c57-f86a-4a77-8559-1aeab1c8802f\", \"message\": \"Captured Handler Exception\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T11:56:24.446034111Z"} data: {"line":"{\"requestId\": null, \"message\": \"{\\n    \\\"error_type\\\": \\\"\u003cclass 'tts_worker.errors.WorkerError'\u003e\\\",\\n    \\\"error_message\\\": \\\"model_file_missing: /runpod
+- the local run of clone_ru_phrase ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"76b54551-4543-4a3f-aa8b-0c08c0f093dd\", \"message\": \"Captured Handler Exception\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T12:00:24.022956740Z"} data: {"line":"{\"requestId\": null, \"message\": \"{\\n    \\\"error_type\\\": \\\"\u003cclass 'tts_worker.errors.WorkerError'\u003e\\\",\\n    \\\"error_message\\\": \\\"reference_invalid: \\\\u044
 
 <!-- vet-row: | [TTS Serverless — Qwen3-TTS 1.7B RU-stress + GigaAM-v3 CTC (Russian voiceover)](https://console.runpod.io/hub/Super-Kuper/Comfy_tts) | [super-kuper/comfy_tts](super-kuper/comfy_tts/VETTED.md) | v0.7.1 (`4c2a70b`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 | -->
