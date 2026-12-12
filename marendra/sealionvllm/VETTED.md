@@ -1,12 +1,15 @@
 # marendra/sealionvllm: vetted
 
-Status: broken: the listed release doesn't build: ERROR: failed to build: failed to solve: vllm/vllm-openai:cu129-nightly-e9d1398d9edfd90fcc1cf783805240e3effec013: failed to resolve source metadata for docker.io/vllm/vllm-openai:cu129-nightly-e9d1398d9edfd90fcc1cf783805240e3effec013: docke
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing SEA-LION Gemma 4 vLLM (`cmt89e8ay000007k46kkvbxqi`), release v1.0.5 = [e15919a](https://github.com/marendra/sealionvllm/commit/e15919a0c4356dd1638119df8b05879c3e773ef3) of 2026-08-25T08:53:25Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
 Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays under it. Our additions in this folder are MIT, as the repository's LICENSE.
 
 ## Changes and why
+- `Dockerfile`: base image `vllm/vllm-openai:v0.29.0-cu129` instead of `cu129-nightly-e9d1398d9edf`. That nightly tag is
+  gone from Docker Hub ('not found', 2026-12-11), so the release can't build as listed. v0.29.0 (2026-09-09) is the
+  first vLLM release that contains the nightly's commit (`e9d1398d9edf`, 2026-08-22), in the same CUDA 12.9 flavour.
 - `Dockerfile`: the runtime defaults load `aisingapore/Gemma-SEA-LION-v4.5-E2B-IT` at revision `c028f609f6f8` (its
   `main` on 2026-12-11) for the model and the tokenizer (`MODEL_REVISION`, `TOKENIZER_REVISION`; the worker passes
   them to vLLM). An endpoint that sets another `MODEL_NAME` must set or clear both with it.
@@ -18,24 +21,37 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 
 | What | Pinned to | From |
 |---|---|---|
+| base image | `vllm/vllm-openai:v0.29.0-cu129@sha256:7ef5a35d1ef8ce2cf9d671dd91eec6e367c5849262e0362b4d3d4a26be0d87d2` | the tag the release names, resolved to its digest |
+| Python packages | requirements.lock: 31 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v1.0.5 with only the base image and apt pinned, 2026-12-11 22:36:51 ET |
+| Python | 3.12.3 (/usr/bin/python3.12) | the image |
+| PyTorch | 2.13.0+cu129 (CUDA 12.9) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 12.9 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.9) and torch's CUDA build (12.9) |
 | build time | SOURCE_DATE_EPOCH 1787648005 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/marendra/sealionvllm:e15919a` `sha256:c91c0a978e96f9b3c9e447f844e4980f638bd86cca176dfcd858ce8d763209d0`: 8.2 GB as zstd layers, 33.4GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the listed release doesn't build: ERROR: failed to build: failed to solve: vllm/vllm-openai:cu129-nightly-e9d1398d9edfd90fcc1cf783805240e3effec013: failed to resolve source metadata for docker.io/vllm/vllm-openai:cu129-nightly-e9d1398d9edfd90fcc1cf783805240e3effec013: docke
+Endpoint: pool ADA_24, 150 GB container disk, workers 0 to 1, idle 5 s, 600 s to start.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| basic_inference_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 281 s | 0.9 s | 23.2 GB | [{"id": "cmpl-bd394ff117ec8a46", "object": "text_completion", "created": 1797047475, "model": "aisingapore/Gemma-SEA-LION-v4.5-E2B-IT", "service_tier": null, "system_fingerprint": "vllm-0.29.0-57613468", "kv_transfer_params": null, "ec_transfer_params": null, "metrics": null, "choices": [{"index": 0, "text": "", "logprobs": null, "finish_reason": "stop", "stop_reason": 106, "token_ids": null, "prompt_logprobs": null, "prompt_token_ids": null, "routed_experts": null}], "usage": {"prompt_tokens": 8, "total_tokens": 9, "completion_tokens": 1, "prompt_tokens_details": null, "completion_tokens_details": null}}] |
+| openai_messages_test | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 280.1 s | 1.2 s | 23.2 GB | [{"id": "chatcmpl-881731e24dce824e", "object": "chat.completion", "created": 1797047475, "model": "aisingapore/Gemma-SEA-LION-v4.5-E2B-IT", "service_tier": null, "system_fingerprint": "vllm-0.29.0-57613468", "prompt_logprobs": null, "prompt_token_ids": null, "prompt_text": null, "kv_transfer_params": null, "ec_transfer_params": null, "metrics": null, "choices": [{"index": 0, "logprobs": null, "finish_reason": "stop", "stop_reason": 106, "token_ids": null, "routed_experts": null, "message": {"role": "assistant", "content": "A neural network is a computational model inspired by the human brain that learns to recognize patterns from data.", "refusal": null, "annotations": null, "audio": null, " |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
 - `Dockerfile`
+- `.runpod/hub.json`
+- `.runpod/tests.json`
 
-Added by vetted-runpod-workers (MIT): `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-- base image vllm/vllm-openai:cu129-nightly-e9d1398d9edfd90fcc1cf783805240e3effec013: no digest found
+None.
 
-<!-- vet-row: | [SEA-LION Gemma 4 vLLM](https://console.runpod.io/hub/marendra/sealionvllm) | [marendra/sealionvllm](marendra/sealionvllm/VETTED.md) | v1.0.5 (`e15919a`) | broken: the listed release doesn't build: ERROR: failed to build: failed to solve: vllm/vllm-openai:cu129-nightly-e9d1398d9edfd90fcc1cf783805240e3effec013: failed to resolve source metadata for docker.io/vllm/vllm-openai:cu129-nightly-e9d1398d9edfd90fcc1cf783805240e3effec013: docke | - | - | 2026-12-11 | -->
+<!-- vet-row: | [SEA-LION Gemma 4 vLLM](https://console.runpod.io/hub/marendra/sealionvllm) | [marendra/sealionvllm](marendra/sealionvllm/VETTED.md) | v1.0.5 (`e15919a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 | -->
