@@ -1,0 +1,8 @@
+runpod>=1.7.0
+voxcpm
+soundfile
+numpy
+pydub
+requests
+torchaudio
+transformers
