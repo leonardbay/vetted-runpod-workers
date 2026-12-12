@@ -34,6 +34,7 @@
       "gpuCount": 1,
       "env": [
         { "key": "MODEL", "value": "baidu/ERNIE-4.5-0.3B-Paddle" },
+        { "key": "MODEL_REVISION", "value": "af54dcb5fdab12be3de8b9bdc1613e197c1e1977" },
         { "key": "MAX_MODEL_LEN", "value": "2048" },
         { "key": "MAX_NUM_BATCHED_TOKENS", "value": "2048" },
         { "key": "MAX_NUM_SEQS", "value": "8" },
