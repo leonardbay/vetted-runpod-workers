@@ -10,7 +10,7 @@
         "guidance": 4.0,
         "image_format": "png"
       },
-      "timeout": 300000
+      "timeout": 1800000
     }
   ],
   "config": {
@@ -18,7 +18,7 @@
     "gpuCount": 1,
     "env": [
       {
-        "key": "USE_MOCK_PIPELINE",
+        "key": "ENABLE_CPU_OFFLOAD",
         "value": "1"
       }
     ],

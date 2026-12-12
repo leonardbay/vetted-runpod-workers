@@ -19,6 +19,7 @@ from PIL import Image
 LOGGER = logging.getLogger(__name__)
 
 DEFAULT_MODEL_ID = os.getenv("MODEL_ID", "Qwen/Qwen-Image")
+MODEL_REVISIONS = {"Qwen/Qwen-Image": "75e0b4be04f60ec59a75f475837eced720f823b6"}
 DEFAULT_WIDTH = int(os.getenv("DEFAULT_WIDTH", 1024))
 DEFAULT_HEIGHT = int(os.getenv("DEFAULT_HEIGHT", 1024))
 DEFAULT_NUM_STEPS = int(os.getenv("DEFAULT_INFERENCE_STEPS", 30))
@@ -274,6 +275,7 @@ class QwenImageGenerator:
                 "token": hf_token,
                 "cache_dir": self._cache_dir,
                 "use_safetensors": True,
+                "revision": MODEL_REVISIONS.get(self._model_id),
             }
 
             should_attach_transformer = bool(self._transformer_single_file)
@@ -333,6 +335,7 @@ class QwenImageGenerator:
             "torch_dtype": self._torch_dtype,
             "token": hf_token,
             "cache_dir": self._cache_dir,
+            "revision": MODEL_REVISIONS.get(self._model_id),
         }
         if self._transformer_single_file:
             config_kwargs = self._transformer_config_kwargs()
