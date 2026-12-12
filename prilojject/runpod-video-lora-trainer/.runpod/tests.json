@@ -1,0 +1,24 @@
+{
+  "tests": [
+    {
+      "name": "wan_1_3b_smoke_20_steps",
+      "input": {
+        "base_model": "wan-t2v-1.3b",
+        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-video-lora-trainer/0a0986c8554a8118c82e3bc73662ddbe6b6e19e2/examples/datasets/tiny_wan.zip",
+        "trigger_word": "zxowl",
+        "class_word": "figurine",
+        "steps": 20,
+        "rank": 8,
+        "resolution": 512,
+        "num_samples": 0,
+        "run_name": "hub-test-wan13"
+      },
+      "timeout": 1800000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "minCudaVersion": "13.0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "tests": [
+    {
+      "name": "image_to_video_example_image",
+      "input": {
+        "prompt": "the scene comes to life with gentle, natural motion",
+        "image_path": "/example_image.png",
+        "seed": 42,
+        "cfg": 2.0,
+        "width": 256,
+        "height": 256,
+        "length": 17,
+        "steps": 10
+      },
+      "timeout": 900000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "minCudaVersion": "12.8"
+  }
+}

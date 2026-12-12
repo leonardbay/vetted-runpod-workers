@@ -1,6 +1,6 @@
 # Eximius-Labs/tremor: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Tremor — motion embedding (`cms5mm510000502l10o5ie959`), release v0.1.0 = [fb7249f](https://github.com/Eximius-Labs/tremor/commit/fb7249fcdc40875c103a53f0b2c1326589756df8) of 2026-07-29T03:26:31Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -44,7 +44,12 @@ Endpoint: pool ADA_24, 30 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| text_embedding_smoke | COMPLETED | RunPod ADA_24 | 0 s | 341 s |  | {"dim": 2048, "model": "EximiusLabs/fusion-embedding-2-tremor", "object": "list", "data": [{"index": 0, "object": "embedding", "embedding": "<list of 2048 float>"}]} |
+| motion_embedding_3x32 | COMPLETED | RunPod ADA_24 | 0 s | 32.2 s |  | {"dim": 2048, "model": "EximiusLabs/fusion-embedding-2-tremor", "object": "list", "data": [{"index": 0, "object": "embedding", "embedding": "<list of 2048 float>"}]} |
 
 ## Files changed from upstream
 
@@ -57,4 +62,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - model downloads without a revision (pin them where the code allows): inference.py:90 hf_hub_download()
 
-<!-- vet-row: | [Tremor — motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor) | [eximius-labs/tremor](eximius-labs/tremor/VETTED.md) | v0.1.0 (`fb7249f`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Tremor — motion embedding](https://console.runpod.io/hub/Eximius-Labs/tremor) | [eximius-labs/tremor](eximius-labs/tremor/VETTED.md) | v0.1.0 (`fb7249f`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 | -->

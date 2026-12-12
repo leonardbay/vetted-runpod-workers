@@ -1,0 +1,63 @@
+{
+  "tests": [
+    {
+      "name": "health_check",
+      "input": {
+        "action": "health"
+      },
+      "timeout": 900000
+    },
+    {
+      "name": "clone_ru_phrase",
+      "input": {
+        "request_id": "6b1d6e0e-6c1e-4f4e-9a5e-0d3f2a7c9b11",
+        "text": "Швы затянуты. Следов нет.",
+        "language": "ru",
+        "voice": {
+          "mode": "clone",
+          "reference": {
+            "url": "https://raw.githubusercontent.com/salute-developers/golos/5c5c5f87044803fcccdf7e149ef5384c95cff107/golos/examples/data/001ce26c07c20eaa0d666b824c6c6924.wav",
+            "sha256": "d066239503c4e7406ebeb47423334b5109aa6b30d62046d0338a04e41b4c52f5",
+            "text": "шестьдесят тысяч тенге сколько будет стоить",
+            "language": "ru",
+            "prepared": false,
+            "accept_cut": true
+          }
+        },
+        "speed": 1.0,
+        "takes": 1,
+        "seed": 1234,
+        "render": {
+          "sample_rate": 48000,
+          "channels": 2,
+          "format": "wav"
+        },
+        "aligner": {
+          "enabled": true,
+          "word_timestamps": true,
+          "trim": "safe"
+        }
+      },
+      "timeout": 1800000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA A100-SXM4-80GB",
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "VOLUME_AUTOPOPULATE",
+        "value": "true"
+      },
+      {
+        "key": "VOLUME_ROOT",
+        "value": "/tmp"
+      },
+      {
+        "key": "MODELS_ROOT",
+        "value": "/tmp/models"
+      }
+    ],
+    "minCudaVersion": "12.8"
+  }
+}

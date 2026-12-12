@@ -1,0 +1,13 @@
+{
+  "project": "prilojject/runpod-tabbyapi",
+  "title": "TabbyAPI EXL3 (OpenAI-compatible)",
+  "description": "Runpod Serverless worker that serves a headless OpenAI-compatible API for large LLMs in EXL3 quants via official TabbyAPI + ExLlamaV3. Default: turboderp/Qwen3-8B-exl3 4.0bpw (~4.85 GiB) on 24 GB. AGPL-3.0 worker and image; Apache-2.0 default weights.",
+  "docs": [
+    "README.md",
+    "llms.txt",
+    "AGENTS.md",
+    "openapi.yaml"
+  ],
+  "repo": "https://github.com/prilojject/runpod-tabbyapi",
+  "upstream": "https://github.com/theroyallab/tabbyAPI"
+}

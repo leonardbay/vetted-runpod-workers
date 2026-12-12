@@ -1,6 +1,6 @@
 # Larsperceus/runpod-worker-ollama: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Runpod Worker Ollama (`cmlpjsnjr000007l1f5qbdo6f`), release 0.0.1 = [d92dc30](https://github.com/Larsperceus/runpod-worker-ollama/commit/d92dc305d9c6085176a200ea6726f2dc316319b8) of 2026-02-13T08:51:25Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -38,7 +38,11 @@ Endpoint: pool AMPERE_16, 20 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| execute_a_prompt | COMPLETED | RunPod AMPERE_16 | 0 s | 336.5 s |  | [{"created": 1797079225, "id": "cmpl-813", "model": "phi3", "object": "text_completion", "system_fingerprint": "fp_ollama", "choices": [{"finish_reason": "stop", "index": 0, "text": "Hallo Welt! Ich freue mich, auf Sie zuwespniessen. Wie können wir heute helfen oder über ein aktuelles Thema sprechen? Möchten wir eine Unterhaltung starten oder wäre es vorzuziehen, sich mit einem be… (247 chars)"}], "usage": {"completion_tokens": 77, "prompt_tokens": 16, "total_tokens": 93}}] |
 
 ## Files changed from upstream
 
@@ -50,4 +54,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - 2 Pythons in the image: /usr/bin/python3.11, /usr/bin/python3.12
 
-<!-- vet-row: | [Runpod Worker Ollama](https://console.runpod.io/hub/Larsperceus/runpod-worker-ollama) | [larsperceus/runpod-worker-ollama](larsperceus/runpod-worker-ollama/VETTED.md) | 0.0.1 (`d92dc30`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Runpod Worker Ollama](https://console.runpod.io/hub/Larsperceus/runpod-worker-ollama) | [larsperceus/runpod-worker-ollama](larsperceus/runpod-worker-ollama/VETTED.md) | 0.0.1 (`d92dc30`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->

@@ -1,0 +1,15 @@
+.git
+.gitignore
+README.md
+docs/
+test_input.json
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.runpod/
+builder/
+UPSTREAM
+VETTED.md
+!requirements.lock

@@ -1,6 +1,6 @@
 # Jacob-ML/inference-worker: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing llama.cpp (`cmi0bvf5h000002l14bj26b7g`), release v1.2.3 = [029f37a](https://github.com/Jacob-ML/inference-worker/commit/029f37afab7b1e0dc48d31ca72ac097ae4770e82) of 2026-06-14T16:03:54Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -32,7 +32,11 @@ Endpoint: pool AMPERE_16, 32 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| execute_a_prompt | COMPLETED | RunPod AMPERE_16 | 0 s | 158.5 s |  | [{"created": 1797077033, "id": "chatcmpl-j9mPMHYyAMRuKLmHvb0z8XoqQK16duse", "model": "unsloth/gemma-3-270m-it-GGUF:IQ2_XXS", "object": "text_completion", "system_fingerprint": "b13186-d3178706c", "choices": [{"finish_reason": "length", "index": 0, "logprobs": null, "text": "\n\nI'm happy to hear you!\n\nI'm doing...\n\nI'm doing...\n\nI'm doing...\n\nI'm doing...\n\nI'm doing...\n\nI'm doing...\n\nI'm doing...\n\nI'm doing...\n\nI'm doing...\n\nI'm doing...\n\nI'm doing...\n\nI'm doing...\n\nI'm do… (1177 chars)"}], "timings": {"cache_n": 0, "predicted_ms": 1248.748, "predicted_n": 505, "predicted_per_second": 403.6042500168168, "predicted_per_token_ms": 2.477674603174603, "prompt_ms": 41. |
 
 ## Files changed from upstream
 
@@ -46,4 +50,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - 2 Pythons in the image: /usr/bin/python3.11, /usr/bin/python3.12
 
-<!-- vet-row: | [llama.cpp](https://console.runpod.io/hub/Jacob-ML/inference-worker) | [jacob-ml/inference-worker](jacob-ml/inference-worker/VETTED.md) | v1.2.3 (`029f37a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [llama.cpp](https://console.runpod.io/hub/Jacob-ML/inference-worker) | [jacob-ml/inference-worker](jacob-ml/inference-worker/VETTED.md) | v1.2.3 (`029f37a`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->

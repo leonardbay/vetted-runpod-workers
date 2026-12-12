@@ -1,6 +1,6 @@
 # Eximius-Labs/ember: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Ember — thermal embedding (`cms5oic8c000402laaacaf5dl`), release v0.1.1 = [159bd50](https://github.com/Eximius-Labs/ember/commit/159bd50f3722b780f733c211e3ddec1002af9423) of 2026-07-29T03:16:35Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -45,7 +45,12 @@ Endpoint: pool ADA_24, 30 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| text_embedding_smoke | COMPLETED | RunPod ADA_24 | 0 s | 266.2 s |  | {"dim": 2048, "model": "EximiusLabs/fusion-embedding-2-ember", "object": "list", "data": [{"index": 0, "object": "embedding", "embedding": "<list of 2048 float>"}]} |
+| thermal_embedding_from_url | COMPLETED | RunPod ADA_24 | 0 s | 10.9 s |  | {"dim": 2048, "model": "EximiusLabs/fusion-embedding-2-ember", "object": "list", "data": [{"index": 0, "object": "embedding", "embedding": "<list of 2048 float>"}]} |
 
 ## Files changed from upstream
 
@@ -58,4 +63,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [Ember — thermal embedding](https://console.runpod.io/hub/Eximius-Labs/ember) | [eximius-labs/ember](eximius-labs/ember/VETTED.md) | v0.1.1 (`159bd50`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Ember — thermal embedding](https://console.runpod.io/hub/Eximius-Labs/ember) | [eximius-labs/ember](eximius-labs/ember/VETTED.md) | v0.1.1 (`159bd50`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 | -->

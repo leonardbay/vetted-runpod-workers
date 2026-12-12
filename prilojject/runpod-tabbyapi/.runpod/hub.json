@@ -1,0 +1,165 @@
+{
+  "title": "TabbyAPI EXL3 (OpenAI-compatible)",
+  "description": "Fast OpenAI-compatible API for large LLMs in EXL3 quants (and native FP16/BF16) via official TabbyAPI + ExLlamaV3. Send a chat messages array or a completion prompt; get OpenAI-style JSON. Headless loopback server \u2014 no Gradio, no TabbyAPI web UI, not a vLLM worker, not GGUF/llama.cpp, and not TensorRT-LLM. Default: turboderp/Qwen3-8B-exl3 4.0bpw (~4.85 GiB) on 24 GB.",
+  "type": "serverless",
+  "category": "language",
+  "iconUrl": "https://raw.githubusercontent.com/prilojject/runpod-tabbyapi/main/.runpod/icon.png",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 80,
+    "gpuCount": 1,
+    "gpuIds": "ADA_24,AMPERE_24,ADA_48_PRO,AMPERE_48,-NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb,-NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+    "minCudaVersion": "12.8",
+    "presets": [
+      {
+        "name": "Default 8B EXL3 4.0bpw (4090 / 24 GB)",
+        "defaults": {
+          "MODEL_ID": "turboderp/Qwen3-8B-exl3",
+          "MODEL_REVISION": "1fd66d10f8fbdf071a0ff35842a2d1bf0df94b45",
+          "MAX_SEQ_LEN": 4096,
+          "CACHE_SIZE": 4096,
+          "TABBYAPI_HOST": "127.0.0.1"
+        }
+      },
+      {
+        "name": "Quick test (16 tokens)",
+        "defaults": {
+          "MODEL_ID": "turboderp/Qwen3-8B-exl3",
+          "MODEL_REVISION": "1fd66d10f8fbdf071a0ff35842a2d1bf0df94b45",
+          "MAX_SEQ_LEN": 4096,
+          "CACHE_SIZE": 4096,
+          "MAX_TOKENS": 16,
+          "TABBYAPI_HOST": "127.0.0.1"
+        }
+      },
+      {
+        "name": "27B EXL3 4.00bpw (48 GB, not smoke)",
+        "defaults": {
+          "MODEL_ID": "turboderp/Qwen3.8-27B-exl3",
+          "MODEL_REVISION": "113cf7ab958054860e43fb7f3063b1af19171095",
+          "MAX_SEQ_LEN": 4096,
+          "CACHE_SIZE": 4096,
+          "TABBYAPI_HOST": "127.0.0.1"
+        }
+      }
+    ],
+    "env": [
+      {
+        "key": "MODEL_ID",
+        "input": {
+          "name": "Model id",
+          "type": "string",
+          "description": "Hugging Face repo id of an EXL3 (or native FP16/BF16) model. Default is turboderp/Qwen3-8B-exl3 (Apache-2.0, public, no token). EXL2, GGUF and GPTQ are not supported. Weights are cached on a network volume when one is attached; they are not baked into the image.",
+          "default": "turboderp/Qwen3-8B-exl3",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MODEL_REVISION",
+        "input": {
+          "name": "Model revision",
+          "type": "string",
+          "description": "Pinned branch or commit SHA. The default is 1fd66d10\u2026 (branch 4.0bpw). Do not use main: turboderp EXL3 repos usually have an almost-empty main branch.",
+          "default": "1fd66d10f8fbdf071a0ff35842a2d1bf0df94b45",
+          "advanced": true
+        }
+      },
+      {
+        "key": "MAX_SEQ_LEN",
+        "input": {
+          "name": "Max sequence length",
+          "type": "number",
+          "description": "Context window in tokens. Always set this together with CACHE_SIZE; a huge default context in the model card can OOM the worker (see TabbyAPI issue #497). Smoke / default: 4096. Must be a multiple of 256 or it is rounded up with the cache.",
+          "default": 4096,
+          "min": 256,
+          "max": 131072,
+          "advanced": false
+        }
+      },
+      {
+        "key": "CACHE_SIZE",
+        "input": {
+          "name": "KV cache size",
+          "type": "number",
+          "description": "Token capacity of the KV cache. Must be set (a multiple of 256). Default 4096. Raised automatically if it is below MAX_SEQ_LEN.",
+          "default": 4096,
+          "min": 256,
+          "max": 131072,
+          "advanced": false
+        }
+      },
+      {
+        "key": "CACHE_MODE",
+        "input": {
+          "name": "Cache mode",
+          "type": "string",
+          "description": "KV cache dtype. Q8 (default) saves VRAM versus FP16. Legacy values FP16, Q8, Q6, Q4 are accepted, as are k_bits,v_bits pairs such as 8,8.",
+          "default": "Q8",
+          "advanced": true,
+          "options": [
+            {
+              "label": "Q8 (default)",
+              "value": "Q8"
+            },
+            {
+              "label": "FP16",
+              "value": "FP16"
+            },
+            {
+              "label": "Q6",
+              "value": "Q6"
+            },
+            {
+              "label": "Q4",
+              "value": "Q4"
+            }
+          ]
+        }
+      },
+      {
+        "key": "MAX_TOKENS",
+        "input": {
+          "name": "Default max tokens",
+          "type": "number",
+          "description": "Default generation length when the job input does not set max_tokens. The quick-test preset uses 16.",
+          "default": 256,
+          "min": 1,
+          "max": 131072,
+          "advanced": true
+        }
+      },
+      {
+        "key": "TABBYAPI_HOST",
+        "input": {
+          "name": "TabbyAPI bind address",
+          "type": "string",
+          "description": "Must stay 127.0.0.1. The worker proxies /v1/chat/completions and /v1/completions over loopback. The port is not published outside the container.",
+          "default": "127.0.0.1",
+          "advanced": true
+        }
+      },
+      {
+        "key": "ENABLE_THINKING",
+        "input": {
+          "name": "Enable thinking",
+          "type": "boolean",
+          "description": "When true, Qwen3-style models may emit reasoning_content before the final answer (this can consume a short max_tokens budget). Default false so a short OpenAI-style chat returns message.content.",
+          "default": false,
+          "trueValue": "true",
+          "falseValue": "false",
+          "advanced": true
+        }
+      },
+      {
+        "key": "HF_TOKEN",
+        "input": {
+          "name": "HF_TOKEN",
+          "type": "string",
+          "description": "Hugging Face token. The default Qwen3-8B-exl3 4.0bpw weights are public and do not need a token. Only needed for gated optional models. Use a Runpod secret: {{ RUNPOD_SECRET_hf_token }}. Never put the token in the job input.",
+          "default": "",
+          "advanced": true
+        }
+      }
+    ]
+  }
+}

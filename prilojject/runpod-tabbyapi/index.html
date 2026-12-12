@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TabbyAPI EXL3 for Runpod</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: ui-sans-serif, system-ui, sans-serif; margin: 0; background: #0f1115; color: #e8eaed; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+    h1 { font-size: 1.8rem; margin: 0 0 12px; }
+    h2 { font-size: 1.15rem; margin: 0 0 8px; }
+    .lead { font-size: 1.05rem; line-height: 1.5; color: #c5cad3; }
+    .links { margin: 18px 0 28px; }
+    .links a { color: #8ab4ff; text-decoration: none; margin-right: 14px; }
+    .card { background: #1a1d24; border: 1px solid #2a2f3a; border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+    ul { margin: 8px 0 0 18px; line-height: 1.5; }
+    pre { background: #111318; border-radius: 8px; padding: 12px 14px; overflow: auto; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    a { color: #8ab4ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>TabbyAPI EXL3</h1>
+    <p class="lead">A Runpod Serverless worker that serves a headless OpenAI-compatible API for large language models in EXL3 quants (and native FP16/BF16) via official TabbyAPI and ExLlamaV3.</p>
+    <p class="links">
+      <a href="https://github.com/prilojject/runpod-tabbyapi">GitHub</a>
+      <a href="https://console.runpod.io/hub/listing/prilojject/runpod-tabbyapi">Runpod Hub</a>
+      <a href="https://github.com/prilojject/runpod-tabbyapi/blob/main/README.md">README</a>
+    </p>
+    <div class="card">
+      <h2>What you send / what you get</h2>
+      <ul>
+        <li>Send a chat <code>messages</code> array or a completion <code>prompt</code>.</li>
+        <li>Get OpenAI-style JSON (<code>id</code>, <code>choices</code>, <code>usage</code>) plus worker metadata.</li>
+        <li>Default: <code>turboderp/Qwen3-8B-exl3</code> 4.0bpw (~4.85 GiB, Apache-2.0) on an RTX 4090 24 GB, with <code>max_seq_len</code> and <code>cache_size</code> at 4096.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Not the same as</h2>
+      <ul>
+        <li>A general vLLM “run any Hugging Face model” worker — this listing is EXL3 / TabbyAPI only.</li>
+        <li>GGUF / llama.cpp, EXL2 / ExLlamaV2, or TensorRT-LLM — not included.</li>
+        <li>The official TabbyAPI web UI or Gradio — the server is loopback-only (127.0.0.1:5000).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Example job</h2>
+<pre>{
+  "input": {
+    "model_id": "turboderp/Qwen3-8B-exl3",
+    "revision": "1fd66d10f8fbdf071a0ff35842a2d1bf0df94b45",
+    "messages": [
+      {"role": "user", "content": "Reply with the single word pong."}
+    ],
+    "max_tokens": 16,
+    "temperature": 0,
+    "max_seq_len": 4096,
+    "cache_size": 4096
+  }
+}</pre>
+    </div>
+    <p>Worker and image are AGPL-3.0, the same license as <a href="https://github.com/theroyallab/tabbyAPI">TabbyAPI</a>. ExLlamaV3 is MIT. Default weights are Apache-2.0, © Qwen / Alibaba Cloud, quantized by turboderp. Headless loopback server — no Gradio in the worker. TabbyAPI is a rolling-release hobby project and is not meant for production servers; this listing does not promise a production SLA.</p>
+  </main>
+</body>
+</html>

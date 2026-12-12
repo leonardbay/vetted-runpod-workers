@@ -1,0 +1,22 @@
+{
+  "tests": [
+    {
+      "name": "talking_example_image_audio",
+      "input": {
+        "input_type": "image",
+        "person_count": "single",
+        "prompt": "A person is talking in a natural way.",
+        "image_path": "/examples/image.jpg",
+        "wav_path": "/examples/audio.mp3",
+        "width": 512,
+        "height": 512
+      },
+      "timeout": 1200000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "minCudaVersion": "12.8"
+  }
+}

@@ -2,7 +2,7 @@
 
 Status: fixed
 
-RunPod Hub listing Mocky Standard Effects (`cmc3jw5g9000002l1akjxfch1`), release 1.0.3 = [b237df5](https://github.com/hamonj555/porco-di-d/commit/b237df5b26d8c5729b0ed1e1dfa21af21e0a86d6) of 2025-06-19T17:05:51Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
+RunPod Hub listing Mocky Standard Effects (`cmc3jw5g9000002l1akjxfch1`), release 1.0.3 = [b237df5](https://github.com/hamonj555/porco-di-d/commit/b237df5b26d8c5729b0ed1e1dfa21af21e0a86d6) of 2025-06-19T17:05:51Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
 Upstream licence: none (no licence file in the repository); see "Workers without a licence" in the repository's README. Our additions in this folder are MIT, as the repository's LICENSE.
 
@@ -31,7 +31,7 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | PyTorch | 2.1.0+cu118 (CUDA 11.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 11.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (11.8) and torch's CUDA build (11.8) |
 | build time | SOURCE_DATE_EPOCH 1750352751 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/hamonj555/porco-di-d:b237df5` `sha256:1693f15347e59add5b8513888f87516eea38c520c785e79427b58b4887642b84`: 5.8 GB as zstd layers, 14.2GB unpacked with its layers | tools/vet |
+| image | `vetted/hamonj555/porco-di-d:b237df5` `sha256:be30bdd3b14a6405b3441e89971d8e8a5111f59e7ec063c229c1fcebb7652d04`: 5.8 GB as zstd layers, 14.2GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -39,7 +39,7 @@ Endpoint: pool LANGPU_16, 20 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| test_cinematic_zoom | COMPLETED | NVIDIA GeForce RTX 5090 | 1 s | 0.6 s | 0 GB | {"success": true, "effect": "cinematic_zoom", "gpu_used": true, "result": "<mp4, 109 KB>", "params": {"zoom": 1.2}} |
+| test_cinematic_zoom | COMPLETED | NVIDIA GeForce RTX 5090 | 3.8 s | 0.6 s | 0.5 GB | {"success": true, "effect": "cinematic_zoom", "gpu_used": true, "result": "<mp4, 109 KB>", "params": {"zoom": 1.2}} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -47,7 +47,7 @@ lanGPU counts the start of a RunPod job (worker start, image pull, model load) i
 
 | Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| test_cinematic_zoom | FAILED | RunPod AMPERE_16 | 0 s | 607 s |  | RunPod didn't start the job within its TTL of 601203 ms; RunPod never started it (still IN_QUEUE), so the remote job was cancelled and <cost> charged: the GPU's price for the 10m7s it waited plus the 10s idle timeout, our estimate of what a worker cold-starting for it may bill; a cold start still r |
+| test_cinematic_zoom | COMPLETED | RunPod AMPERE_16 | 0 s | 160.4 s |  | {"effect": "cinematic_zoom", "gpu_used": true, "success": true, "params": {"zoom": 1.2}, "result": "<mp4, 97 KB>"} |
 
 ## Files changed from upstream
 
@@ -62,4 +62,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - torch 2.1.0+cu118 is built for CUDA 11.8: Blackwell GPUs (sm_120) need a CUDA 12.8+ build
 
-<!-- vet-row: | [Mocky Standard Effects](https://console.runpod.io/hub/hamonj555/porco-di-d) | [hamonj555/porco-di-d](hamonj555/porco-di-d/VETTED.md) | 1.0.3 (`b237df5`) | fixed | COMPLETED 1/1 | FAILED | 2026-12-11 | -->
+<!-- vet-row: | [Mocky Standard Effects](https://console.runpod.io/hub/hamonj555/porco-di-d) | [hamonj555/porco-di-d](hamonj555/porco-di-d/VETTED.md) | 1.0.3 (`b237df5`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->

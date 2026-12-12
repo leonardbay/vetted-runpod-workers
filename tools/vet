@@ -12,14 +12,15 @@ editing the folder: it continues from what is already there.
   --no-runpod            skip the RunPod step
   --runpod-pending WHY   skip the RunPod step for now: status "local OK, RunPod pending: WHY"; the registry tag stays,
                          the endpoint goes
+  --runpod-only          the RunPod step of a "local OK, RunPod pending" folder, from its registry tag: no build, no
+                         local run; VETTED.md keeps its pins and local results
+  --local-pending WHY    build and pin, but leave the local run and the RunPod step for later; the registry tag stays
   --freeze-from IMAGE    lock the Python versions this image holds, instead of a probe build of the release
   --apt-snapshot TS      the moment apt reads its snapshot archive at (YYYYMMDDTHHMMSSZ); default: VET_APT_SNAPSHOT,
                          else --freeze-from's build time, else now
   --pool POOL            the GPU pool when the listing names none (default ADA_24)
   --no-cleanup           keep the endpoint and images of a worker not in VET_KEEP
   --pins-only            the code changes in the folder only pin things (status "works as-is", not "fixed")
-  --runpod-only          only the RunPod step of a vetted folder: Make available from the registry tag an earlier run
-                         kept, the RunPod jobs, then clean up; builds and runs nothing locally
   --stop-after STAGE     add, pin, lock, build or local
   --not-included WHY     the time box is over: if this run ends broken, take the worker out with tools/not-included
                          (WHY is the plain sentence for README's "Workers not included")
@@ -29,13 +30,14 @@ EOF
 
 [ $# -ge 1 ] || usage
 listing=$1; shift
-no_runpod= runpod_pending= not_included= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only= runpod_only=
+no_runpod= runpod_pending= not_included= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only= runpod_only= local_pending=
 while [ $# -gt 0 ]; do
   case $1 in
     --no-runpod) no_runpod=1 ;;
+    --runpod-only) runpod_only=1 ;;
+    --local-pending) local_pending=$2; shift ;;
     --runpod-pending) runpod_pending=$2; shift ;;
     --pins-only) pins_only=1 ;;
-    --runpod-only) runpod_only=1 ;;
     --freeze-from) freeze_from=$2; shift ;;
     --apt-snapshot) snapshot=$2; shift ;;
     --pool) pool_override=$2; shift ;;
@@ -138,6 +140,10 @@ folder=$(folder_of "$owner" "$repo")
 short=${commit:0:7}
 url=https://github.com/$owner/$repo
 log "$title: $owner/$repo $tag = $commit -> $folder/"
+if [ -n "$runpod_only" ]; then
+  [ -z "$no_runpod$runpod_pending$stop_after" ] || die "--runpod-only goes without --no-runpod, --runpod-pending and --stop-after"
+  grep -qs '^Status: local OK, RunPod pending' "$folder/VETTED.md" || die "--runpod-only needs $folder/VETTED.md to say \"local OK, RunPod pending\""
+fi
 
 # --- bring the release in
 if [ -d "$folder" ]; then
@@ -183,6 +189,7 @@ notes=()
 [ -z "$tag_unusable" ] || notes+=("lanGPU can't build this release from its tag $tag; this folder is the commit RunPod built, and lanGPU's Hub Get builds it only with this folder set as the listing's source (lanGPU: $(printf %s "$tag_unusable" | public))")
 
 # --- pins: base images by digest, apt by snapshot
+if [ -z "$runpod_only" ]; then
 py rewrite.py refs "$dockerfile" > "$run_dir/refs.json"
 digests='{}'
 while IFS=$'\t' read -r ref; do
@@ -204,6 +211,7 @@ fi
 existing_snapshot=$(grep -o 'snapshot.ubuntu.com/ubuntu/[0-9TZ]*' "$dockerfile" | head -1 | sed 's#.*/##') || true
 [ -n "$existing_snapshot" ] && snapshot=$existing_snapshot
 py rewrite.py snapshot "$dockerfile" "$snapshot" > "$run_dir/snapshot.json"
+fi
 stop pin
 
 # --- not runnable here?
@@ -215,11 +223,16 @@ case $kind in
   cpu) not_local="CPU listing: lanGPU runs GPU endpoints" ;;
 esac
 [ -f "$tests" ] || not_local=${not_local:-"no .runpod/tests.json to run"}
+[ -z "$local_pending" ] || not_local=${not_local:-"pending: $local_pending"}
 disk=$(jqc -r '.config.containerDiskInGb // 20' < "$hub" 2>/dev/null || echo 20)
 max_build=${VET_MAX_BUILD_GB:-400}
 
 push_ref=$REGISTRY_PUSH/$(image_name "$folder"):$short
 pull_ref=$REGISTRY_PULL/$(image_name "$folder"):$short
+if [ -n "$runpod_only" ]; then
+  code=$(registry HEAD "/v2/$(image_name "$folder")/manifests/$short" -I -o /dev/null -w '%{http_code}' -H 'Accept: application/vnd.oci.image.manifest.v1+json') || code=000
+  [ "$code" = 200 ] || die "--runpod-only needs the registry tag $(image_name "$folder"):$short (HTTP $code)"
+fi
 
 build() {
   local ref=$1 out=$2 df=${3:-$dockerfile}
@@ -246,7 +259,13 @@ build_error() {
 handler_python() {
   local named
   named=$(docker image inspect "$1" --format '{{json .Config.Entrypoint}} {{json .Config.Cmd}}' | grep -oE '"/[^" ]*/python[0-9.]*"' | tr -d '"' | tr '\n' ' ') || true
-  docker run --rm --network none --entrypoint sh "$1" -c 'for p in '"$named"' $(command -v python python3) /opt/conda/bin/python /opt/venv/bin/python /app/.venv/bin/python /usr/local/bin/python3 /usr/bin/python3; do [ -x "$p" ] && "$p" -c "import importlib.util,sys;sys.exit(importlib.util.find_spec(\"runpod\") is None)" 2>/dev/null && { echo "$p"; exit 0; }; done; exit 1'
+  docker run --rm --network none --entrypoint sh "$1" -c 'pys="'"$named"' $(command -v python python3) /opt/conda/bin/python /opt/venv/bin/python /app/.venv/bin/python /usr/local/bin/python3 /usr/bin/python3"
+check="import importlib.util,sys;sys.exit(importlib.util.find_spec(\"runpod\") is None)"
+for p in $pys; do [ -x "$p" ] && "$p" -c "$check" 2>/dev/null && { echo "$p"; exit 0; }; done
+for extra in $(find /opt /app /workspace /src -maxdepth 4 -path "*/runpod/__init__.py" 2>/dev/null | sed "s#/runpod/__init__.py##"); do
+  for p in $pys; do [ -x "$p" ] && PYTHONPATH="$extra${PYTHONPATH:+:$PYTHONPATH}" "$p" -c "$check" 2>/dev/null && { echo "$p"; exit 0; }; done
+done
+exit 1'
 }
 
 freeze() {
@@ -284,12 +303,7 @@ if [ "$disk" -gt "$max_build" ]; then
 fi
 
 # --- lock: the Python versions of a reference image
-if [ -n "$runpod_only" ]; then
-  grep -q '^<!-- vet-row: ' "$folder/VETTED.md" 2>/dev/null || die "--runpod-only needs a folder vetted before: $folder/VETTED.md has no row"
-  code=$(registry HEAD "/v2/$(image_name "$folder")/manifests/$short" -I -o /dev/null -w '%{http_code}' --max-time 60 -H 'Accept: application/vnd.oci.image.manifest.v1+json') || code=000
-  [ "$code" = 200 ] || die "--runpod-only: the registry has no tag $push_ref (HTTP $code)"
-fi
-if [ -z "$build_failed" ] && [ -z "$runpod_only" ] && [ ! -f "$folder/requirements.lock" ]; then
+if [ -z "$build_failed" ] && [ ! -f "$folder/requirements.lock" ]; then
   ref_image=$freeze_from
   first=${freeze_from%%/*}
   case $first in *.*|*:*|localhost) source_note="an image of $tag built earlier (${freeze_from#*/})" ;; *) source_note="an image of $tag built earlier ($freeze_from)" ;; esac
@@ -337,8 +351,9 @@ stop build
 
 # --- checks on the built image
 image_digest= image_bytes= image_disk= pythons= python_version= torch= cuda_image= cuda_torch= floor= lock_diff=
-[ -z "$runpod_only" ] || floor=$(jqc -r '.config.minCudaVersion // ""' < "$hub")
-if [ -z "$build_failed" ] && [ -z "$runpod_only" ]; then
+if [ -n "$runpod_only" ]; then
+  floor=$(sed -nE 's/^\| CUDA floor \| minCudaVersion ([0-9]+\.[0-9]+) .*/\1/p' "$folder/VETTED.md" | head -1)
+elif [ -z "$build_failed" ]; then
   image_digest=$(docker buildx imagetools inspect "$push_ref" --format '{{json .Manifest.Digest}}' | tr -d '"')
   image_bytes=$(registry GET "/v2/$(image_name "$folder")/manifests/$short" -H 'Accept: application/vnd.oci.image.manifest.v1+json' | jqc '[.layers[].size] | add')
   image_disk=$(docker image ls --format '{{.Size}}' "$push_ref" | head -1)
@@ -544,10 +559,10 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
   cp "$API_BODY" "$run_dir/endpoint.json"
   [ -n "$endpoint_id" ] && [[ $API_CODE =~ ^20 ]] || die "creating endpoint $ep_name: HTTP $API_CODE $(head -c 300 "$API_BODY")"
   log "endpoint $ep_name = $endpoint_id ($pool, disk $disk GB, CUDA floor ${floor:-none})"
-
-  if [ -n "$runpod_only" ]; then
-    local_ok=1
-  else
+fi
+if [ -n "$runpod_only" ]; then
+  local_ok=1
+elif [ -z "$build_failed" ] && [ -z "$not_local" ]; then
   printf '\n### Local\n\n| Test | Job | Worker | GPU | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
   run_started=$(date -u +%Y-%m-%dT%H:%M:%SZ) CRASH_WORKER=
   run_tests never local || true
@@ -578,14 +593,13 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
     notes+=("the worker kept exiting within 2 min of starting; the last one's log ends: $(grep -aiE 'error|exception|traceback' "$run_dir/worker-$CRASH_WORKER.log" | tail -3 | tr '\n' ' ' | public | cut -c1-400 || true)")
   fi
   [ "${#JOB_IDS[@]}" -gt 0 ] || { local_ok=; notes+=("no test was sent: $(printf %s "${SUBMIT_ERROR:-tests.json has no tests}" | public)"); }
-  fi
 fi
 stop local
-notes_before=${#notes[@]}
 
 # --- RunPod, through lanGPU, only after the local run completed; too big for the local GPUs: later, in one pass
 runpod_state= runpod_detail= runpod_rows=() runpod_pool=$pool
 [ -z "$too_big" ] || [ -n "$build_failed" ] || runpod_state="pending: too big for the local GPUs, one pass at the end"
+[ -z "$local_pending" ] || [ -n "$build_failed" ] || runpod_state="pending: $local_pending"
 if [ -n "$local_ok" ]; then
   if [ -n "$no_runpod" ]; then
     runpod_state="skipped (--no-runpod)"
@@ -668,6 +682,8 @@ changed_other=$(printf '%s\n' "$changed_other" | sed '/^$/d' | tr '\n' ' ')
 if [ -n "$build_failed" ]; then
   status="broken: $build_failed"
   [ -n "$not_local" ] && status="not runnable locally: $not_local; $build_failed"
+elif [ -n "$local_pending" ] && [ "$not_local" = "pending: $local_pending" ]; then
+  status="built and pinned; local run and RunPod pending: $local_pending"
 elif [ -n "$too_big" ]; then
   status="not runnable locally: $not_local (built and pinned; RunPod pending: one pass at the end)"
 elif [ -n "$not_local" ]; then
@@ -698,6 +714,7 @@ log "status: $status"
 # --- VETTED.md and the README row
 vetted=$folder/VETTED.md
 runpod_section() {
+  printf '## RunPod run (lanGPU, Make available, then policy.cloud force)\n\n'
   if [ ${#runpod_rows[@]} -gt 0 ]; then
     printf 'lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.\n\n'
     printf '| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |\n|---|---|---|---|---|---|---|\n'
@@ -706,16 +723,25 @@ runpod_section() {
     printf '%s\n' "${runpod_state:-not run: the local run did not complete}"
   fi
 }
-os_rows=
-[ -n "$runpod_only" ] || os_rows=$(os_pin_rows)
+[ -z "$runpod_only" ] || local_summary=$(sed -n 's/^<!-- vet-row: \(.*\) -->$/\1/p' "$vetted" | awk -F' [|] ' '{ print $5 }')
+row="| [$title](https://console.runpod.io/hub/$owner/$repo) | [$folder]($folder/VETTED.md) | $tag (\`$short\`) | $status | $local_summary | ${runpod_state:--} | $(TZ=America/New_York date +%F) |"
+if [ -n "$runpod_only" ]; then
+  { runpod_section; echo; } > "$run_dir/runpod-section.md"
+  { sed -n '/^## Open points$/,/^<!-- vet-row: /p' "$vetted" | grep '^- ' || true; [ ${#notes[@]} -eq 0 ] || printf -- '- %s\n' "${notes[@]}"; } | awk '!seen[$0]++' > "$run_dir/open-points.md"
+  [ -s "$run_dir/open-points.md" ] || echo None. > "$run_dir/open-points.md"
+  STATUS=$status ROW=$row RP=$run_dir/runpod-section.md OP=$run_dir/open-points.md awk '
+    /^Status: / { print "Status: " ENVIRON["STATUS"]; next }
+    /^## RunPod run / { while ((getline l < ENVIRON["RP"]) > 0) print l; skip = 1; next }
+    /^## Files changed from upstream$/ { skip = 0 }
+    /^## Open points$/ { print; print ""; while ((getline l < ENVIRON["OP"]) > 0) print l; print ""; print "<!-- vet-row: " ENVIRON["ROW"] " -->"; exit }
+    !skip { print }' "$vetted" | private > "$run_dir/VETTED.md"
+else
+os_rows=$(os_pin_rows)
 changes="None beyond the pins below."
 if [ -f "$vetted" ] && grep -q '^## Changes and why' "$vetted"; then
   changes=$(sed -n '/^## Changes and why/,/^<!-- generated by tools\/vet/p' "$vetted" | sed '1d;$d')
 fi
 lock_count=$(grep -c '^[A-Za-z0-9]' "$folder/requirements.lock" 2>/dev/null) || lock_count=0
-[ -z "$runpod_only" ] || local_summary=$(sed -n 's/^<!-- vet-row: \(.*\) -->$/\1/p' "$vetted" | awk -F'|' '{ gsub(/^ +| +$/, "", $6); print $6 }')
-row="| [$title](https://console.runpod.io/hub/$owner/$repo) | [$folder]($folder/VETTED.md) | $tag (\`$short\`) | $status | $local_summary | ${runpod_state:--} | $(TZ=America/New_York date +%F) |"
-if [ -z "$runpod_only" ]; then
 {
   printf '# %s/%s: vetted\n\n' "$owner" "$repo"
   printf 'Status: %s\n\n' "$status"
@@ -744,7 +770,7 @@ if [ -z "$runpod_only" ]; then
   else
     printf '%s\n' "${not_local:-${build_failed:-not run}}"
   fi
-  printf '\n## RunPod run (lanGPU, Make available, then policy.cloud force)\n\n'
+  printf '\n'
   runpod_section
   printf '\n## Files changed from upstream\n\n'
   case $license in Apache-2.0*) printf 'Each changed file that can hold a comment says so at its top and points here; for the others (JSON) this list is the notice.\n\n' ;; esac
@@ -755,11 +781,6 @@ if [ -z "$runpod_only" ]; then
   if [ ${#notes[@]} -gt 0 ]; then printf -- '- %s\n' "${notes[@]}"; else printf 'None.\n'; fi
   printf '\n<!-- vet-row: %s -->\n' "$row"
 } | private > "$run_dir/VETTED.md"
-else
-  runpod_section | private > "$run_dir/runpod-section.md"
-  { [ "${#notes[@]}" -le "$notes_before" ] || printf '%s\n' "${notes[@]:$notes_before}"; } | private > "$run_dir/runpod-notes.md"
-  cp "$vetted" "$run_dir/VETTED.md"
-  py vetpatch.py "$run_in/VETTED.md" "$(printf %s "$status" | private)" "$(printf %s "$row" | private)" "$run_in/runpod-section.md" "$run_in/runpod-notes.md"
 fi
 cp "$run_dir/VETTED.md" "$vetted"
 if [ -f "$ROOT/not-included.tsv" ] && [[ $status != broken:* ]] && awk -F'\t' -v f="$folder" '$1 == f { n++ } END { exit !n }' "$ROOT/not-included.tsv"; then
