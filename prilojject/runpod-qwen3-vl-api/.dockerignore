@@ -17,3 +17,6 @@ PROGRESS.md
 .env
 .env.*
 *.log
+UPSTREAM
+VETTED.md
+!requirements.lock
