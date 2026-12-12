@@ -10,6 +10,9 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 - `builder/requirements-core.txt` and `builder/requirements-optional.txt`: PyTorch 2.7.1 for CUDA 12.8 with Triton
   3.3.1, and flash-attn 2.8.3's wheel for it, instead of PyTorch 2.4.1 for CUDA 12.1 with flash-attn 2.5.7, which have
   no kernels for Blackwell GPUs.
+- `builder/requirements.txt`: transformers 4.57.1, the last release before this one, instead of any version from
+  4.51.0. Transformers 5 gives `rope_scaling` as a dict, which nano-vLLM's cached `get_rope` can't take (the worker
+  stopped at start with "TypeError: unhashable type: 'dict'").
 - `nanovllm/config.py` and `nanovllm/model_validator.py`: the model is read at `MODEL_REVISION` when it is set, so a
   model named by `MODEL_NAME` can be pinned; without it, `main` as before.
 - `nanovllm/engine/model_runner.py`: when lanGPU sets `LANGPU_VRAM_MIB` (the endpoint's GPU pool), the KV cache is

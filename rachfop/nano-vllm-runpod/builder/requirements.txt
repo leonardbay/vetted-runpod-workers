@@ -1,5 +1,5 @@
 # Core dependencies from nano-vllm
-transformers>=4.51.0
+transformers==4.57.1
 xxhash
 
 # Runpod serverless framework
