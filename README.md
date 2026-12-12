@@ -193,6 +193,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [matthewdrulias/sglang-stream](https://github.com/matthewdrulias/sglang-stream) (SGLang StreamingLLM) | v0.1.6 (`8916498`) | On Blackwell GPUs SGLang cannot start: its kernels are compiled at start-up with the CUDA 12.4 compiler of its base image `lmsysorg/sglang:v0.4.5.post2-cu124`, which does not support that architecture (`nvcc fatal: Unsupported gpu architecture 'compute_120a'`), with the FlashInfer and the Triton attention backend alike. | 2026-12-11 |
 | [mmhanda/runpod-worker-ollama](https://github.com/mmhanda/runpod-worker-ollama) (RunPod vLLM Gemma Translation Worker) | v1.0.22 (`29ca547`) | The repository is no longer available on GitHub. | 2026-12-11 |
 | [nnivvvvvvvvvvvv/ofiam](https://github.com/nnivvvvvvvvvvvv/ofiam) (OFMIA Krea2 Worker) | v1.0.5 (`5a01eb9`) | Its workflows need models and LoRAs from the author's own network volume, which aren't publicly available; its only test renders a blank 64×64 image, so nothing of its purpose can run elsewhere. | 2026-12-11 |
+| [rachfop/worker-mochi](https://github.com/rachfop/worker-mochi) (Mochi Video Generator) | 0.05 (`446c9b6`) | Its handler calls ComfyUI's execution module without importing it, so the worker stops at start with a NameError, and it returns videos only through UploadThing with an API key that the listing doesn't ask for. | 2026-12-12 |
 <!-- notincluded:end -->
 
 ## Status
