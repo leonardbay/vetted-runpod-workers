@@ -72,13 +72,26 @@ public() { sed -E "s#https?://[^ \"')]+#<url>#g; s#[$][0-9]+([.][0-9]+)?#<cost>#
 
 capped_marker=$VET_STATE/runpod-capped
 twin_lock=$VET_STATE/twin-lock
+twin_queue=$VET_STATE/twin-queue
 take_twin_lock() {
-  until mkdir "$twin_lock" 2>/dev/null; do
-    log "another RunPod step (any agent's) holds the twin lock; waiting ($twin_lock)"
-    sleep 30
-  done
-  trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$API_BODY" "$VET_STATE/active/$$"' EXIT
+  local oldest t said=
+  mkdir -p "$twin_queue"
+  twin_ticket=$twin_queue/$(date +%s%N).$$
+  : > "$twin_ticket"
+  trap 'rm -f "$twin_ticket" "$API_BODY" "$VET_STATE/active/$$"' EXIT
   trap 'exit 143' TERM INT
+  while :; do
+    oldest=
+    for t in $(ls "$twin_queue" | sort); do
+      if kill -0 "${t##*.}" 2>/dev/null; then oldest=$t; break; fi
+      rm -f "$twin_queue/$t"
+    done
+    [ "$oldest" = "${twin_ticket##*/}" ] && mkdir "$twin_lock" 2>/dev/null && break
+    [ -n "$said" ] || log "waiting for the twin lock, any agent's RunPod step goes first in queue order ($(ls "$twin_queue" | wc -l) queued in $twin_queue)"
+    said=1
+    sleep 10
+  done
+  trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$twin_ticket" "$API_BODY" "$VET_STATE/active/$$"' EXIT
 }
 stop() { [ "$stop_after" = "$1" ] && { log "stopping after $1 as asked"; exit 0; } || true; }
 
