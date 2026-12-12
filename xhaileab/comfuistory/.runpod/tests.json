@@ -1,20 +1,6 @@
 {
   "tests": [
     {
-      "name": "minimal_start_test",
-      "input": {
-        "workflow": {
-          "1": {
-            "inputs": {
-              "text": "Hello World Test"
-            },
-            "class_type": "Note"
-          }
-        }
-      },
-      "timeout": 60000
-    },
-    {
       "name": "lumina2_txt2img_from_volume",
       "input": {
         "workflow": {

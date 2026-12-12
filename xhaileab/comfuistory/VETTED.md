@@ -7,8 +7,10 @@ RunPod Hub listing ComfyUI (Network Volume) (`cmhyix55v000002l7bqi295ll`), relea
 Upstream licence: AGPL-3.0, kept as brought in (LICENSE); the worker's code stays under it. Our additions in this folder are MIT, as the repository's LICENSE.
 
 ## Changes and why
-- `.runpod/tests.json` gets a real test, `lumina2_txt2img_from_volume`. The release's only test runs a workflow with
-  a single Note node, which loads no model. The worker brings no models of its own: `loras`, `vae`, `diffusion_models`
+- `.runpod/tests.json` gets a real test, `lumina2_txt2img_from_volume`, in place of the release's only test,
+  `minimal_start_test`. That one runs a workflow with a single Note node, which loads no model, and ComfyUI's API
+  refuses it: Note is a node of the web editor only ("Cannot execute because node Note does not exist",
+  2026-12-12). The worker brings no models of its own: `loras`, `vae`, `diffusion_models`
   and `text_encoders` are links into the network volume at `/runpod-volume`, where the user keeps theirs. So the local
   run attaches a lanGPU volume holding one small public model, the split files of `Comfy-Org/Lumina-Image-2` at
   `5b072540ef86` (the DiT in `diffusion_models`, Gemma 2 2B in `text_encoders`, the VAE in `vae`). The test
