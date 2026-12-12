@@ -20,6 +20,8 @@ FROM ${FISH_BASE}
 # RunPod network volumes are root-owned and download_weights must write there.
 # hadolint ignore=DL3002
 USER 0:0
+COPY fish-speech-cu128.lock /vetted/fish-speech-cu128.lock
+RUN uv pip install --python /app/.venv/bin/python --no-config --no-deps --require-hashes --reinstall -r /vetted/fish-speech-cu128.lock
 
 # Separate venv for the handler so runpod's dependencies (fastapi, aiohttp, ...) can never
 # change fish-speech's pinned stack (pydantic==2.9.2, torch==2.8.0, transformers ...).
