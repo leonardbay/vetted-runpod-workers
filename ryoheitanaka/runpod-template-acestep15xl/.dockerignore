@@ -6,3 +6,6 @@
 **/*.log
 README.md
 LICENSE
+UPSTREAM
+VETTED.md
+!requirements.lock

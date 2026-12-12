@@ -21,7 +21,7 @@
 #
 # Bumping ComfyUI or any dependency means cutting a new base-v* tag in
 # runpod-templates and raising this pin. It does not happen implicitly.
-ARG BASE_IMAGE=ghcr.io/ryoheitanaka/runpod-comfyui-base:v1-cuda12.8
+ARG BASE_IMAGE=ghcr.io/ryoheitanaka/runpod-comfyui-base:v1-cuda12.8@sha256:96b660e8d1ceff36c9f8727fc715d8278331831bf597af0fc8cb019e5c9b0ffc
 FROM ${BASE_IMAGE}
 
 LABEL org.opencontainers.image.source="https://github.com/RyoheiTanaka/runpod-template-acestep15xl"
