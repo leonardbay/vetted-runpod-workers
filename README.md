@@ -99,7 +99,8 @@ tools/vet <listing-id>
    the worker is marked "local OK, RunPod pending: cap" and every later `tools/vet` skips RunPod until
    `$VET_STATE/runpod-capped` is removed; `--runpod-pending <why>` skips it the same way for another reason (e.g.
    Docker Hub down, or a worker that downloads its model at start) and marks the worker "local OK, RunPod pending:
-   <why>". A worktree holds one RunPod twin at a time (RunPod counts every twin against the account's workers);
+   <why>". One RunPod step runs at a time across all worktrees, under one lock in `$VET_STATE` (RunPod counts every
+   twin against the account's workers, and lanGPU holds each first start's reserve against the cap);
 7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool; URLs, registry addresses and cost figures
    in quoted errors and logs replaced, and PC names, `pc-…` ids and 14-character worker ids replaced anywhere in it
    and in the commit message) and the worker's row below, the run record to `VET_RUNS`, and commits;

@@ -82,7 +82,7 @@ private() {
 }
 
 capped_marker=$VET_STATE/runpod-capped
-twin_lock=$VET_STATE/twin-lock.$(printf %s "$ROOT" | cksum | cut -d' ' -f1)
+twin_lock=$VET_STATE/twin-lock
 take_twin_lock() {
   until mkdir "$twin_lock" 2>/dev/null; do
     log "another RunPod step of this worktree holds a twin; waiting ($twin_lock)"
