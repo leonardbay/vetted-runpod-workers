@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: runpod-framepack
+message: If you use this worker, please also cite official FramePack and HunyuanVideo.
+type: software
+authors:
+  - name: prilojject
+license: MIT
+repository-code: https://github.com/prilojject/runpod-framepack
+references:
+  - type: article
+    title: "Packing Input Frame Contexts in Next-Frame Prediction Models for Video Generation"
+    authors:
+      - family-names: Zhang
+        given-names: Lvmin
+      - family-names: Agrawala
+        given-names: Maneesh
+    year: 2025
+    doi: 10.48550/arXiv.2504.12626
+  - type: software
+    title: FramePack
+    authors:
+      - family-names: Zhang
+        given-names: Lvmin
+        website: https://github.com/lllyasviel
+    repository-code: https://github.com/lllyasviel/FramePack
+    license: Apache-2.0
+    notes: "Pinned SHA 97fe5dbe06ac1f337ece08935b1076a35eefeeb9"
