@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPT-SoVITS Voice Cloning Trainer — Runpod Serverless worker</title>
+<meta name="description" content="Train few-shot GPT-SoVITS voices (v2ProPlus, v2Pro, v5turbo LoRA) on Runpod Serverless. Send a zip of short audio clips; get a .pth and a .ckpt. Default: v2ProPlus, 24 GB, no token.">
+<link rel="icon" href="assets/icon.png"><link rel="alternate" type="text/plain" title="llms.txt" href="llms.txt">
+<meta property="og:title" content="GPT-SoVITS Voice Cloning Trainer — Runpod Serverless worker">
+<meta property="og:description" content="Few-shot GPT-SoVITS training on Runpod Serverless. Default: v2ProPlus, public weights, 24 GB.">
+<meta property="og:image" content="https://prilojject.github.io/runpod-gpt-sovits-trainer/assets/banner.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"GPT-SoVITS Voice Cloning Trainer","description":"Train few-shot GPT-SoVITS voices on Runpod Serverless.","codeRepository":"https://github.com/prilojject/runpod-gpt-sovits-trainer","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"prilojject"}}</script>
+<style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0c1026;color:#e6e8f5;line-height:1.55}
+main{max-width:880px;margin:0 auto;padding:24px}img{width:100%;border-radius:14px}h1{font-size:28px;margin:24px 0 8px}
+a{color:#5eead4}.b{display:inline-block;margin:4px 6px 4px 0;padding:8px 14px;border-radius:999px;background:#1e2550;border:1px solid #3b4685;text-decoration:none;color:#fff}
+pre{background:#151a3a;padding:14px;border-radius:10px;overflow:auto;font-size:13px}li{margin:6px 0}</style></head>
+<body><main><img src="assets/banner.png" alt="GPT-SoVITS Voice Cloning Trainer — Runpod Serverless worker"><h1>GPT-SoVITS Voice Cloning Trainer</h1>
+<p>Train a few-shot <a href="https://github.com/RVC-Boss/GPT-SoVITS">GPT-SoVITS</a> voice on Runpod Serverless. Send a zip of short audio clips and captions; get a SoVITS <code>.pth</code> and a GPT <code>.ckpt</code> on your network volume, Hugging Face repo, or S3 bucket. Default version: <strong>v2ProPlus</strong> (public weights, ~1.4&nbsp;GiB, fits 24&nbsp;GB). Also trains v2Pro and v5turbo (SoVITS LoRA). Headless — no Gradio WebUI in the worker.</p>
+<p><a class="b" href="https://console.runpod.io/hub/prilojject/runpod-gpt-sovits-trainer">Deploy on Runpod Hub</a><a class="b" href="https://github.com/prilojject/runpod-gpt-sovits-trainer">GitHub repository</a><a class="b" href="https://github.com/prilojject/runpod-gpt-sovits-trainer#readme">README</a><a class="b" href="llms.txt">llms.txt</a><a class="b" href="openapi.yaml">openapi.yaml</a><a class="b" href="https://github.com/prilojject/runpod-gpt-sovits-trainer/blob/main/AGENTS.md">AGENTS.md</a><a class="b" href="https://github.com/prilojject/runpod-gpt-sovits-trainer/releases">Releases</a></p>
+<h2>Quick start</h2>
+<pre>curl -X POST https://api.runpod.ai/v2/$ENDPOINT_ID/run \
+  -H "Authorization: Bearer $RUNPOD_API_KEY" -H "Content-Type: application/json" \
+  -d '{"input": {"dry_run": true, "version": "v2ProPlus",
+                 "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-gpt-sovits-trainer/main/examples/datasets/tiny_en.zip",
+                 "language": "en", "speaker_name": "zxowl"}}'</pre>
+<ul>
+<li>Always use async <code>/run</code> for training and raise <code>policy.executionTimeout</code> (the 600&nbsp;s default is too short; a cold start may download ~1.4&nbsp;GiB for v2ProPlus).</li>
+<li>Pretrained weights on <code>lj1995/GPT-SoVITS</code> are public. Put <code>HF_TOKEN</code> in a Runpod secret only if you upload the result. Tokens in the job input are rejected.</li>
+<li>Hub test: v2ProPlus, 1 SoVITS epoch + 1 GPT epoch, English, no samples, RTX 4090. v5/v4, ASR and long epochs are not part of the official test.</li>
+<li>This is a training worker (MIT). It is not <a href="https://github.com/prilojject/runpod-kokoro-tts">Kokoro TTS</a>, which is inference-only.</li>
+</ul>
+<p>Full documentation: <a href="https://github.com/prilojject/runpod-gpt-sovits-trainer#readme">README on GitHub</a>. The Hub listing link works after Runpod's review.</p>
+</main></body></html>

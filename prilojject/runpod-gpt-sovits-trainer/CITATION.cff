@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: GPT-SoVITS Voice Cloning Trainer for Runpod Serverless
+message: If you use this worker, please cite it and the upstream GPT-SoVITS project.
+type: software
+authors:
+  - name: prilojject
+license: MIT
+repository-code: https://github.com/prilojject/runpod-gpt-sovits-trainer
+url: https://prilojject.github.io/runpod-gpt-sovits-trainer/
+abstract: >-
+  A Runpod Serverless worker that trains GPT-SoVITS few-shot voice models
+  (v2ProPlus, v2Pro, v5turbo LoRA) from a zip of short audio clips.
+keywords:
+  - gpt-sovits
+  - voice-cloning
+  - text-to-speech
+  - runpod
+  - serverless
+references:
+  - type: software
+    title: GPT-SoVITS
+    authors:
+      - name: RVC-Boss
+    repository-code: https://github.com/RVC-Boss/GPT-SoVITS
+    license: MIT

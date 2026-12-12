@@ -1,0 +1,12 @@
+{
+  "input": {
+    "variant": "f1",
+    "image_url": "https://raw.githubusercontent.com/prilojject/runpod-framepack/main/examples/images/pd_smoke.jpg",
+    "prompt": "The camera slowly moves forward, light clouds drift across the sky.",
+    "total_second_length": 1,
+    "steps": 25,
+    "use_teacache": true,
+    "seed": 31337,
+    "run_name": "hub-test-framepack"
+  }
+}

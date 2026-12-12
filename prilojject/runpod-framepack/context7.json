@@ -1,0 +1,14 @@
+{
+  "projectTitle": "FramePack F1 Image-to-Video (Runpod)",
+  "description": "Headless Runpod Serverless wrapper around official FramePack-F1 worker() for image-to-video. No Gradio. Weights ~39.9 GiB, Tencent Hunyuan Community License.",
+  "folders": [
+    "src",
+    ".runpod",
+    "examples"
+  ],
+  "excludeFolders": [
+    ".venv",
+    "tests",
+    "_upstream"
+  ]
+}

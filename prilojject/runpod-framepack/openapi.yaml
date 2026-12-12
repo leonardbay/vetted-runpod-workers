@@ -1,0 +1,100 @@
+openapi: 3.0.3
+info:
+  title: FramePack F1 Image-to-Video
+  version: 1.0.0
+  description: >
+    Headless Runpod Serverless wrapper around official FramePack worker().
+    Send a start image and a motion prompt; get a 30 fps MP4.
+  license:
+    name: MIT (worker code). Upstream FramePack is Apache-2.0. Video weights are
+      Tencent Hunyuan Community License Agreement, not Apache-2.0.
+paths:
+  /run:
+    post:
+      summary: Generate a short video from a start image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobInput'
+      responses:
+        '200':
+          description: Job result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobOutput'
+components:
+  schemas:
+    JobInput:
+      type: object
+      required: [image_url]
+      properties:
+        image_url:
+          type: string
+          format: uri
+        prompt:
+          type: string
+          default: The camera slowly moves forward, light clouds drift across the sky.
+        variant:
+          type: string
+          enum: [f1, original]
+          default: f1
+        total_second_length:
+          type: number
+          default: 5
+          minimum: 1
+          maximum: 60
+        steps:
+          type: integer
+          default: 25
+        use_teacache:
+          type: boolean
+          default: true
+        seed:
+          type: integer
+          default: 31337
+        gs:
+          type: number
+          default: 10.0
+        gpu_memory_preservation:
+          type: number
+          default: 6
+        mp4_crf:
+          type: integer
+          default: 16
+        upload_url:
+          type: string
+          format: uri
+        hf_repo_id:
+          type: string
+        return_video_in_response:
+          type: boolean
+          default: true
+        run_name:
+          type: string
+    JobOutput:
+      type: object
+      properties:
+        status:
+          type: string
+        worker_version:
+          type: string
+        gpu:
+          type: object
+        config:
+          type: object
+        artifacts:
+          type: object
+        warnings:
+          type: array
+          items:
+            type: string
+        elapsed_seconds:
+          type: number
+        refresh_worker:
+          type: boolean
+          default: false
+        error:
+          type: string

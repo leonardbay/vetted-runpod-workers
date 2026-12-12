@@ -44,6 +44,9 @@ def unpinned(call, local, values):
     keywords = {k.arg for k in call.keywords}
     if "revision" in keywords or None in keywords or name in local:
         return None
+    if any(k.arg == "local_files_only" and isinstance(k.value, ast.Constant) and k.value.value is True
+           for k in call.keywords):
+        return None
     if name in DOWNLOADS:
         return "%s()" % name
     if name != "from_pretrained" or not call.args:

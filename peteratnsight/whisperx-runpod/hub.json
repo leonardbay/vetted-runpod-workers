@@ -1,0 +1,12 @@
+{
+  "title": "Whisperx Runpod",
+  "description": "WhisperX Serverless Worker mit Speaker Diarization (pyannote.audio 3.1)",
+  "type": "serverless",
+  "category": "audio",
+  "iconUrl": "https://example.com/icon.png",
+  "config": {
+    "minCudaVersion": "12.8",
+    "runsOn": "GPU",
+    "containerDiskInGb": 20
+  }
+}

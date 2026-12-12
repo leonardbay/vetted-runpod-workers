@@ -1,0 +1,12 @@
+# prilojject/runpod-framepack
+
+> Headless Runpod Serverless image-to-video worker wrapping official FramePack-F1 worker(). No Gradio. Not training and not text-to-video.
+
+- Repository: https://github.com/prilojject/runpod-framepack
+- Upstream: https://github.com/lllyasviel/FramePack (Apache-2.0, SHA 97fe5dbe06ac1f337ece08935b1076a35eefeeb9)
+- Default weights: lllyasviel/FramePack_F1_I2V_HY_20250503 @ ab239828e0b384fed75580f186f078717d4020f7 plus Hunyuan text encoders/VAE and SigLIP from flux_redux_bfl (useful total ~39.9 GiB, not baked)
+- Video weight license: Tencent Hunyuan Community License Agreement (Territory excludes EU, UK and South Korea; 100 million MAU threshold). Not Apache-2.0.
+- Input: image_url + motion prompt. Output: 30 fps MP4.
+- Defaults: variant=f1, 5 seconds, 25 steps, TeaCache on, seed 31337, 4090-class GPU. Smoke test: 1 second.
+- Hardware: official minimum 6 GB; 24/48 GB use the official low-VRAM offload path. Volume cache required for a reasonable cold start. containerDiskInGb=80. refresh_worker=false.
+- Python 3.10, diffusers==0.33.1, transformers==4.46.2. Root Dockerfile: PyTorch 2.6.0 cu126 (sm_90 max). Hub image (.runpod/Dockerfile, v1.0.1+): torch 2.7.1+cu128 on top, adds Blackwell sm_100/sm_120; needs CUDA driver 12.8+. Attention: PyTorch SDPA (no flash-attn/sage/xformers).

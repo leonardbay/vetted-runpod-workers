@@ -1,0 +1,19 @@
+{
+  "tests": [
+    {
+      "name": "transcribe_and_align_en",
+      "input": {
+        "audio_file": "https://github.com/runpod-workers/sample-inputs/raw/cd21c32e5db4a3c2e323318266b15ecdbc5eb29a/audio/gettysburg.wav",
+        "language": "en",
+        "align_output": true,
+        "batch_size": 16
+      },
+      "timeout": 900000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "minCudaVersion": "12.8"
+  }
+}

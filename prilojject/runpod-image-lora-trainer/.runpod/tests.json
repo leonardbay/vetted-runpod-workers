@@ -1,0 +1,32 @@
+{
+  "tests": [
+    {
+      "name": "sdxl_lora_smoke_30_steps",
+      "input": {
+        "base_model": "sdxl",
+        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-image-lora-trainer/eee9e1af4a40d3533affd60b8447ce6e412681d7/examples/datasets/owl_zxowl.zip",
+        "trigger_word": "zxowl",
+        "class_word": "figurine",
+        "preset": "object",
+        "steps": 30,
+        "rank": 8,
+        "resolution": 1024,
+        "num_samples": 1,
+        "sample_steps": 20,
+        "run_name": "hub-test-sdxl"
+      },
+      "timeout": 1500000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "PRESET",
+        "value": "object"
+      }
+    ],
+    "minCudaVersion": "13.0"
+  }
+}
