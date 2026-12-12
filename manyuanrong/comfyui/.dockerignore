@@ -11,3 +11,6 @@ venv/
 *.md
 !README.md
 .reasonix/
+UPSTREAM
+VETTED.md
+!requirements.lock

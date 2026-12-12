@@ -194,6 +194,7 @@ repository.
 - [LarveyOfficial/waifu2x-runpod](https://github.com/LarveyOfficial/waifu2x-runpod) (`larveyofficial/waifu2x-runpod`)
 - [Luke100000/runpod-worker-ollama](https://github.com/Luke100000/runpod-worker-ollama) (`luke100000/runpod-worker-ollama`)
 - [lukepiette/worker-ollama](https://github.com/lukepiette/worker-ollama) (`lukepiette/worker-ollama`)
+- [manyuanrong/comfyui](https://github.com/manyuanrong/comfyui) (`manyuanrong/comfyui`)
 - [peteratnsight/whisperx-runpod](https://github.com/peteratnsight/whisperx-runpod) (`peteratnsight/whisperx-runpod`)
 - [runpod-serverless-templates/qwen3.8-27b-q8_0](https://github.com/runpod-serverless-templates/qwen3.8-27b-q8_0) (`runpod-serverless-templates/qwen3.8-27b-q8_0`)
 - [runpod-workers/astabrief](https://github.com/runpod-workers/astabrief) (`runpod-workers/astabrief`)
@@ -282,6 +283,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Runpod Worker Ollama](https://console.runpod.io/hub/Luke100000/runpod-worker-ollama) | [luke100000/runpod-worker-ollama](luke100000/runpod-worker-ollama/VETTED.md) | ollama@0.23.3-1 (`c950a81`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [Ollama](https://console.runpod.io/hub/lukepiette/worker-ollama) | [lukepiette/worker-ollama](lukepiette/worker-ollama/VETTED.md) | v1.0.9 (`f525a6b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 4/4 | pending: it downloads its model at start | 2026-12-11 |
 | [MinerU PDF Parser](https://console.runpod.io/hub/magictutor-ai/mineru-runpod) | [magictutor-ai/mineru-runpod](magictutor-ai/mineru-runpod/VETTED.md) | v1.8.0-magitutor.3 (`ed55e52`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
+| [Kera2](https://console.runpod.io/hub/manyuanrong/comfyui) | [manyuanrong/comfyui](manyuanrong/comfyui/VETTED.md) | 1.2.4 (`1d98e67`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 |
 | [SEA-LION Gemma 4 vLLM](https://console.runpod.io/hub/marendra/sealionvllm) | [marendra/sealionvllm](marendra/sealionvllm/VETTED.md) | v1.0.5 (`e15919a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
 | [Fish Audio Drama 3 TTS (fish-speech api_server)](https://console.runpod.io/hub/mortedancer/fish-drama3-runpod-worker) | [mortedancer/fish-drama3-runpod-worker](mortedancer/fish-drama3-runpod-worker/VETTED.md) | v0.1.5 (`9b08dd6`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
 | [Whisperx Runpod](https://console.runpod.io/hub/peteratnsight/whisperx-runpod) | [peteratnsight/whisperx-runpod](peteratnsight/whisperx-runpod/VETTED.md) | v1 (`1beaa39`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
