@@ -1,5 +1,5 @@
 # python 3.12.3 x86_64-manylinux_2_39 /usr/local/bin/python
-# from a probe build of v1.0.3 with only the base image and apt pinned, 2026-12-11 21:42:26 ET
+# from a probe build of v1.0.3 with only the base image and apt pinned, 2026-12-11 22:22:47 ET
 --extra-index-url https://download.pytorch.org/whl/cu128
 agent-detector==2.0.0
 aiodns==4.0.4
@@ -68,7 +68,6 @@ invoke==3.0.3
 itsdangerous==2.2.0
 Jinja2==3.1.6
 jmespath==1.1.0
-kernels==0.19.1
 kornia==0.9.2
 kornia_rs==0.2.0
 Mako==1.4.3
@@ -153,7 +152,7 @@ torchvision==0.26.0+cu128
 tqdm==4.70.1
 tqdm-loggable==0.4.1
 trampoline==0.1.2
-transformers==5.27.1
+transformers==5.16.1
 triton==3.6.0
 truststore==0.10.5
 typer==0.29.3
