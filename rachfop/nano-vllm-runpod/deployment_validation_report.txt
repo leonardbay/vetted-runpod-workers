@@ -1,0 +1,25 @@
+============================================================
+NANO-VLLM DEPLOYMENT VALIDATION REPORT
+============================================================
+
+PLATFORM COMPATIBILITY:
+  System: Darwin
+  Machine: arm64
+  CUDA Available: False
+  Device Check: pass
+    Device: mps
+    Dtype: torch.float32
+  Memory Check: pass
+  Dependencies: pass
+    flash_attention: not_available
+    triton: not_available
+    transformers: available
+
+MODEL VALIDATION:
+  Qwen/Qwen3-8B: pass
+
+OVERALL STATUS:
+  Result: FAIL
+  Tests Passed: 4
+  Tests Failed: 0
+  Tests Skipped: 0
