@@ -16,7 +16,8 @@
 # any per-endpoint runtime-download tax. Trade-off: image grows by ~4 GB.
 
 ARG VLLM_VERSION=v0.11.2
-FROM vllm/vllm-openai:${VLLM_VERSION}
+FROM vllm/vllm-openai:v0.11.2@sha256:2c908d5a84ed251b6a17d179f42d06df1aff353007779ac5eecd8a0ea3fe9331
+RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources; do [ ! -f "$f" ] || sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/20261211T161600Z/#; s#https?://(deb|security)\.debian\.org/debian-security/?#http://snapshot.debian.org/archive/debian-security/20261211T161600Z/#; s#https?://deb\.debian\.org/debian/?#http://snapshot.debian.org/archive/debian/20261211T161600Z/#' "$f"; done && { [ ! -d /etc/apt/apt.conf.d ] || echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99vetted-snapshot; }
 
 # HF_HUB_OFFLINE=1 + TRANSFORMERS_OFFLINE=1 force the HuggingFace libs to
 # read from cache only. Since model weights are baked into the image, the
@@ -92,11 +93,13 @@ RUN uv pip install --system --no-cache -r requirements.txt
 # hadolint ignore=DL3059
 RUN HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 HF_XET_HIGH_PERFORMANCE=1 \
     python3 -c "from huggingface_hub import snapshot_download; \
-    snapshot_download(repo_id='opendatalab/MinerU2.5-Pro-2605-1.2B')"
+    p = snapshot_download(repo_id='opendatalab/MinerU2.5-Pro-2605-1.2B', revision='bff20d4ae2bf202df9f45284b4d43681555a97ed'); \
+    import pathlib; r = pathlib.Path(p).parents[1] / 'refs'; r.mkdir(exist_ok=True); (r / 'main').write_text('bff20d4ae2bf202df9f45284b4d43681555a97ed')"
 # hadolint ignore=DL3059
 RUN HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 HF_XET_HIGH_PERFORMANCE=1 \
     python3 -c "from huggingface_hub import snapshot_download; \
-    snapshot_download(repo_id='opendatalab/PDF-Extract-Kit-1.0')"
+    p = snapshot_download(repo_id='opendatalab/PDF-Extract-Kit-1.0', revision='ed6b654c018d742e65a17671e379c5e6ecc87ec9'); \
+    import pathlib; r = pathlib.Path(p).parents[1] / 'refs'; r.mkdir(exist_ok=True); (r / 'main').write_text('ed6b654c018d742e65a17671e379c5e6ecc87ec9')"
 
 # Copy the worker code last so iterating on it doesn't bust the pip or
 # model-cache layers. handler.py is the entry point; the worker/ package
