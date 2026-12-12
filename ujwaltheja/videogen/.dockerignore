@@ -6,3 +6,6 @@ client.py
 test_prompt.py
 README.md
 *.mp4
+UPSTREAM
+VETTED.md
+!requirements.lock
