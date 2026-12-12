@@ -47,10 +47,10 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
 | Python packages | requirements.lock: 87 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v1.0.14 with only the base image and apt pinned, 2026-12-12 00:05:12 ET |
 | Python | 3.12.3 (/usr/bin/python3.12) | the image |
-| PyTorch | 2.15.0 (CUDA 13.2) | requirements.lock or the base image |
-| CUDA floor | minCudaVersion 13.2 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (13.2) |
+| PyTorch | 2.10.0+cu130 (CUDA 13.0) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 13.0 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (13.0) |
 | build time | SOURCE_DATE_EPOCH 1796949188 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/huchukato/runpod-ltx-25:0d2d776` `sha256:081435703c92c446e3d4ff294ac33994bf743356931dc11c645f45dd22c23a65`: 11.1 GB as zstd layers, 31.7GB unpacked with its layers | tools/vet |
+| image | `vetted/huchukato/runpod-ltx-25:0d2d776` `sha256:b5ab0581361a4b084446fbcefd64535d417e499d47a3ea6817ac46ed314dbd81`: 8.4 GB as zstd layers, 23.5GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -58,8 +58,8 @@ Endpoint: pool ADA_24, 30 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| health_check | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1 s | 0 s |  | {"status": "ok", "comfyui": "booting", "comfyui_error": null, "volume_mounted": true, "workflows": []} |
-| text_to_video_short | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 0 s | 390.2 s | 39.5 GB | {"outputs": [{"filename": "job_be464760_00001-audio.webm", "b64": "<webm, 214 KB>"}], "texts": {"Final prompt (QwenVL)": "a red apple on a wooden table, soft daylight", "Prompt (expanded + QwenVL)": "a red apple on a wooden table, soft daylight\n\na red apple on a wooden table, soft daylight", "Wildcard expanded": "a red apple on a wooden table, soft daylight"}} |
+| health_check | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 0.8 s | 0 s |  | {"status": "ok", "comfyui": "booting", "comfyui_error": null, "volume_mounted": true, "workflows": []} |
+| text_to_video_short | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 0.1 s | 328.4 s | 39.7 GB | {"outputs": [{"filename": "job_0d2fe0db_00001-audio.webm", "b64": "<webm, 430 KB>"}], "texts": {"Final prompt (QwenVL)": "a red apple on a wooden table, soft daylight", "Wildcard expanded": "a red apple on a wooden table, soft daylight", "Prompt (expanded + QwenVL)": "a red apple on a wooden table, soft daylight\n\na red apple on a wooden table, soft daylight"}} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
