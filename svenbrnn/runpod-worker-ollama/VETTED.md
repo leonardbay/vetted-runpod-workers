@@ -1,6 +1,6 @@
 # SvenBrnn/runpod-worker-ollama: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing Runpod Worker Ollama (`cmayx78xw000008l154aw7w2s`), release ollama@0.40.6 = [73d3016](https://github.com/SvenBrnn/runpod-worker-ollama/commit/73d3016dc1eac6f5795376dd43752249f6e7954d) of 2026-10-18T12:30:55Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -31,7 +31,7 @@ Endpoint: pool AMPERE_16, 20 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -43,4 +43,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - 2 Pythons in the image: /usr/bin/python3.11, /usr/bin/python3.12
 
-<!-- vet-row: | [Runpod Worker Ollama](https://console.runpod.io/hub/SvenBrnn/runpod-worker-ollama) | [svenbrnn/runpod-worker-ollama](svenbrnn/runpod-worker-ollama/VETTED.md) | ollama@0.40.6 (`73d3016`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [Runpod Worker Ollama](https://console.runpod.io/hub/SvenBrnn/runpod-worker-ollama) | [svenbrnn/runpod-worker-ollama](svenbrnn/runpod-worker-ollama/VETTED.md) | ollama@0.40.6 (`73d3016`) | fixed | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->
