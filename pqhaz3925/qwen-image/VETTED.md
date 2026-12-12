@@ -1,6 +1,6 @@
 # pqhaz3925/qwen-image: vetted
 
-Status: broken: the local run of tests.json failed
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing Qwen-Image (`cmhz1s7q1000002l7dptz1ywt`), release lora = [d564b1c](https://github.com/pqhaz3925/qwen-image/commit/d564b1c4339a8b9d2ce6534256e89c9f1ff9e627) of 2025-11-14T16:12:35Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -11,6 +11,10 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
   all of `Qwen/Qwen-Image` (57.7 GB of weights, the 20B transformer and the Qwen2.5-VL 7B text encoder) onto the GPU in
   bfloat16, and downloads it at start into `/runpod-volume`, which without a network volume is the container disk.
   The listing's own tests.json already asks for an A100 80 GB. Vetted on pool `AMPERE_80`.
+- `handler.py`: the pipeline call passes the LoRA scale as `attention_kwargs`, the name `QwenImagePipeline` takes,
+  instead of `cross_attention_kwargs`. The call passed that keyword on every job (as `None` without a LoRA), so every
+  job failed with `QwenImagePipeline.__call__() got an unexpected keyword argument 'cross_attention_kwargs'`
+  (2026-12-11).
 - `handler.py`: the model loads at revision `75e0b4be04f6` (its `main` on 2026-12-11) instead of `main`.
 - `Dockerfile`: diffusers, installed from its GitHub `main`, at commit `c09288269fc9` (`main` on 2026-12-11).
 - `Dockerfile`: `ENV PIP_IGNORE_INSTALLED=1` before the pip steps. Built as released, `pip install runpod` stopped
@@ -33,7 +37,7 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | PyTorch | 2.8.0 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.8) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1763136755 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/pqhaz3925/qwen-image:d564b1c` `sha256:226bf2e2693cdded42f665e67a8a2259b8bd7f43a08496f670b3cdd243b70199`: 17.5 GB as zstd layers, 49.3GB unpacked with its layers | tools/vet |
+| image | `vetted/pqhaz3925/qwen-image:d564b1c` `sha256:83f2b95ca6a5435a021fb6e6cd4d5e2a9657ab41340a38c74cb2a0d29cacbf2d`: 17.5 GB as zstd layers, 49.3GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -41,14 +45,14 @@ Endpoint: pool AMPERE_80, 100 GB container disk, workers 0 to 1, idle 5 s, 600 s
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| basic_text_to_image | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 8 s | 209.6 s | 54.4 GB | {"error_type": "<class 'TypeError'>", "error_message": "QwenImagePipeline.__call__() got an unexpected keyword argument 'cross_attention_kwargs'", "error_traceback": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/dist-packages/runpod/serverless/modules/rp_job.py\", line 295, |
-| chinese_text_rendering | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 216.5 s | 0.3 s |  | {"error_type": "<class 'TypeError'>", "error_message": "QwenImagePipeline.__call__() got an unexpected keyword argument 'cross_attention_kwargs'", "error_traceback": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/dist-packages/runpod/serverless/modules/rp_job.py\", line 295, |
-| english_text_rendering | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 215.7 s | 0.3 s |  | {"error_type": "<class 'TypeError'>", "error_message": "QwenImagePipeline.__call__() got an unexpected keyword argument 'cross_attention_kwargs'", "error_traceback": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/dist-packages/runpod/serverless/modules/rp_job.py\", line 295, |
-| reproducible_generation | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 215.1 s | 0.3 s |  | {"error_type": "<class 'TypeError'>", "error_message": "QwenImagePipeline.__call__() got an unexpected keyword argument 'cross_attention_kwargs'", "error_traceback": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.12/dist-packages/runpod/serverless/modules/rp_job.py\", line 295, |
+| basic_text_to_image | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 40.1 s | 223.3 s | 59.5 GB | {"seed": 0, "image": "<png 1024x1024, 785 KB>"} |
+| chinese_text_rendering | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 262.1 s | 31.6 s | 59.5 GB | {"seed": 0, "image": "<png 1024x1024, 778 KB>"} |
+| english_text_rendering | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 292.8 s | 64.3 s | 59.5 GB | {"seed": 0, "image": "<png 1024x1024, 838 KB>"} |
+| reproducible_generation | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 323.7 s | 32.3 s | 59.5 GB | {"seed": 42, "image": "<png 1024x1024, 1024 KB>"} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
@@ -57,14 +61,10 @@ not run: the local run did not complete
 - `.runpod/hub.json`
 - `.runpod/tests.json`
 
-Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
 - 5 Pythons in the image: /usr/bin/python3.10, /usr/bin/python3.11, /usr/bin/python3.12, /usr/bin/python3.13, /usr/bin/python3.9
-- the local run of basic_text_to_image ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"12998524-f865-4c9b-8eee-08408f9f25cb\", \"message\": \"Captured Handler Exception\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T05:03:45.412094126Z"} data: {"line":"{\"requestId\": null, \"message\": \"{\\n    \\\"error_type\\\": \\\"\u003cclass 'TypeError'\u003e\\\",\\n    \\\"error_message\\\": \\\"QwenImagePipeline.__call__() got an unexpected 
-- the local run of chinese_text_rendering ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"12998524-f865-4c9b-8eee-08408f9f25cb\", \"message\": \"Captured Handler Exception\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T05:03:45.412094126Z"} data: {"line":"{\"requestId\": null, \"message\": \"{\\n    \\\"error_type\\\": \\\"\u003cclass 'TypeError'\u003e\\\",\\n    \\\"error_message\\\": \\\"QwenImagePipeline.__call__() got an unexpected 
-- the local run of english_text_rendering ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"12998524-f865-4c9b-8eee-08408f9f25cb\", \"message\": \"Captured Handler Exception\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T05:03:45.412094126Z"} data: {"line":"{\"requestId\": null, \"message\": \"{\\n    \\\"error_type\\\": \\\"\u003cclass 'TypeError'\u003e\\\",\\n    \\\"error_message\\\": \\\"QwenImagePipeline.__call__() got an unexpected 
-- the local run of reproducible_generation ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"12998524-f865-4c9b-8eee-08408f9f25cb\", \"message\": \"Captured Handler Exception\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T05:03:45.412094126Z"} data: {"line":"{\"requestId\": null, \"message\": \"{\\n    \\\"error_type\\\": \\\"\u003cclass 'TypeError'\u003e\\\",\\n    \\\"error_message\\\": \\\"QwenImagePipeline.__call__() got an unexpected 
 
-<!-- vet-row: | [Qwen-Image](https://console.runpod.io/hub/pqhaz3925/qwen-image) | [pqhaz3925/qwen-image](pqhaz3925/qwen-image/VETTED.md) | lora (`d564b1c`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 | -->
+<!-- vet-row: | [Qwen-Image](https://console.runpod.io/hub/pqhaz3925/qwen-image) | [pqhaz3925/qwen-image](pqhaz3925/qwen-image/VETTED.md) | lora (`d564b1c`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 4/4 | pending: it downloads its model at start | 2026-12-12 | -->

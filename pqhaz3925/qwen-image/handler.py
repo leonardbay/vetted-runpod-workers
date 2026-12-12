@@ -165,7 +165,7 @@ def generate_image(job):
             num_inference_steps=num_inference_steps,
             true_cfg_scale=true_cfg_scale,
             generator=generator,
-            cross_attention_kwargs=cross_attention_kwargs
+            attention_kwargs=cross_attention_kwargs
         )
 
     # Convert to base64
