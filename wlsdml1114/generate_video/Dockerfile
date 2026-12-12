@@ -29,7 +29,7 @@ RUN cd /ComfyUI/custom_nodes && \
 
 RUN cd /ComfyUI/custom_nodes && \
     git clone https://github.com/Fannovel16/ComfyUI-Frame-Interpolation.git && \
-    git -C ComfyUI-Frame-Interpolation checkout b1fd5a433a972cf9f7f672b2fe950cbb06c4e629
+    git -C ComfyUI-Frame-Interpolation checkout a969c01dbccd9e5510641be04eb51fe93f6bfc3d
 
 RUN cd /ComfyUI/custom_nodes/ComfyUI-Frame-Interpolation && \
     python install.py

@@ -1,6 +1,6 @@
 # wlsdml1114/generate_video: vetted
 
-Status: broken: the local run of tests.json failed
+Status: fixed
 
 RunPod Hub listing Wan2.2 with LoRA (`cmfm2d24j000002jufrxhgsm5`), release generate_video_ksampler_v1.1 = [a924770](https://github.com/wlsdml1114/generate_video/commit/a9247705ce0dcb15d7e6e33aab7ee697b314bda6) of 2026-02-21T06:51:53Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -13,7 +13,11 @@ Upstream licence: none (no licence file in the repository); see "Workers without
   plain, neutral prompt. `config` follows hub.json (an RTX 4090 of `ADA_24`, CUDA 12.8).
 - `Dockerfile`: ComfyUI and the custom nodes it clones from their default branch are checked out at the commits current
   when this release was made (2026-02-21T06:51Z): ComfyUI `aeb5bdc8f65f`, ComfyUI-Manager `eb12e015d542`,
-  ComfyUI-KJNodes `9086a8dfb665`, ComfyUI-Frame-Interpolation `b1fd5a433a97`, ComfyUI-VideoHelperSuite `993082e4f247`.
+  ComfyUI-KJNodes `9086a8dfb665`, ComfyUI-VideoHelperSuite `993082e4f247`. ComfyUI-Frame-Interpolation is at
+  `a969c01dbccd` (2025-04-30), the last commit before its RIFE VFI node gained the required inputs `batch_size`,
+  `dtype` and `torch_compile` (2026-02-19, two days before the release): the release's workflows don't set them, and
+  with the node current at the release ComfyUI refused every job ("Required input is missing: batch_size",
+  2026-12-12).
 - `Dockerfile`: the files from `Comfy-Org/Wan_2.1_ComfyUI_repackaged` and `Comfy-Org/Wan_2.2_ComfyUI_Repackaged` (text
   encoder, VAE, the two Wan 2.2 14B models, the LightX2V LoRAs) come from the revisions current at the release,
   `06e001fc5104` and `f97505f0d38b`, instead of `main`.
@@ -29,7 +33,7 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | PyTorch | 2.8.0+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.8) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1771656713 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/wlsdml1114/generate_video:a924770` `sha256:1dc81166146d945d9731fc1c4a0fe7e7128539cfe822da8ba9632b7bb728da66`: 52.4 GB as zstd layers, 112GB unpacked with its layers | tools/vet |
+| image | `vetted/wlsdml1114/generate_video:a924770` `sha256:17d8e2d25d09fcb14f0052eec18d5b26e8d61295562cbac6e1650c42d50e6ec4`: 52.4 GB as zstd layers, 112GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -37,11 +41,15 @@ Endpoint: pool ADA_24, 180 GB container disk, workers 0 to 1, idle 5 s, 900 s to
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| image_to_video_example_image | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 9.9 s | 0.3 s | 0.5 GB | {"error_type": "<class 'urllib.error.HTTPError'>", "error_message": "HTTP Error 400: Bad Request", "error_traceback": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.10/dist-packages/runpod/serverless/modules/rp_job.py\", line 182, in run_job\n    handler_return = handler(job)\n |
+| image_to_video_example_image | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 18.8 s | 54.3 s | 34.9 GB | {"video": "<mp4, 67 KB>"} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| image_to_video_example_image | COMPLETED | RunPod ADA_24 | 0 s | 627.7 s |  | {"video": "<mp4, 66 KB>"} |
 
 ## Files changed from upstream
 
@@ -53,6 +61,5 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 ## Open points
 
 - installed versions differ from the lock: cupy-cuda12x 12.3.0 locked, missing installed; cupy-wheel 12.3.0 locked, missing installed
-- the local run of image_to_video_example_image ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"7791436d-dfa5-491b-865b-4e2003fd89f6\", \"message\": \"Captured Handler Exception\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T08:23:44.219000995Z"} data: {"line":"{\"requestId\": null, \"message\": \"{\\n    \\\"error_type\\\": \\\"\u003cclass 'urllib.error.HTTPError'\u003e\\\",\\n    \\\"error_message\\\": \\\"HTTP Error 400: Bad Request\\\",\\
 
-<!-- vet-row: | [Wan2.2 with LoRA](https://console.runpod.io/hub/wlsdml1114/generate_video) | [wlsdml1114/generate_video](wlsdml1114/generate_video/VETTED.md) | generate_video_ksampler_v1.1 (`a924770`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 | -->
+<!-- vet-row: | [Wan2.2 with LoRA](https://console.runpod.io/hub/wlsdml1114/generate_video) | [wlsdml1114/generate_video](wlsdml1114/generate_video/VETTED.md) | generate_video_ksampler_v1.1 (`a924770`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
