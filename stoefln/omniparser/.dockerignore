@@ -12,3 +12,6 @@ docs/
 imgs/
 omnitool/gradio/uploads/
 weights/
+UPSTREAM
+VETTED.md
+!requirements.lock
