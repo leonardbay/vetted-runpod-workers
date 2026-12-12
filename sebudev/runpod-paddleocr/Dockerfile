@@ -13,8 +13,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
     && pip install --no-cache-dir -r requirements.txt \
     && pip install --no-cache-dir \
-        --extra-index-url https://www.paddlepaddle.org.cn/packages/stable/cu129 \
-        paddlepaddle-gpu==3.3.1 \
+        "paddlepaddle-gpu @ https://paddle-whl.cdn.bcebos.com/stable/cu129/paddlepaddle-gpu/paddlepaddle_gpu-3.3.1-cp310-cp310-linux_x86_64.whl" \
     && rm -rf /root/.cache/pip
 
 COPY handler.py .
