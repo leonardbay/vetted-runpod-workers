@@ -38,6 +38,7 @@ RUN cmake -S . -B build \
       -DGGML_CUDA=ON \
       -DGGML_NATIVE=OFF \
       -DLLAMA_CURL=OFF \
+      -DLLAMA_USE_PREBUILT_UI=OFF \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_CUDA_ARCHITECTURES="86;89" \
       -DCMAKE_EXE_LINKER_FLAGS="-L/usr/local/cuda/lib64/stubs -Wl,-rpath-link,/usr/local/cuda/lib64/stubs" \
@@ -70,6 +71,12 @@ WORKDIR /app
 # Runtime libcuda.so.1 comes from the NVIDIA driver mounted by RunPod.
 COPY --from=builder /src/llama.cpp/build/bin/ /opt/prism/bin/
 COPY requirements.txt /app/requirements.txt
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /usr/bin/python3 ] || { echo "vetted: /usr/bin/python3 is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /usr/bin/python3 -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /usr/bin/python3 -m pip install --no-cache-dir --no-deps --require-hashes -r /vetted/requirements.lock; \
+    else uv pip install --python /usr/bin/python3 --break-system-packages --no-deps --require-hashes --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN python3 -m pip install --no-cache-dir -r /app/requirements.txt
 
 COPY start_bonsai.sh /app/start_bonsai.sh

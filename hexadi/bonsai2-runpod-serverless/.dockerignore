@@ -9,3 +9,6 @@ __pycache__
 venv
 models
 *.gguf
+UPSTREAM
+VETTED.md
+!requirements.lock

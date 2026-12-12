@@ -1,14 +1,18 @@
 # hexadi/bonsai2-runpod-serverless: vetted
 
-Status: broken: the listed release doesn't build: gmake: *** [Makefile:1843: llama-server] Error 2
+Status: broken: the worker keeps exiting at start (5 exits within 2 min of starting)
 
 RunPod Hub listing Bonsai 2 27B Serverless (`cmumt74a3000007jp04al0m42`), release v0.1.3 = [f56b50d](https://github.com/hexadi/bonsai2-runpod-serverless/commit/f56b50daab393ea2709ac45c37d5fcd97f53a4d7) of 2026-09-29T17:25:31Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
 Upstream licence: none (no licence file in the repository); see "Workers without a licence" in the repository's README. Our additions in this folder are MIT, as the repository's LICENSE.
 
 ## Changes and why
-- Pins only: the Dockerfile builds PrismML's llama.cpp fork from commit `b5cf8ce02aaf` (the head of its `prism` branch
-  when this release came out, 2026-09-29) instead of the branch head, and `start_bonsai.sh` downloads the GGUF from
+- llama-server is built without its embedded web UI (`-DLLAMA_USE_PREBUILT_UI=OFF`). The build fetches the UI from
+  ggml-org's Hugging Face bucket by version; from a shallow checkout that version is `b1`, which doesn't exist, so it
+  falls back to `latest`, and today's `latest` lacks files this llama.cpp expects, which stops the build ("UI: missing
+  required asset(s)", 2026-12-11). The worker only uses llama-server's API, not its web page.
+- Pins: the Dockerfile builds PrismML's llama.cpp fork from commit `b5cf8ce02aaf` (the head of its `prism` branch when
+  this release came out, 2026-09-29) instead of the branch head, and `start_bonsai.sh` downloads the GGUF from
   `prism-ml/Ternary-Bonsai-2-27B-gguf` at `b072e1d3b35a` (its `main` then; the file is the same at today's `main`).
 - The worker downloads its model when it starts, so its RunPod run waits until lanGPU allows for that in a first
   start.
@@ -21,11 +25,20 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | base image | `nvidia/cuda:12.4.1-devel-ubuntu22.04@sha256:da6791294b0b04d7e65d87b7451d6f2390b4d36225ab0701ee7dfec5769829f5` | the tag the release names, resolved to its digest |
 | base image | `nvidia/cuda:12.4.1-runtime-ubuntu22.04@sha256:517da2300c184c9999ec203c2665244bdebd3578d12fcc7065e83667932643d9` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
+| Python packages | requirements.lock: 108 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v0.1.3 with only the base image and apt pinned, 2026-12-11 23:12:57 ET |
+| Python | 3.10.12 (/usr/bin/python3.10) | the image |
+| CUDA floor | minCudaVersion 12.4 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.4) and torch's CUDA build (-) |
 | build time | SOURCE_DATE_EPOCH 1790702731 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/hexadi/bonsai2-runpod-serverless:f56b50d` `sha256:36c3f3e760c51843d4b404d3b0fd622f59b638e9fa9524ce32518b8f86c4d77b`: 1.4 GB as zstd layers, 3.13GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the listed release doesn't build: gmake: *** [Makefile:1843: llama-server] Error 2
+Endpoint: pool ADA_24, 20 GB container disk, workers 0 to 1, idle 5 s, 900 s to start.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| bonsai2_text_generation | CANCELLED | a GPU of pool ADA_24 | 0 s | 0 s |  |  |
+| bonsai2_chat_messages | CANCELLED | a GPU of pool ADA_24 | 0 s | 0 s |  |  |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -34,12 +47,15 @@ not run: the local run did not complete
 ## Files changed from upstream
 
 - `Dockerfile`
+- `.dockerignore`
+- `.runpod/hub.json`
+- `.runpod/tests.json`
 - `start_bonsai.sh`
 
-Added by vetted-runpod-workers (MIT): `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-None.
+- the worker kept exiting within 2 min of starting; the last one's log ends: data: {"line":"Traceback (most recent call last):","source":"container","ts":"2026-12-12T04:30:38.099434601Z"} data: {"line":"    raise RuntimeError(","source":"container","ts":"2026-12-12T04:30:38.099490416Z"} data: {"line":"RuntimeError: llama-server exited during startup with code 1","source":"container","ts":"2026-12-12T04:30:38.099491268Z"} 
 
-<!-- vet-row: | [Bonsai 2 27B Serverless](https://console.runpod.io/hub/hexadi/bonsai2-runpod-serverless) | [hexadi/bonsai2-runpod-serverless](hexadi/bonsai2-runpod-serverless/VETTED.md) | v0.1.3 (`f56b50d`) | broken: the listed release doesn't build: gmake: *** [Makefile:1843: llama-server] Error 2 | - | - | 2026-12-11 | -->
+<!-- vet-row: | [Bonsai 2 27B Serverless](https://console.runpod.io/hub/hexadi/bonsai2-runpod-serverless) | [hexadi/bonsai2-runpod-serverless](hexadi/bonsai2-runpod-serverless/VETTED.md) | v0.1.3 (`f56b50d`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-11 | -->
