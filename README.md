@@ -191,6 +191,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [jords1755/VibeVoice](https://github.com/jords1755/VibeVoice) (VibeVoice) | 2 (`abf3c58`) | Its handler imports `load_model` and `tts_generate` from `vibevoice.inference`, a module that neither its requirements nor any release of the `vibevoice` package provides, so the worker stops at start-up (`No module named 'vibevoice'`). | 2026-12-11 |
 | [mmhanda/runpod-worker-ollama](https://github.com/mmhanda/runpod-worker-ollama) (RunPod vLLM Gemma Translation Worker) | v1.0.22 (`29ca547`) | The repository is no longer available on GitHub. | 2026-12-11 |
 | [NathanWhite-hub/runpod-invokeai-serverless](https://github.com/NathanWhite-hub/runpod-invokeai-serverless) (InvokeAI Serverless) | v2.0.2 (`3180fa4`) | Generating needs InvokeAI models installed by hand into a network volume; the image ships none, no setting points it at public models, and its only test pings the server. | 2026-12-11 |
+| [paxonlee/madgraph-serverless](https://github.com/paxonlee/madgraph-serverless) (MadGraph5_aMC@NLO) | v0.2.4 (`79756db`) | The repository is no longer available on GitHub. | 2026-12-11 |
 <!-- notincluded:end -->
 
 ## Status
