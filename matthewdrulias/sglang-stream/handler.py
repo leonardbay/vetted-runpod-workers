@@ -1,3 +1,4 @@
+# Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why.
 import runpod
 import os
 import subprocess
@@ -25,6 +26,21 @@ SGLANG_URL = f"http://{SGLANG_HOST}:{SGLANG_PORT}"
 server_started = False
 
 
+def mem_fraction_for_pool():
+    pool_mib = os.environ.get("LANGPU_VRAM_MIB")
+    if not pool_mib:
+        return None
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits", "-i", "0"],
+            capture_output=True, text=True, timeout=30,
+        ).stdout
+        card_mib = float(out.split()[0])
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return None
+    return round(min(0.88, 0.88 * int(pool_mib) / card_mib), 3)
+
+
 def start_sglang_server():
     global server_started
     if server_started:
@@ -44,6 +60,10 @@ def start_sglang_server():
 
     if QUANTIZATION:
         cmd.extend(["--quantization", QUANTIZATION])
+
+    mem_fraction = mem_fraction_for_pool()
+    if mem_fraction:
+        cmd.extend(["--mem-fraction-static", str(mem_fraction)])
 
     print(f"Starting SGLang server: {' '.join(cmd)}")
     # Redirect stderr to suppress warnings that RunPod logs as errors
