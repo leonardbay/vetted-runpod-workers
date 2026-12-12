@@ -1,0 +1,44 @@
+.DS_Store
+.DS_Store?
+venv
+.venv
+env
+.env
+.env.*
+!.env.example
+data
+models
+simulated_uploaded
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+node_modules
+.pnpm-store/
+.buildx-cache/
+
+# Python/test junk
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Editor noise
+.vscode/
+.idea/
+
+# Build/debug
+*.log
+core
+core.*
+.buildx-cache-new/
+
+# OS / local runtime junk
+Thumbs.db
+*.pid
+
+# Local planning docs
+docs/planning/004_refactor_plan.local.md

@@ -1,0 +1,16 @@
+{
+    "title": "Flux Krea, Z-image",
+    "description": "Flux Krea and Z-image are models that can generate and edit images using Flux and Z-image.",
+    "type": "serverless",
+    "category": "image",
+    "iconUrl": "https://github.com/wlsdml1114/Engui_Studio/blob/main/assets/logo.png?raw=true",
+  
+    "config": {
+      "runsOn": "GPU",
+      "containerDiskInGb": 30,
+  
+      "gpuCount": 1,
+      "gpuIds": "ADA_24,ADA_32_PRO",
+      "minCudaVersion": "12.8"
+    }
+}

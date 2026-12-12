@@ -200,6 +200,9 @@ repository.
 - [runpod-workers/worker-ollama](https://github.com/runpod-workers/worker-ollama) (`runpod-workers/worker-ollama`)
 - [runpod-workers/worker-vllm-omni](https://github.com/runpod-workers/worker-vllm-omni) (`runpod-workers/worker-vllm-omni`)
 - [Sharkoon1/code-complexity-llm-performance](https://github.com/Sharkoon1/code-complexity-llm-performance) (`sharkoon1/code-complexity-llm-performance`)
+- [wlsdml1114/Flux-krea_Runpod_hub](https://github.com/wlsdml1114/Flux-krea_Runpod_hub) (`wlsdml1114/flux-krea_runpod_hub`)
+- [wlsdml1114/Flux-tontext_Runpod_hub](https://github.com/wlsdml1114/Flux-tontext_Runpod_hub) (`wlsdml1114/flux-tontext_runpod_hub`)
+- [wlsdml1114/generate_video](https://github.com/wlsdml1114/generate_video) (`wlsdml1114/generate_video`)
 <!-- nolicense:end -->
 
 ## Workers not included
@@ -230,6 +233,10 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [paxonlee/madgraph-serverless](https://github.com/paxonlee/madgraph-serverless) (MadGraph5_aMC@NLO) | v0.2.4 (`79756db`) | The repository is no longer available on GitHub. | 2026-12-11 |
 | [tanujdargan/runpod-worker-ollama](https://github.com/tanujdargan/runpod-worker-ollama) (Runpod Worker Ollama) | v2.0.0 (`4a4f16d`) | Its handler.py doesn't parse (an IndentationError at line 15, where part of a function is missing), so the worker exits at every start. | 2026-12-12 |
 | [UnlikeAcorn/f](https://github.com/UnlikeAcorn/f) (Instareels) | 1 (`a5dfde7`) | The repository is no longer available on GitHub. | 2026-12-12 |
+| [UnlikeAcorn/g](https://github.com/UnlikeAcorn/g) (Wan2.2-Animate Local GPU) | 0.01 (`44606c6`) | The repository is no longer available on GitHub. | 2026-12-12 |
+| [victorftrdba/ocr-endpoint](https://github.com/victorftrdba/ocr-endpoint) (RolmOCR Endpoint) | 0.5 (`54aea4a`) | The repository is no longer available on GitHub. | 2026-12-12 |
+| [victorftrdba/olmocr-endpoint](https://github.com/victorftrdba/olmocr-endpoint) (Olmocr Endpoint) | 3.9 (`9acb6b6`) | The repository is no longer available on GitHub. | 2026-12-12 |
+| [victorftrdba/rolmocr-endpoint](https://github.com/victorftrdba/rolmocr-endpoint) (RolmOCR Endpoint) | 2.2 (`6475b82`) | The repository is no longer available on GitHub. | 2026-12-12 |
 <!-- notincluded:end -->
 
 ## Status
@@ -313,4 +320,8 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Juno: A vLLM Handler](https://console.runpod.io/hub/sayhijuno/juno-handler) | [sayhijuno/juno-handler](sayhijuno/juno-handler/VETTED.md) | 1.0.0 (`b1b2eee`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 | [LM-CC](https://console.runpod.io/hub/Sharkoon1/code-complexity-llm-performance) | [sharkoon1/code-complexity-llm-performance](sharkoon1/code-complexity-llm-performance/VETTED.md) | v0.1.20 (`e957f39`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 | [llama.cpp inference](https://console.runpod.io/hub/sullivanmatt/inference-worker) | [sullivanmatt/inference-worker](sullivanmatt/inference-worker/VETTED.md) | server-cuda12-b8967 (`0fc5b3b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
+| [LTX 2.5 ComfyUI Worker](https://console.runpod.io/hub/vavo/LTX2.5-serverless) | [vavo/ltx2.5-serverless](vavo/ltx2.5-serverless/VETTED.md) | v5.8.7 (`26a9e5b`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod pending: one pass at the end) | - | pending: too big for the local GPUs, one pass at the end | 2026-12-12 |
+| [Flux Krea, Z-image](https://console.runpod.io/hub/wlsdml1114/Flux-krea_Runpod_hub) | [wlsdml1114/flux-krea_runpod_hub](wlsdml1114/flux-krea_runpod_hub/VETTED.md) | zimage_v0.3 (`5e0066c`) | local OK, RunPod pending: waiting for lanGPU to count RunPod's image pull in a first start (X40) | COMPLETED 1/1 | pending: waiting for lanGPU to count RunPod's image pull in a first start (X40) | 2026-12-12 |
+| [Flux_kontext_Runpod_hub](https://console.runpod.io/hub/wlsdml1114/Flux-tontext_Runpod_hub) | [wlsdml1114/flux-tontext_runpod_hub](wlsdml1114/flux-tontext_runpod_hub/VETTED.md) | flux-kontext_v1.0.4 (`7003306`) | local OK, RunPod pending: waiting for lanGPU to count RunPod's image pull in a first start (X40) | COMPLETED 1/1 | pending: waiting for lanGPU to count RunPod's image pull in a first start (X40) | 2026-12-12 |
+| [Wan2.2 with LoRA](https://console.runpod.io/hub/wlsdml1114/generate_video) | [wlsdml1114/generate_video](wlsdml1114/generate_video/VETTED.md) | generate_video_ksampler_v1.1 (`a924770`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 <!-- status:end -->
