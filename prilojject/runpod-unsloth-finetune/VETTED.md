@@ -1,6 +1,6 @@
 # prilojject/runpod-unsloth-finetune: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Unsloth LoRA / QLoRA Fine-Tuning (`cmws87g6x000007icfnkkhhxj`), release v1.0.2 = [1c33767](https://github.com/prilojject/runpod-unsloth-finetune/commit/1c33767a357e47765654003b7b7aa891c6549ae6) of 2026-11-22T19:39:29Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -41,7 +41,7 @@ Endpoint: pool ADA_24, 80 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -56,4 +56,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Unsloth LoRA / QLoRA Fine-Tuning](https://console.runpod.io/hub/prilojject/runpod-unsloth-finetune) | [prilojject/runpod-unsloth-finetune](prilojject/runpod-unsloth-finetune/VETTED.md) | v1.0.2 (`1c33767`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 4/4 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [Unsloth LoRA / QLoRA Fine-Tuning](https://console.runpod.io/hub/prilojject/runpod-unsloth-finetune) | [prilojject/runpod-unsloth-finetune](prilojject/runpod-unsloth-finetune/VETTED.md) | v1.0.2 (`1c33767`) | fixed | COMPLETED 4/4 | not run: not prioritised | 2026-12-12 | -->

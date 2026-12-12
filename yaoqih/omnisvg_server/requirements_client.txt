@@ -1,0 +1,5 @@
+python-dotenv
+PyYAML
+requests
+gradio
+Pillow

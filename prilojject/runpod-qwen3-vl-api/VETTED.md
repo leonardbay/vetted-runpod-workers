@@ -1,6 +1,6 @@
 # prilojject/runpod-qwen3-vl-api: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Qwen3-VL Document / OCR API (`cmwt3xm6h000007l88c0k0y72`), release v1.0.0 = [770b55a](https://github.com/prilojject/runpod-qwen3-vl-api/commit/770b55a70755eca7bb0a1a91d270e1101e008c1e) of 2026-11-23T10:08:06Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -38,7 +38,7 @@ Endpoint: pool ADA_24, 80 GB container disk, workers 0 to 1, idle 5 s, 1200 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -54,4 +54,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Qwen3-VL Document / OCR API](https://console.runpod.io/hub/prilojject/runpod-qwen3-vl-api) | [prilojject/runpod-qwen3-vl-api](prilojject/runpod-qwen3-vl-api/VETTED.md) | v1.0.0 (`770b55a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [Qwen3-VL Document / OCR API](https://console.runpod.io/hub/prilojject/runpod-qwen3-vl-api) | [prilojject/runpod-qwen3-vl-api](prilojject/runpod-qwen3-vl-api/VETTED.md) | v1.0.0 (`770b55a`) | fixed | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->

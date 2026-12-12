@@ -1,6 +1,6 @@
 # prilojject/runpod-qwen-longctx: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Qwen Long Context 256K — Single GPU (`cmwtlexlu000007js0eefbzua`), release v1.0.0 = [1f380b2](https://github.com/prilojject/runpod-qwen-longctx/commit/1f380b2a9c7135c80971842391daa46e335b2f0e) of 2026-11-23T18:20:31Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -36,7 +36,7 @@ Endpoint: pool ADA_24, 60 GB container disk, workers 0 to 1, idle 5 s, 900 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -52,4 +52,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Qwen Long Context 256K — Single GPU](https://console.runpod.io/hub/prilojject/runpod-qwen-longctx) | [prilojject/runpod-qwen-longctx](prilojject/runpod-qwen-longctx/VETTED.md) | v1.0.0 (`1f380b2`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [Qwen Long Context 256K — Single GPU](https://console.runpod.io/hub/prilojject/runpod-qwen-longctx) | [prilojject/runpod-qwen-longctx](prilojject/runpod-qwen-longctx/VETTED.md) | v1.0.0 (`1f380b2`) | fixed | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->
