@@ -64,6 +64,7 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 ## Open points
 
-- model downloads without a revision (pin them where the code allows): src/check-models.sh:3 hf download; src/check-models.sh:99 hf download; src/start.sh:16 hf download
+- checked by hand: the flagged `hf download` lines are comments and a log message; the download itself
+  (`src/check-models.sh`, `download_model`) passes `--revision`.
 
 <!-- vet-row: | [Qwen Image 8-Step Generation](https://console.runpod.io/hub/ZeroClue/qwen_img_8step) | [zeroclue/qwen_img_8step](zeroclue/qwen_img_8step/VETTED.md) | v1.7.4 (`ce644fc`) | local OK, RunPod pending: cap | COMPLETED 2/2 | pending: cap | 2026-12-12 | -->
