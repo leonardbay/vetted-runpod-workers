@@ -1,0 +1,30 @@
+{
+  "tests": [
+    {
+      "name": "short_text_to_video",
+      "input": {
+        "prompt": "a red apple on a wooden table",
+        "mode": "fast",
+        "height": 256,
+        "width": 448,
+        "num_frames": 13,
+        "num_inference_steps": 8,
+        "seed": 42
+      },
+      "timeout": 1800000
+    }
+  ],
+  "config": {
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "MODEL_PATH",
+        "value": "/workspace/weights/LongCat-Video"
+      },
+      {
+        "key": "CONTEXT_PARALLEL_SIZE",
+        "value": "1"
+      }
+    ]
+  }
+}

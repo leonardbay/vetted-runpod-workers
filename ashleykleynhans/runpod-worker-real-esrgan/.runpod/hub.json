@@ -1,0 +1,14 @@
+{
+  "title": "Real-ESRGAN (Upscaler)",
+  "description": "RunPod Serverless Worker for Real-ESRGAN, a high-performance image upscaling model.",
+  "type": "serverless",
+  "category": "image",
+  "iconUrl": "https://raw.githubusercontent.com/ashleykleynhans/runpod-worker-real-esrgan/main/assets/icon.png",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 10,
+    "gpuIds": "AMPERE_24,ADA_24",
+    "gpuCount": 1,
+    "minCudaVersion": "12.8"
+  }
+}

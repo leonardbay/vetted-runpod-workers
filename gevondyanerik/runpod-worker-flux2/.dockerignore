@@ -1,0 +1,16 @@
+# Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why.
+.git
+.github
+docs
+tests
+*.md
+!README.md
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+UPSTREAM
+VETTED.md
+!requirements.lock
