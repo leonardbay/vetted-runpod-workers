@@ -202,7 +202,9 @@ build_error() {
 }
 
 handler_python() {
-  docker run --rm --network none --entrypoint sh "$1" -c 'for p in $(command -v python python3) /opt/conda/bin/python /opt/venv/bin/python /usr/local/bin/python3 /usr/bin/python3; do [ -x "$p" ] && "$p" -c "import importlib.util,sys;sys.exit(importlib.util.find_spec(\"runpod\") is None)" 2>/dev/null && { echo "$p"; exit 0; }; done; exit 1'
+  local named
+  named=$(docker image inspect "$1" --format '{{json .Config.Entrypoint}} {{json .Config.Cmd}}' | grep -oE '"/[^" ]*/python[0-9.]*"' | tr -d '"' | tr '\n' ' ') || true
+  docker run --rm --network none --entrypoint sh "$1" -c 'for p in '"$named"' $(command -v python python3) /opt/conda/bin/python /opt/venv/bin/python /usr/local/bin/python3 /usr/bin/python3; do [ -x "$p" ] && "$p" -c "import importlib.util,sys;sys.exit(importlib.util.find_spec(\"runpod\") is None)" 2>/dev/null && { echo "$p"; exit 0; }; done; exit 1'
 }
 
 freeze() {
