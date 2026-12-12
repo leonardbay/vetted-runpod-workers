@@ -101,7 +101,8 @@ tools/vet <listing-id>
    Docker Hub down, or a worker that downloads its model at start) and marks the worker "local OK, RunPod pending:
    <why>". A worktree holds one RunPod twin at a time (RunPod counts every twin against the account's workers);
 7. writes `VETTED.md` (versions, checks, and the runs by GPU type and pool; URLs, registry addresses and cost figures
-   in quoted errors and logs replaced) and the worker's row below, the run record to `VET_RUNS`, and commits;
+   in quoted errors and logs replaced, and PC names, `pc-…` ids and 14-character worker ids replaced anywhere in it
+   and in the commit message) and the worker's row below, the run record to `VET_RUNS`, and commits;
 8. deletes the endpoint with its RunPod twin, the registry tag and the local image, unless the folder is in
    `VET_KEEP`; when the RunPod step is pending or Make available failed, the registry tag stays, so the RunPod step
    can be done later. Earlier builds of the same listing left dangling in the image store go too (their build time
