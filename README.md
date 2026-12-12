@@ -195,6 +195,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [NathanWhite-hub/runpod-invokeai-serverless](https://github.com/NathanWhite-hub/runpod-invokeai-serverless) (InvokeAI Serverless) | v2.0.2 (`3180fa4`) | Generating needs InvokeAI models installed by hand into a network volume; the image ships none, no setting points it at public models, and its only test pings the server. | 2026-12-11 |
 | [paxonlee/madgraph-serverless](https://github.com/paxonlee/madgraph-serverless) (MadGraph5_aMC@NLO) | v0.2.4 (`79756db`) | The repository is no longer available on GitHub. | 2026-12-11 |
 | [tanujdargan/runpod-worker-ollama](https://github.com/tanujdargan/runpod-worker-ollama) (Runpod Worker Ollama) | v2.0.0 (`4a4f16d`) | Its handler.py doesn't parse (an IndentationError at line 15, where part of a function is missing), so the worker exits at every start. | 2026-12-12 |
+| [UnlikeAcorn/f](https://github.com/UnlikeAcorn/f) (Instareels) | 1 (`a5dfde7`) | The repository is no longer available on GitHub. | 2026-12-12 |
 <!-- notincluded:end -->
 
 ## Status
