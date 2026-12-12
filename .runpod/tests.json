@@ -1,0 +1,30 @@
+{
+  "tests": [
+    {
+      "name": "validation_text_input",
+      "input": {
+        "text": "Hello world",
+        "format": "wav",
+        "temperature": 0.8,
+        "top_p": 0.8,
+        "repetition_penalty": 1.1,
+        "max_new_tokens": 1024,
+        "chunk_length": 300,
+        "reference_audio": [],
+        "reference_text": [],
+        "seed": null,
+        "use_memory_cache": "off"
+      },
+      "timeout": 600000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA A40",
+    "gpuCount": 1,
+    "allowedCudaVersions": [
+      "12.6",
+      "12.7",
+      "12.8"
+    ]
+  }
+}
