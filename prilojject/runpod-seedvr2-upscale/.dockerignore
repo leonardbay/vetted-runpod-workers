@@ -24,3 +24,6 @@ _upstream/
 licenses_tmp/
 images_tmp/
 scripts/
+UPSTREAM
+VETTED.md
+!requirements.lock
