@@ -1,6 +1,6 @@
 # prilojject/runpod-image-lora-trainer: vetted
 
-Status: broken: the pinned build fails: ERROR: ResolutionImpossible: for help visit <url>
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing Image LoRA Trainer (SDXL & FLUX.1) (`cmwsatane000007l567kh0ahl`), release v1.0.1 = [eee9e1a](https://github.com/prilojject/runpod-image-lora-trainer/commit/eee9e1af4a40d3533affd60b8447ce6e412681d7) of 2026-11-22T20:30:59Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -27,21 +27,30 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | base image | `pytorch/pytorch:2.14.1-cuda13.0-cudnn9-runtime@sha256:3c0b174a1339193a5bcc4b37d737c9f5ca3c4782a2293d3888e4271367eddf44` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
 | Python packages | requirements.lock: 122 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v1.0.1 with only the base image and apt pinned, 2026-12-11 22:59:27 ET |
+| Python | 3.12.3 (/usr/bin/python3.12) | the image |
+| PyTorch | 2.14.1+cu130 (CUDA 13.0) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 13.0 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (13.0) |
 | build time | SOURCE_DATE_EPOCH 1795379459 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/prilojject/runpod-image-lora-trainer:eee9e1a` `sha256:24efa8b202d26f0fa5d2af0e87aa42f8911411d8f6baebe53710c71dc5cd7bb9`: 3.5 GB as zstd layers, 11.4GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the pinned build fails: ERROR: ResolutionImpossible: for help visit <url>
+Endpoint: pool ADA_24, 100 GB container disk, workers 0 to 1, idle 5 s, 1500 s to start, 1500 s per job.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| sdxl_lora_smoke_30_steps | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 0.8 s | 106.9 s | 14 GB | {"worker_version": "1.0.0", "run_name": "hub-test-sdxl", "base_model": "sdxl", "status": "completed", "elapsed_seconds": 106.9, "config": {"base_model": "sdxl", "model_file": "", "ae_file": "", "dataset_url": "<url>", "hf_dataset": "", "hf_dataset_split": "train", "image_column": "image", "caption_column": "", "max_images": 200, "trigger_word": "zxowl", "class_word": "figurine", "caption_mode": "auto", "prepend_trigger": true, "preset": "object", "steps": 30, "rank": 8, "alpha": 8.0, "learning_rate": 0.0001, "resolution": 1024, "batch_size": 1, "optimizer" |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
 - `Dockerfile`
 - `.dockerignore`
 - `handler.py`
+- `.runpod/hub.json`
 - `.runpod/tests.json`
 - `src/captions.py`
 - `src/models.py`
@@ -50,6 +59,6 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 ## Open points
 
-None.
+- model downloads without a revision (pin them where the code allows): src/dataset.py:132 snapshot_download()
 
-<!-- vet-row: | [Image LoRA Trainer (SDXL & FLUX.1)](https://console.runpod.io/hub/prilojject/runpod-image-lora-trainer) | [prilojject/runpod-image-lora-trainer](prilojject/runpod-image-lora-trainer/VETTED.md) | v1.0.1 (`eee9e1a`) | broken: the pinned build fails: ERROR: ResolutionImpossible: for help visit <url> | - | - | 2026-12-11 | -->
+<!-- vet-row: | [Image LoRA Trainer (SDXL & FLUX.1)](https://console.runpod.io/hub/prilojject/runpod-image-lora-trainer) | [prilojject/runpod-image-lora-trainer](prilojject/runpod-image-lora-trainer/VETTED.md) | v1.0.1 (`eee9e1a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
