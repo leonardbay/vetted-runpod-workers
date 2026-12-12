@@ -4,7 +4,7 @@
       "name": "sdxl_lora_smoke_30_steps",
       "input": {
         "base_model": "sdxl",
-        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-image-lora-trainer/main/examples/datasets/owl_zxowl.zip",
+        "dataset_url": "https://raw.githubusercontent.com/prilojject/runpod-image-lora-trainer/eee9e1af4a40d3533affd60b8447ce6e412681d7/examples/datasets/owl_zxowl.zip",
         "trigger_word": "zxowl",
         "class_word": "figurine",
         "preset": "object",

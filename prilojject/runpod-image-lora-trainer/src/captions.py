@@ -7,7 +7,8 @@ import os
 
 log = logging.getLogger(__name__)
 
-FLORENCE_MODEL = os.environ.get("FLORENCE_MODEL", "florence-community/Florence-2-base")
+FLORENCE_MODEL = os.environ.get("FLORENCE_MODEL", "florence-community/Florence-2-base@00921df66db728a9ceb750f5eca43e5c203a2051")
+FLORENCE_REPO, _, FLORENCE_REVISION = FLORENCE_MODEL.partition("@")
 
 
 def florence_captioner(cache_dir: str | None = None):
@@ -20,8 +21,8 @@ def florence_captioner(cache_dir: str | None = None):
 
         device = "cuda" if torch.cuda.is_available() else "cpu"
         dtype = torch.float16 if device == "cuda" else torch.float32
-        processor = AutoProcessor.from_pretrained(FLORENCE_MODEL, cache_dir=cache_dir)
-        model = AutoModelForImageTextToText.from_pretrained(FLORENCE_MODEL, dtype=dtype,
+        processor = AutoProcessor.from_pretrained(FLORENCE_REPO, revision=FLORENCE_REVISION or None, cache_dir=cache_dir)
+        model = AutoModelForImageTextToText.from_pretrained(FLORENCE_REPO, revision=FLORENCE_REVISION or None, dtype=dtype,
                                                             cache_dir=cache_dir).to(device).eval()
         task = "<DETAILED_CAPTION>"
         out = []

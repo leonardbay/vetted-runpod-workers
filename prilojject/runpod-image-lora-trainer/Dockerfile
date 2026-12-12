@@ -1,10 +1,10 @@
 # Image LoRA trainer (SDXL / FLUX.1) for Runpod Serverless, built on kohya-ss/sd-scripts.
 # No model weights are baked in: base models are downloaded at job start and cached on the
 # network volume (/runpod-volume) when one is attached.
-ARG BASE_IMAGE=pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime
+ARG BASE_IMAGE=pytorch/pytorch:2.14.1-cuda13.0-cudnn9-runtime
 FROM ${BASE_IMAGE}
 
-ARG SD_SCRIPTS_REF=v0.13.0
+ARG SD_SCRIPTS_REF=8c088eba9cd5d10a5d00dd58f0d83063fa9d57ca
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
@@ -21,8 +21,10 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates libgl1 libglib2.0-0 build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-# kohya-ss/sd-scripts pinned to a release tag. Keep the base image's torch stack frozen.
-RUN git clone --depth 1 --branch ${SD_SCRIPTS_REF} https://github.com/kohya-ss/sd-scripts.git ${SD_SCRIPTS_DIR} \
+# kohya-ss/sd-scripts v0.13.0, by its commit. Keep the base image's torch stack frozen.
+RUN git init ${SD_SCRIPTS_DIR} \
+    && git -C ${SD_SCRIPTS_DIR} fetch --depth 1 https://github.com/kohya-ss/sd-scripts.git ${SD_SCRIPTS_REF} \
+    && git -C ${SD_SCRIPTS_DIR} checkout FETCH_HEAD \
     && cd ${SD_SCRIPTS_DIR} && git rev-parse HEAD > /opt/sd-scripts.commit \
     && pip freeze | grep -iE '^(torch|torchvision|torchaudio|triton|nvidia-[a-z0-9-]+)==' > /tmp/constraints.txt \
     && cat /tmp/constraints.txt \

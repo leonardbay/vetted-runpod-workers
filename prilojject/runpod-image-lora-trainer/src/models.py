@@ -16,22 +16,22 @@ from .secret_utils import redact
 
 log = logging.getLogger(__name__)
 
-# (repo_id, filename) for each component. Single-file layouts as expected by kohya sd-scripts.
+# (repo_id@revision, filename) for each component. Single-file layouts as expected by kohya sd-scripts.
 MODEL_FILES: dict[str, dict[str, tuple[str, str]]] = {
     "sdxl": {
-        "checkpoint": ("stabilityai/stable-diffusion-xl-base-1.0", "sd_xl_base_1.0.safetensors"),
+        "checkpoint": ("stabilityai/stable-diffusion-xl-base-1.0@462165984030d82259a11f4367a4eed129e94a7b", "sd_xl_base_1.0.safetensors"),
     },
     "flux-dev": {
-        "checkpoint": ("black-forest-labs/FLUX.1-dev", "flux1-dev.safetensors"),
-        "ae": ("black-forest-labs/FLUX.1-dev", "ae.safetensors"),
-        "clip_l": ("comfyanonymous/flux_text_encoders", "clip_l.safetensors"),
-        "t5xxl": ("comfyanonymous/flux_text_encoders", "t5xxl_fp16.safetensors"),
+        "checkpoint": ("black-forest-labs/FLUX.1-dev@45d95c497444bbaebe766e1528792fc9158c0c3a", "flux1-dev.safetensors"),
+        "ae": ("black-forest-labs/FLUX.1-dev@45d95c497444bbaebe766e1528792fc9158c0c3a", "ae.safetensors"),
+        "clip_l": ("comfyanonymous/flux_text_encoders@6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5", "clip_l.safetensors"),
+        "t5xxl": ("comfyanonymous/flux_text_encoders@6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5", "t5xxl_fp16.safetensors"),
     },
     "flux-schnell": {
-        "checkpoint": ("black-forest-labs/FLUX.1-schnell", "flux1-schnell.safetensors"),
-        "ae": ("black-forest-labs/FLUX.1-schnell", "ae.safetensors"),
-        "clip_l": ("comfyanonymous/flux_text_encoders", "clip_l.safetensors"),
-        "t5xxl": ("comfyanonymous/flux_text_encoders", "t5xxl_fp16.safetensors"),
+        "checkpoint": ("black-forest-labs/FLUX.1-schnell@169573f54945f633efbe126a40a5676b4228363c", "flux1-schnell.safetensors"),
+        "ae": ("black-forest-labs/FLUX.1-schnell@169573f54945f633efbe126a40a5676b4228363c", "ae.safetensors"),
+        "clip_l": ("comfyanonymous/flux_text_encoders@6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5", "clip_l.safetensors"),
+        "t5xxl": ("comfyanonymous/flux_text_encoders@6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5", "t5xxl_fp16.safetensors"),
     },
 }
 
@@ -53,7 +53,7 @@ def _parse_hf_file(spec: str) -> tuple[str, str, str | None]:
 
 def components(cfg) -> dict[str, tuple[str, str, str | None]]:
     """name -> (kind, ref, filename_or_revision). kind = 'hf' | 'url'."""
-    files = {k: ("hf", repo, fn) for k, (repo, fn) in MODEL_FILES[cfg.base_model].items()}
+    files = {k: ("hf", f"{repo}/{fn}", "") for k, (repo, fn) in MODEL_FILES[cfg.base_model].items()}
     if cfg.model_file:
         if cfg.model_file.startswith("http"):
             files["checkpoint"] = ("url", cfg.model_file, "")

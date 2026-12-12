@@ -124,7 +124,7 @@ def _handle(job: dict) -> dict[str, Any]:
         return {"error": "no CUDA GPU visible to the worker", **{k: result[k] for k in ("run_name", "config")}}
     if gpu.get("supported") is False:
         return {"error": f"GPU {gpu['gpu']} (compute {gpu.get('compute_capability')}) is not supported by this "
-                         "image's PyTorch/CUDA 12.6 build (Blackwell GPUs are excluded in hub.json); "
+                         "image's PyTorch/CUDA 13.0 build; "
                          "redeploy on Ampere/Ada (RTX 4090, L4, A5000, L40S, A6000, A40)",
                 **{k: result[k] for k in ("run_name", "config")}, "gpu": gpu}
     if cfg.is_flux and gpu["vram_gb"] < 22:
