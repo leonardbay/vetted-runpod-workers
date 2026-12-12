@@ -1,6 +1,6 @@
 # aivideoguy/LongCat-Video-RunPod: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing LongCat Video RunPod (`cmk2h40jr000002jp10nuh3zz`), release v1.0.1 = [609f51b](https://github.com/aivideoguy/LongCat-Video-RunPod/commit/609f51bd93b13d073174a9347c06907352483a0b) of 2026-01-04T21:41:28Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -49,7 +49,7 @@ Endpoint: pool ADA_80_PRO, 50 GB container disk, workers 0 to 1, idle 5 s, 1800 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -64,4 +64,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - model downloads without a revision (pin them where the code allows): longcat_video/audio_process/wav2vec2.py:41 from_pretrained(config_path): check by hand; run_demo_avatar_multi_audio_to_video.py:158 from_pretrained(os.path.join(checkpoint_dir, '..', 'LongCat-Video')): check by hand; run_demo_avatar_multi_audio_to_video.py:159 from_pretrained(os.path.join(checkpoint_dir, '..', 'LongCat-Video')): check by hand; run_demo_avatar_multi_audio_to_video.py:160 from_pretrained(os.path.join(checkpoint_dir, '..', 'LongCat-Video')): check by hand; run_demo_avatar_multi_audio_to_video.py:161 from_pretrained(os.path.join(checkpoint_dir, '..', 'LongCat-Video')): check by hand; run_demo_avatar_multi_audio_to_video.py:162 from_pretrained(checkpoint_dir): check by hand; run_demo_avatar_multi_audio_to_video.py:169 from_pretrained(wav2vec_path): check by hand; run_demo_avatar_single_audio_to_video.py:102 from_pretrained(os.path.join(checkpoint_dir, '..', 'LongCat-Video')): check by hand
 
-<!-- vet-row: | [LongCat Video RunPod](https://console.runpod.io/hub/aivideoguy/LongCat-Video-RunPod) | [aivideoguy/longcat-video-runpod](aivideoguy/longcat-video-runpod/VETTED.md) | v1.0.1 (`609f51b`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [LongCat Video RunPod](https://console.runpod.io/hub/aivideoguy/LongCat-Video-RunPod) | [aivideoguy/longcat-video-runpod](aivideoguy/longcat-video-runpod/VETTED.md) | v1.0.1 (`609f51b`) | fixed | COMPLETED 1/1 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->

@@ -1,6 +1,6 @@
 # huchukato/runpod-minimax-h3: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing MiniMax H3 - Video & Audio Generation (`cmuwh1r4i000002k30w9wgxmh`), release v1.1.20 = [42f5f56](https://github.com/huchukato/runpod-minimax-h3/commit/42f5f5690e9c5c81dc5cba9a98438d7f02ee008c) of 2026-12-11T00:32:56Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -70,7 +70,7 @@ Endpoint: pool ADA_80_PRO, 200 GB container disk, workers 0 to 1, idle 5 s, 2700
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -86,4 +86,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [MiniMax H3 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-minimax-h3) | [huchukato/runpod-minimax-h3](huchukato/runpod-minimax-h3/VETTED.md) | v1.1.20 (`42f5f56`) | local OK, RunPod pending: cap | COMPLETED 2/2 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [MiniMax H3 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-minimax-h3) | [huchukato/runpod-minimax-h3](huchukato/runpod-minimax-h3/VETTED.md) | v1.1.20 (`42f5f56`) | fixed | COMPLETED 2/2 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->
