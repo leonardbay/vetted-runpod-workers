@@ -1,4 +1,0 @@
-runpod==1.7.13
-python-dotenv
-openai
-orjson==3.10.14
