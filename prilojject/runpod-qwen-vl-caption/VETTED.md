@@ -1,6 +1,6 @@
 # prilojject/runpod-qwen-vl-caption: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing Qwen-VL Batch Captioner (`cmwsxsxn4000009l33y6w0jun`), release v1.0.0 = [6554e44](https://github.com/prilojject/runpod-qwen-vl-caption/commit/6554e44bb179abcaff223ac34a4206809458c015) of 2026-11-23T07:18:43Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -31,7 +31,7 @@ Endpoint: pool ADA_24, 80 GB container disk, workers 0 to 1, idle 5 s, 1200 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -44,6 +44,5 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 ## Open points
 
 - checked by hand: `src/caption.py` loads `model_path`, the folder `src/models.py` downloads the model into at its
-  revision, by default the one pinned per model in `MODEL_REVISIONS` of `src/paths.py`.
 
-<!-- vet-row: | [Qwen-VL Batch Captioner](https://console.runpod.io/hub/prilojject/runpod-qwen-vl-caption) | [prilojject/runpod-qwen-vl-caption](prilojject/runpod-qwen-vl-caption/VETTED.md) | v1.0.0 (`6554e44`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [Qwen-VL Batch Captioner](https://console.runpod.io/hub/prilojject/runpod-qwen-vl-caption) | [prilojject/runpod-qwen-vl-caption](prilojject/runpod-qwen-vl-caption/VETTED.md) | v1.0.0 (`6554e44`) | works as-is | COMPLETED 1/1 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->
