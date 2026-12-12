@@ -1,6 +1,6 @@
 # prilojject/runpod-kokoro-tts: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing Kokoro TTS (OpenAI-compatible) (`cmws871v4000007l3hx4yhm9v`), release v1.0.2 = [032c869](https://github.com/prilojject/runpod-kokoro-tts/commit/032c869d21f97ec3288bf1d956f898c65c37c7d3) of 2026-11-22T20:03:39Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -36,7 +36,14 @@ Endpoint: pool AMPERE_16, 15 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| speech_mp3_default_voice | COMPLETED | RunPod AMPERE_16 | 0 s | 276.9 s |  | {"bytes": 13056, "content_type": "audio/mpeg", "device": "cuda", "duration_seconds": 2.35, "format": "mp3", "inference_seconds": 0.176, "lang_code": "a", "model": "kokoro", "sample_rate": 24000, "speed": 1, "voice": "af_heart", "audio_base64": "<mp3, 12 KB>"} |
+| speech_wav_openai_alias_speed | COMPLETED | RunPod AMPERE_16 | 0 s | 42.9 s |  | {"bytes": 159644, "content_type": "audio/wav", "device": "cuda", "duration_seconds": 3.325, "format": "wav", "inference_seconds": 0.171, "lang_code": "a", "model": "kokoro", "sample_rate": 24000, "speed": 1.2, "voice": "af_alloy", "audio_base64": "<wav, 155 KB>"} |
+| openai_route_blend | COMPLETED | RunPod AMPERE_16 | 0 s | 32.1 s |  | {"bytes": 9888, "content_type": "audio/mpeg", "device": "cuda", "duration_seconds": 2.025, "format": "mp3", "inference_seconds": 0.164, "lang_code": "a", "model": "kokoro", "sample_rate": 24000, "speed": 1, "voice": "af_bella(2)+af_sky(1)", "audio_base64": "<mp3, 9 KB>"} |
+| list_voices | COMPLETED | RunPod AMPERE_16 | 0 s | 32.1 s |  | {"default": "af_heart", "object": "list", "data": [{"available": true, "gender": "female", "id": "af_heart", "lang_code": "a", "language": "American English"}, "… 54 items"]} |
 
 ## Files changed from upstream
 
@@ -54,4 +61,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Kokoro TTS (OpenAI-compatible)](https://console.runpod.io/hub/prilojject/runpod-kokoro-tts) | [prilojject/runpod-kokoro-tts](prilojject/runpod-kokoro-tts/VETTED.md) | v1.0.2 (`032c869`) | local OK, RunPod pending: cap | COMPLETED 4/4 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [Kokoro TTS (OpenAI-compatible)](https://console.runpod.io/hub/prilojject/runpod-kokoro-tts) | [prilojject/runpod-kokoro-tts](prilojject/runpod-kokoro-tts/VETTED.md) | v1.0.2 (`032c869`) | fixed | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-12 | -->
