@@ -1,6 +1,6 @@
 # Weights are baked in so a cold start loads from disk instead of downloading Wan 2.2.
 # Base tag is the current RunPod PyTorch 2.9 / CUDA 12.8 image (RTX 4090 and 5090).
-FROM runpod/pytorch:1.5.1-rc.175-cu1281-torch291-ubuntu2204
+FROM runpod/pytorch:1.5.1-cu1281-torch291-ubuntu2204
 
 WORKDIR /app
 
