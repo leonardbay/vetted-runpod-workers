@@ -42,6 +42,6 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 ## Open points
 
-- model downloads without a revision (pin them where the code allows): tests/test_config.py:110 _job(revision='main'); tests/test_config.py:117 _job(revision='main')
+None.
 
 <!-- vet-row: | [TabbyAPI EXL3 (OpenAI-compatible)](https://console.runpod.io/hub/prilojject/runpod-tabbyapi) | [prilojject/runpod-tabbyapi](prilojject/runpod-tabbyapi/VETTED.md) | v1.0.0 (`d356bca`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
