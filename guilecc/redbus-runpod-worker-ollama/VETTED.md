@@ -1,6 +1,6 @@
 # guilecc/redbus-runpod-worker-ollama: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Redbus RunPod Worker Ollama (`cmm577hre000007jrha1d4g5l`), release v1.0.0 = [c3d7886](https://github.com/guilecc/redbus-runpod-worker-ollama/commit/c3d7886458413edb49b65441dd2eef6187876e46) of 2026-02-27T17:56:00Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -41,7 +41,11 @@ Endpoint: pool AMPERE_16, 20 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| execute_a_prompt | COMPLETED | RunPod AMPERE_16 | 0 s | 177.4 s |  | [{"created": 1797088228, "id": "cmpl-710", "model": "phi3", "object": "text_completion", "system_fingerprint": "fp_ollama", "choices": [{"finish_reason": "stop", "index": 0, "text": "Hallo Welt! Ich bin ein virtueller Assistent, entworfen um Ihnen zu helfen. Wie kann ich heute Ihnen verbüßen? Könnten Sie mir spezifische Informationen oder Aufgaben geben, die Sie unterstützen möcht… (203 chars)"}], "usage": {"completion_tokens": 62, "prompt_tokens": 16, "total_tokens": 78}}] |
 
 ## Files changed from upstream
 
@@ -54,4 +58,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - the tag v1.0.0 has moved since RunPod built it; this folder is the commit RunPod built, and lanGPU's Hub Get builds it only with this folder set as the listing's source (lanGPU: the tag v1.0.0 now points at 84af2e03e216469528723c9a491ecef756e2e4fe, which doesn't start with c3d788645, the commit RunPod built; lanGPU doesn't build a moved tag)
 
-<!-- vet-row: | [Redbus RunPod Worker Ollama](https://console.runpod.io/hub/guilecc/redbus-runpod-worker-ollama) | [guilecc/redbus-runpod-worker-ollama](guilecc/redbus-runpod-worker-ollama/VETTED.md) | v1.0.0 (`c3d7886`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Redbus RunPod Worker Ollama](https://console.runpod.io/hub/guilecc/redbus-runpod-worker-ollama) | [guilecc/redbus-runpod-worker-ollama](guilecc/redbus-runpod-worker-ollama/VETTED.md) | v1.0.0 (`c3d7886`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
