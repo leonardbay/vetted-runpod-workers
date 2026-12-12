@@ -1,6 +1,6 @@
 # ujwaltheja/ImageGen: vetted
 
-Status: broken: the listed release doesn't build: ERROR: failed to build: failed to solve: runpod/pytorch:1.5.1-rc.175-cu1281-torch291-ubuntu2204: failed to resolve source metadata for docker.io/runpod/pytorch:1.5.1-rc.175-cu1281-torch291-ubuntu2204: docker.io/runpod/pytorch:1.5.1-rc.175-c
+Status: fixed
 
 RunPod Hub listing ImageGen (`cmvytkogk000007jmgs9eh9zm`), release Level2 = [e4240af](https://github.com/ujwaltheja/ImageGen/commit/e4240af2b2038f802aa279e79f657346e57624a3) of 2026-11-02T06:12:09Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -19,24 +19,38 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 
 | What | Pinned to | From |
 |---|---|---|
+| base image | `runpod/pytorch:1.5.1-cu1281-torch291-ubuntu2204@sha256:eaa3123a22a3593e61801c1db9614bf35c871a5b33c06bfcab34a559ae97deea` | the tag the release names, resolved to its digest |
+| Python packages | requirements.lock: 91 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of Level2 with only the base image and apt pinned, 2026-12-12 09:13:55 ET |
+| Python | 3.12.16 (/usr/bin/python3.10, /usr/bin/python3.11, /usr/bin/python3.12, /usr/bin/python3.13) | the image |
+| PyTorch | 2.9.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.8) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1793599929 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/ujwaltheja/imagegen:e4240af` `sha256:01639f12f10f4f52b68da8349067bdb8f17571ad28ba039635b47e5a5dcf0af0`: 32.9 GB as zstd layers, 72GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the listed release doesn't build: ERROR: failed to build: failed to solve: runpod/pytorch:1.5.1-rc.175-cu1281-torch291-ubuntu2204: failed to resolve source metadata for docker.io/runpod/pytorch:1.5.1-rc.175-cu1281-torch291-ubuntu2204: docker.io/runpod/pytorch:1.5.1-rc.175-c
+Endpoint: pool ADA_24, 50 GB container disk, workers 0 to 1, idle 5 s, 600 s to start, 600 s per job.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| milo_rosie_ollie_still | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 9.1 s | 3.1 s | 16.8 GB | {"format": "jpg", "width": 832, "height": 480, "seed": 1, "steps": 4, "lock": "fast", "gen_s": 3.054, "model": "FLUX.2-klein-4B", "image_b64": "<jpeg 832x480, 59 KB>"} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+not run: not prioritised
 
 ## Files changed from upstream
 
 - `Dockerfile`
+- `.dockerignore`
+- `.runpod/hub.json`
+- `.runpod/tests.json`
 
-Added by vetted-runpod-workers (MIT): `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-- base image runpod/pytorch:1.5.1-rc.175-cu1281-torch291-ubuntu2204: no digest found
+- 4 Pythons in the image: /usr/bin/python3.10, /usr/bin/python3.11, /usr/bin/python3.12, /usr/bin/python3.13
+- model downloads without a revision (pin them where the code allows): handler.py:58 from_pretrained(MODEL_ID = 'black-forest-labs/FLUX.2-klein-4B')
 
-<!-- vet-row: | [ImageGen](https://console.runpod.io/hub/ujwaltheja/ImageGen) | [ujwaltheja/imagegen](ujwaltheja/imagegen/VETTED.md) | Level2 (`e4240af`) | broken: the listed release doesn't build: ERROR: failed to build: failed to solve: runpod/pytorch:1.5.1-rc.175-cu1281-torch291-ubuntu2204: failed to resolve source metadata for docker.io/runpod/pytorch:1.5.1-rc.175-cu1281-torch291-ubuntu2204: docker.io/runpod/pytorch:1.5.1-rc.175-c | - | - | 2026-12-12 | -->
+<!-- vet-row: | [ImageGen](https://console.runpod.io/hub/ujwaltheja/ImageGen) | [ujwaltheja/imagegen](ujwaltheja/imagegen/VETTED.md) | Level2 (`e4240af`) | fixed | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->

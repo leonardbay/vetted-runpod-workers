@@ -1,6 +1,6 @@
 # stoefln/OmniParser: vetted
 
-Status: broken: the local run of tests.json failed
+Status: fixed
 
 RunPod Hub listing OmniParser (`cmq7wz541000007l7e2h6fse3`), release runpod-v0.1.3 = [90a72ed](https://github.com/stoefln/OmniParser/commit/90a72ed52face471f25f0488640ac4b947071787) of 2026-06-10T13:55:48Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -23,12 +23,12 @@ Upstream licence: CC-BY-4.0, kept as brought in (LICENSE); the worker's code sta
 |---|---|---|
 | base image | `runpod/pytorch:2.0.1-py3.10-cuda11.8.0-devel-ubuntu22.04@sha256:b92b57c08bc4f8d5a0bb069018c3f49d20c7209c40dbeb44ccf8b472155821f3` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
-| Python packages | requirements.lock: 133 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of runpod-v0.1.3 with only the base image and apt pinned, 2026-12-12 08:54:48 ET |
+| Python packages | requirements.lock: 151 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of runpod-v0.1.3 with only the base image and apt pinned, 2026-12-12 09:14:06 ET |
 | Python | 3.10.12 (/usr/bin/python3.10) | the image |
-| PyTorch | 2.0.1+cu118 (CUDA 11.8) | requirements.lock or the base image |
-| CUDA floor | minCudaVersion 11.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (11.8) and torch's CUDA build (11.8) |
+| PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (11.8) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1781099748 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/stoefln/omniparser:90a72ed` `sha256:25065fb1cde22f9f521cb4507f90223c43f080bb7b409145dc339dc4d28acde6`: 6.9 GB as zstd layers, 19GB unpacked with its layers | tools/vet |
+| image | `vetted/stoefln/omniparser:90a72ed` `sha256:142e00f44e1ce67011ae530dd0b06e97162598508c3aebf0437483a299b0019a`: 10.1 GB as zstd layers, 29GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -36,12 +36,12 @@ Endpoint: pool ADA_24, 20 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| parse_sample_image | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.5 s | 5.3 s | 0.9 GB | {"error_type": "<class 'RuntimeError'>", "error_message": "Failed to initialize OmniParser: CUDA error: no kernel image is available for execution on the device\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging con |
-| parse_google_page | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 5.1 s | 1.3 s | 0.9 GB | {"error_type": "<class 'RuntimeError'>", "error_message": "Failed to initialize OmniParser: CUDA error: no kernel image is available for execution on the device\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging con |
+| parse_sample_image | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.4 s | 11 s | 1.4 GB | {"latency": 0.3706018924713135, "parsed_content_list": [], "timings": {"validate_s": 0.03467917442321777, "init_s": 10.583689451217651, "parse_s": 0.3706018924713135, "total_s": 10.988973617553711, "decode_image_s": 0.0001685619354248047, "ocr_s": 0.1755986213684082, "yolo_s": 0.1942613124847412, "caption_s": 7.963180541992188e-05, "annotate_s": 0.0, "encode_image_s": 0.0}} |
+| parse_google_page | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 11.8 s | 0.9 s | 6.1 GB | {"latency": 0.852064847946167, "parsed_content_list": [{"type": "text", "interactivity": false, "content": "Google", "source": "box_ocr_content_ocr", "bbox": [0.10960172861814499, 0.007410838268697262, 0.13707934319972992, 0.025474756956100464]}, "… 52 items"], "timings": {"validate_s": 0.002054929733276367, "init_s": 9.<worker>-07, "parse_s": 0.852064847946167, "total_s": 0.8541216850280762, "decode_image_s": 0.0006613731384277344, "ocr_s": 0.46985316276550293, "yolo_s": 0.13386321067810059, "caption_s": 0.22389650344848633, "annotate_s": 0.0, "encode_image_s": 0.0}} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -55,9 +55,7 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 ## Open points
 
-- torch 2.0.1+cu118 is built for CUDA 11.8: Blackwell GPUs (sm_120) need a CUDA 12.8+ build
+- the CUDA floor rises from 11.8, the lowest CUDA version the release allows, to 12.8
 - model downloads without a revision (pin them where the code allows): util/utils.py:48 from_pretrained(); util/utils.py:50 from_pretrained(model_name_or_path): check by hand; util/utils.py:60 from_pretrained(model_name_or_path): check by hand; util/utils.py:54 from_pretrained(model_name_or_path): check by hand
-- the local run of parse_sample_image ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"f91655ad-afbc-44e3-b823-81f8fcb219e9\", \"message\": \"Captured Handler Exception\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T14:13:07.789156170Z"} data: {"line":"{\"requestId\": null, \"message\": \"{\\n    \\\"error_type\\\": \\\"\u003cclass 'RuntimeError'\u003e\\\",\\n    \\\"error_message\\\": \\\"Failed to initialize OmniParser: CUDA error:
-- the local run of parse_google_page ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"f91655ad-afbc-44e3-b823-81f8fcb219e9\", \"message\": \"Captured Handler Exception\", \"level\": \"ERROR\"}","source":"container","ts":"2026-12-12T14:13:07.789156170Z"} data: {"line":"{\"requestId\": null, \"message\": \"{\\n    \\\"error_type\\\": \\\"\u003cclass 'RuntimeError'\u003e\\\",\\n    \\\"error_message\\\": \\\"Failed to initialize OmniParser: CUDA error:
 
-<!-- vet-row: | [OmniParser](https://console.runpod.io/hub/stoefln/OmniParser) | [stoefln/omniparser](stoefln/omniparser/VETTED.md) | runpod-v0.1.3 (`90a72ed`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 | -->
+<!-- vet-row: | [OmniParser](https://console.runpod.io/hub/stoefln/OmniParser) | [stoefln/omniparser](stoefln/omniparser/VETTED.md) | runpod-v0.1.3 (`90a72ed`) | fixed | COMPLETED 2/2 | not run: not prioritised | 2026-12-12 | -->

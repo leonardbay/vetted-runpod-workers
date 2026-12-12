@@ -1,0 +1,145 @@
+{
+  "tests": [
+    {
+      "name": "minimal_start_test",
+      "input": {
+        "workflow": {
+          "1": {
+            "inputs": {
+              "text": "Hello World Test"
+            },
+            "class_type": "Note"
+          }
+        }
+      },
+      "timeout": 60000
+    },
+    {
+      "name": "lumina2_txt2img_from_volume",
+      "input": {
+        "workflow": {
+          "1": {
+            "class_type": "UNETLoader",
+            "inputs": {
+              "unet_name": "lumina_2_model_bf16.safetensors",
+              "weight_dtype": "default"
+            }
+          },
+          "2": {
+            "class_type": "CLIPLoader",
+            "inputs": {
+              "clip_name": "gemma_2_2b_fp16.safetensors",
+              "type": "lumina2"
+            }
+          },
+          "3": {
+            "class_type": "VAELoader",
+            "inputs": {
+              "vae_name": "ae.safetensors"
+            }
+          },
+          "4": {
+            "class_type": "ModelSamplingAuraFlow",
+            "inputs": {
+              "model": [
+                "1",
+                0
+              ],
+              "shift": 6
+            }
+          },
+          "5": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "clip": [
+                "2",
+                0
+              ],
+              "text": "You are an assistant designed to generate superior images with the superior degree of image-text alignment based on textual prompts or user prompts. <Prompt Start> a red apple on a wooden table, soft daylight"
+            }
+          },
+          "6": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "clip": [
+                "2",
+                0
+              ],
+              "text": "blurry ugly bad"
+            }
+          },
+          "7": {
+            "class_type": "EmptySD3LatentImage",
+            "inputs": {
+              "width": 1024,
+              "height": 1024,
+              "batch_size": 1
+            }
+          },
+          "8": {
+            "class_type": "KSampler",
+            "inputs": {
+              "model": [
+                "4",
+                0
+              ],
+              "positive": [
+                "5",
+                0
+              ],
+              "negative": [
+                "6",
+                0
+              ],
+              "latent_image": [
+                "7",
+                0
+              ],
+              "seed": 42,
+              "steps": 25,
+              "cfg": 4.0,
+              "sampler_name": "res_multistep",
+              "scheduler": "simple",
+              "denoise": 1.0
+            }
+          },
+          "9": {
+            "class_type": "VAEDecode",
+            "inputs": {
+              "samples": [
+                "8",
+                0
+              ],
+              "vae": [
+                "3",
+                0
+              ]
+            }
+          },
+          "10": {
+            "class_type": "SaveImage",
+            "inputs": {
+              "images": [
+                "9",
+                0
+              ],
+              "filename_prefix": "vetted"
+            }
+          }
+        }
+      },
+      "timeout": 900000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "REFRESH_WORKER",
+        "value": "false"
+      }
+    ],
+    "minCudaVersion": "12.8"
+  }
+}
