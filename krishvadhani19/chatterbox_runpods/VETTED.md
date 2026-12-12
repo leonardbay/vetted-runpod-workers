@@ -1,6 +1,6 @@
 # krishvadhani19/chatterbox_runpods: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing Chatterbox TTS (`cmcdy7e9b000002jy7cy31ip0`), release v0.2.6 = [57850ff](https://github.com/krishvadhani19/chatterbox_runpods/commit/57850ffb16db4abb2a32ee697233cc5be153ad88) of 2025-07-23T19:44:55Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -43,7 +43,13 @@ Endpoint: pool ADA_48_PRO, 10 GB container disk, workers 0 to 1, idle 5 s, 600 s
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| basic_tts_test | COMPLETED | RunPod ADA_48_PRO | 0 s | 160.2 s |  | {"format": "wav", "sample_rate": 24000, "audio_base64": "<wav, 155 KB>"} |
+| expressive_speech_test | COMPLETED | RunPod ADA_48_PRO | 0 s | 64.1 s |  | {"format": "wav", "sample_rate": 24000, "audio_base64": "<wav, 82 KB>"} |
+| long_text_test | COMPLETED | RunPod ADA_48_PRO | 0 s | 75 s |  | {"format": "wav", "sample_rate": 24000, "audio_base64": "<wav, 1848 KB>"} |
 
 ## Files changed from upstream
 
@@ -58,4 +64,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 - 5 Pythons in the image: /usr/bin/python3.10, /usr/bin/python3.11, /usr/bin/python3.12, /usr/bin/python3.13, /usr/bin/python3.9
 - model downloads without a revision (pin them where the code allows): src/chatterbox/tts.py:178 hf_hub_download(); src/chatterbox/vc.py:72 hf_hub_download()
 
-<!-- vet-row: | [Chatterbox TTS](https://console.runpod.io/hub/krishvadhani19/chatterbox_runpods) | [krishvadhani19/chatterbox_runpods](krishvadhani19/chatterbox_runpods/VETTED.md) | v0.2.6 (`57850ff`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 3/3 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [Chatterbox TTS](https://console.runpod.io/hub/krishvadhani19/chatterbox_runpods) | [krishvadhani19/chatterbox_runpods](krishvadhani19/chatterbox_runpods/VETTED.md) | v0.2.6 (`57850ff`) | fixed | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-12 | -->
