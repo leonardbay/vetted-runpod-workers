@@ -19,3 +19,6 @@ REPORT_ru.md
 PROGRESS.md
 .venv
 _upstream/
+UPSTREAM
+VETTED.md
+!requirements.lock
