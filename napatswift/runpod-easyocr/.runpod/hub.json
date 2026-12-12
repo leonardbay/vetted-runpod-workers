@@ -5,6 +5,7 @@
   "category": "language",
   "iconUrl": "https://example.com/icon.png",
   "config": {
+    "minCudaVersion": "12.1",
     "runsOn": "GPU",
     "containerDiskInGb": 20,
     "presets": [
