@@ -1,6 +1,6 @@
 # KAJdev/waifu2x-runpod: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing waifu2x (`cmiru2z5o000002jr2pkx11l3`), release v1.0.2 = [73e51fd](https://github.com/KAJdev/waifu2x-runpod/commit/73e51fd335ade48321d5690052a2a5831b4024a2) of 2025-12-03T22:25:41Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -33,7 +33,11 @@ Endpoint: pool AMPERE_16, 20 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| basic_image_upscale | COMPLETED | RunPod AMPERE_16 | 0 s | 192.1 s |  | "<png 1004x720, 434 KB>" |
 
 ## Files changed from upstream
 
@@ -46,4 +50,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [waifu2x](https://console.runpod.io/hub/KAJdev/waifu2x-runpod) | [kajdev/waifu2x-runpod](kajdev/waifu2x-runpod/VETTED.md) | v1.0.2 (`73e51fd`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [waifu2x](https://console.runpod.io/hub/KAJdev/waifu2x-runpod) | [kajdev/waifu2x-runpod](kajdev/waifu2x-runpod/VETTED.md) | v1.0.2 (`73e51fd`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->

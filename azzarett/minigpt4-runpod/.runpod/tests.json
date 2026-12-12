@@ -1,0 +1,26 @@
+{
+  "tests": [
+    {
+      "name": "describe_image_url",
+      "input": {
+        "image": "https://raw.githubusercontent.com/azzarett/MiniGPT4-RunPod/b5055ac11476e047fc59cd73b7dd18897f0251be/examples_v2/office.jpg",
+        "instruction": "Describe this image."
+      },
+      "timeout": 900000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "minCudaVersion": "12.8",
+    "env": [
+      {"key": "MODEL_PATH", "value": "/runpod-volume/checkpoints/mini-gpt4-7b/model.pth"},
+      {"key": "MODEL_URL", "value": "https://huggingface.co/Vision-CAIR/MiniGPT-4/resolve/main/model.pth"},
+      {"key": "LLAMA_MODEL", "value": "lmsys/vicuna-7b-v1.3"},
+      {"key": "CFG_PATH", "value": "eval_configs/minigptv2_eval.yaml"},
+      {"key": "HF_HOME", "value": "/runpod-volume/cache"},
+      {"key": "HF_HUB_CACHE", "value": "/runpod-volume/cache/hub"},
+      {"key": "TRANSFORMERS_CACHE", "value": "/runpod-volume/cache/transformers"}
+    ]
+  }
+}
