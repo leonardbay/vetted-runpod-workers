@@ -177,6 +177,7 @@ repository.
 - [wlsdml1114/Flux-tontext_Runpod_hub](https://github.com/wlsdml1114/Flux-tontext_Runpod_hub) (`wlsdml1114/flux-tontext_runpod_hub`)
 - [wlsdml1114/generate_video](https://github.com/wlsdml1114/generate_video) (`wlsdml1114/generate_video`)
 - [wlsdml1114/Infinitetalk_Runpod_hub](https://github.com/wlsdml1114/Infinitetalk_Runpod_hub) (`wlsdml1114/infinitetalk_runpod_hub`)
+- [wlsdml1114/qwen_image_edit](https://github.com/wlsdml1114/qwen_image_edit) (`wlsdml1114/qwen_image_edit`)
 <!-- nolicense:end -->
 
 ## Workers not included
@@ -232,7 +233,7 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Decision 2.0](https://console.runpod.io/hub/kodxana/decision2-serverless) | [kodxana/decision2-serverless](kodxana/decision2-serverless/VETTED.md) | v0.3.1 (`62cf7a6`) | works as-is | COMPLETED 4/4 | COMPLETED 4/4 | 2026-12-11 |
 | [Nemotron 3.5 Bolt 74B IQ2](https://console.runpod.io/hub/kodxana/nemotron-bolt-runpod) | [kodxana/nemotron-bolt-runpod](kodxana/nemotron-bolt-runpod/VETTED.md) | v.0.0.1 (`91ee131`) | fixed | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
 | [Qwen-Image-2.1](https://console.runpod.io/hub/kodxana/qwen-image-2.1-worker) | [kodxana/qwen-image-2.1-worker](kodxana/qwen-image-2.1-worker/VETTED.md) | v.0.0.1 (`164c9cd`) | works as-is | COMPLETED 3/3 | COMPLETED 3/3 | 2026-12-11 |
-| [K1: Qwen3-8B Inference](https://console.runpod.io/hub/kodxana/runpod-k1-qwen3-8b) | [kodxana/runpod-k1-qwen3-8b](kodxana/runpod-k1-qwen3-8b/VETTED.md) | v.0.0.1 (`d9e7b3e`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |
+| [K1: Qwen3-8B Inference](https://console.runpod.io/hub/kodxana/runpod-k1-qwen3-8b) | [kodxana/runpod-k1-qwen3-8b](kodxana/runpod-k1-qwen3-8b/VETTED.md) | v.0.0.1 (`d9e7b3e`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [NuExtract3](https://console.runpod.io/hub/kodxana/runpod-worker-nuextract3) | [kodxana/runpod-worker-nuextract3](kodxana/runpod-worker-nuextract3/VETTED.md) | v0.0.2 (`5ae9518`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [WhisperX Worker v2](https://console.runpod.io/hub/kodxana/whisperx-worker_v2) | [kodxana/whisperx-worker_v2](kodxana/whisperx-worker_v2/VETTED.md) | v1.0.7 (`cd51be6`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 |
 | [Runpod Worker Ollama](https://console.runpod.io/hub/Larsperceus/runpod-worker-ollama) | [larsperceus/runpod-worker-ollama](larsperceus/runpod-worker-ollama/VETTED.md) | 0.0.1 (`d92dc30`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 |

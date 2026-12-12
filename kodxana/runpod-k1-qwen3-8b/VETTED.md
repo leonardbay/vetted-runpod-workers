@@ -1,6 +1,6 @@
 # kodxana/runpod-k1-qwen3-8b: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing K1: Qwen3-8B Inference (`cmw3elqho000006jk7xl5asfr`), release v.0.0.1 = [d9e7b3e](https://github.com/kodxana/runpod-k1-qwen3-8b/commit/d9e7b3e96c57caffedce4eaca05a0583ee4321a3) of 2026-11-05T10:28:30Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -32,7 +32,11 @@ Endpoint: pool ADA_24, 60 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| qwen3-8b-nonthinking-chat | COMPLETED | RunPod ADA_24 | 0 s | 467.9 s |  | [{"created": 1797078739, "ec_transfer_params": null, "id": "chatcmpl-89e0be70b49f1dc6", "kv_transfer_params": null, "metrics": null, "model": "qwen3-8b", "object": "chat.completion", "prompt_logprobs": null, "prompt_text": null, "prompt_token_ids": null, "service_tier": null, "system_fingerprint": "vllm-0.32.0-7755adce", "choices": [{"finish_reason": "stop", "index": 0, "logprobs": null, "routed_experts": null, "stop_reason": null, "token_ids": null, "message": {"annotations": null, "audio": null, "content": "Hello from Runpod!", "function_call": null, "reasoning": null, "refusal": null, "role": "assistant"}}], "usage": {"completion_tokens": 6, "completion_tokens_details": null, "prompt_toke |
 
 ## Files changed from upstream
 
@@ -47,4 +51,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [K1: Qwen3-8B Inference](https://console.runpod.io/hub/kodxana/runpod-k1-qwen3-8b) | [kodxana/runpod-k1-qwen3-8b](kodxana/runpod-k1-qwen3-8b/VETTED.md) | v.0.0.1 (`d9e7b3e`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [K1: Qwen3-8B Inference](https://console.runpod.io/hub/kodxana/runpod-k1-qwen3-8b) | [kodxana/runpod-k1-qwen3-8b](kodxana/runpod-k1-qwen3-8b/VETTED.md) | v.0.0.1 (`d9e7b3e`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
