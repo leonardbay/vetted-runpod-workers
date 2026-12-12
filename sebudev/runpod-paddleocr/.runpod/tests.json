@@ -3,7 +3,7 @@
     {
       "name": "ocr_demo",
       "input": {
-        "image": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/release/2.7/doc/imgs/11.jpg",
+        "image": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/8cce9b6fd7ccb50226d0c38f94054d81c29b8184/doc/imgs/11.jpg",
         "output_format": "json"
       },
       "timeout": 300000
