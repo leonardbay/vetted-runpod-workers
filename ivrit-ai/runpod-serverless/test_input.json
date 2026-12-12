@@ -1,0 +1,1 @@
+{ "input" : { "streaming": false, "transcribe_args": { "url" : "https://github.com/metaldaniel/HebrewASR-Comparison/raw/main/HaTankistiot_n12-mp3.mp3", "language": "he", "diarize": true, "verbose": false } } }
