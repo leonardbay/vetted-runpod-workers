@@ -20,3 +20,6 @@ outputs
 *.safetensors
 *.log
 .DS_Store
+UPSTREAM
+VETTED.md
+!requirements.lock

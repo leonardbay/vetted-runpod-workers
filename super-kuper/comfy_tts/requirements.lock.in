@@ -1,0 +1,19 @@
+# python 3.11.13 x86_64-manylinux_2_35 /opt/conda/bin/python
+# from a probe build of v0.7.1 with only the base image and apt pinned, 2026-12-12 06:49:59 ET
+# release build: nvidia-cublas-cu12==12.8.3.14
+# release build: nvidia-cuda-cupti-cu12==12.8.57
+# release build: nvidia-cuda-nvrtc-cu12==12.8.61
+# release build: nvidia-cuda-runtime-cu12==12.8.57
+# release build: nvidia-cudnn-cu12==9.7.1.26
+# release build: nvidia-cufft-cu12==11.3.3.41
+# release build: nvidia-cufile-cu12==1.13.0.11
+# release build: nvidia-curand-cu12==10.3.9.55
+# release build: nvidia-cusolver-cu12==11.7.2.55
+# release build: nvidia-cusparse-cu12==12.5.7.53
+# release build: nvidia-cusparselt-cu12==0.6.3
+# release build: nvidia-nccl-cu12==2.26.2
+# release build: nvidia-nvjitlink-cu12==12.8.61
+# release build: nvidia-nvtx-cu12==12.8.55
+# release build: torch==2.7.1+cu128
+# release build: torchaudio==2.7.1+cu128
+# release build: torchvision==0.22.1+cu128

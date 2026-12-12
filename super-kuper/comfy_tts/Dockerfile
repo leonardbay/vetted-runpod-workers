@@ -16,9 +16,10 @@
 #     pinned Qwen3-TTS/GigaAM weights live on the network volume;
 #   - the handler is the only exposed process; no EXPOSE on purpose.
 # =============================================================================
-ARG BASE_IMAGE=crappytackle/tts-serverless-base:0.3.5
+ARG BASE_IMAGE=crappytackle/tts-serverless-base:0.3.5@sha256:a1c97be0475fe98289fd89038e157c76fd3f475838f525bf1651c1accd11307a
 
 FROM ${BASE_IMAGE}
+RUN { [ -s /etc/ssl/certs/ca-certificates.crt ] || ! command -v apt-get >/dev/null || { apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*; }; } && for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources; do [ ! -f "$f" ] || sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/20261211T161600Z/#; s#https?://(deb|security)\.debian\.org/debian-security/?#http://snapshot.debian.org/archive/debian-security/20261211T161600Z/#; s#https?://deb\.debian\.org/debian/?#http://snapshot.debian.org/archive/debian/20261211T161600Z/#' "$f"; done && { [ ! -d /etc/apt/apt.conf.d ] || echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99vetted-snapshot; }
 
 ARG TTS_WORKER_VERSION=0.7.1
 
