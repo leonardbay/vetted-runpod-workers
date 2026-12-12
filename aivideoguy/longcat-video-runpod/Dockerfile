@@ -51,7 +51,7 @@ WORKDIR /workspace
 
 # Copy requirements and install Python dependencies
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN env -u PIP_CONSTRAINT pip install --no-cache-dir -r requirements.txt
 
 
 # Install RunPod SDK

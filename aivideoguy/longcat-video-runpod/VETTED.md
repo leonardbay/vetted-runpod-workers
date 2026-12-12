@@ -1,6 +1,6 @@
 # aivideoguy/LongCat-Video-RunPod: vetted
 
-Status: broken: the pinned build fails: ERROR: ResolutionImpossible: for help visit <url>
+Status: local OK, RunPod pending: it downloads its model at start
 
 RunPod Hub listing LongCat Video RunPod (`cmk2h40jr000002jp10nuh3zz`), release v1.0.1 = [609f51b](https://github.com/aivideoguy/LongCat-Video-RunPod/commit/609f51bd93b13d073174a9347c06907352483a0b) of 2026-01-04T21:41:28Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -18,6 +18,9 @@ Docker to copy files named `.#` and `ARG`, which don't exist ("lstat /.#: no suc
   sm_120; the 2.8.3 wheel ran `flash_attn_func` on compute capability 12.0 in a throwaway test (2026-12-11).
 - Model revision pinned: the handler downloads `meituan-longcat/LongCat-Video` at `03b55529b1d1` (its `main` since
   2025-10-29) instead of `main`.
+- `pip install -r requirements.txt` runs without the lock's constraints (`env -u PIP_CONSTRAINT`): it pins psutil 6.0.0,
+  and the `pip install runpod` after it (runpod 2.4.1 wants psutil 7.2.2 or newer) moves it on, as the release always did;
+  under the lock's psutil 7.2.2 the earlier step can't resolve. The later step puts the locked version back.
 - `.runpod/tests.json` written here, because the release ships none: one short text-to-video request from the
   handler's own inputs (fast mode, 8 steps, 448×256, 13 frames), small enough to finish quickly, with the environment
   of hub.json's "Fast Generation" preset. hub.json names no GPU, so the local run used the 80 GB pool.
@@ -32,26 +35,35 @@ Docker to copy files named `.#` and `ARG`, which don't exist ("lstat /.#: no suc
 | base image | `nvidia/cuda:12.1.1-cudnn8-devel-ubuntu22.04@sha256:21196d81f56b48dbee70494d5f10322e1a77cc47ffe202a3bf68eab81533c20f` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
 | Python packages | requirements.lock: 171 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v1.0.1 with only the base image and apt pinned, 2026-12-11 18:45:41 ET |
+| Python | 3.10.12 (/usr/bin/python3.10) | the image |
+| PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.1) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1767562888 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/aivideoguy/longcat-video-runpod:609f51b` `sha256:4ad9ccde16e2a24db253c15b4cbb931a76832acc76505c3dcec5631131476afe`: 8.4 GB as zstd layers, 26.4GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the pinned build fails: ERROR: ResolutionImpossible: for help visit <url>
+Endpoint: pool ADA_80_PRO, 50 GB container disk, workers 0 to 1, idle 5 s, 1800 s to start.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| short_text_to_video | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 322.7 s | 2.8 s | 37.4 GB | {"fps": 15, "frames": 13, "resolution": "448x256", "seed": 42, "video_base64": "2d3d19nj193h19zi19vh1tvh1Nnh0tnh0NfhztXhy9PgydLgxs/fwcvducXarrvVobHLlajEkKTBjKG+iZ67h5y7hJu5g5m3gpe2gJe1f5W0f5WzfZSzfZOzfJKxe5Gxe5Gxe5Kxe5GxepGxepKxe5KxfZKxgpWzi5q3p7XJxc/f1uHo2ePl1d3f19zd19vd2drd2tzf… (5963776 chars)", "shape": [13, 256, 448, 3]} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: it downloads its model at start
 
 ## Files changed from upstream
 
 - `Dockerfile`
 - `handler.py`
 - `requirements.txt`
+- `.runpod/hub.json`
 
 Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `.runpod/tests.json`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-None.
+- model downloads without a revision (pin them where the code allows): longcat_video/audio_process/wav2vec2.py:41 from_pretrained(config_path): check by hand; run_demo_avatar_multi_audio_to_video.py:158 from_pretrained(os.path.join(checkpoint_dir, '..', 'LongCat-Video')): check by hand; run_demo_avatar_multi_audio_to_video.py:159 from_pretrained(os.path.join(checkpoint_dir, '..', 'LongCat-Video')): check by hand; run_demo_avatar_multi_audio_to_video.py:160 from_pretrained(os.path.join(checkpoint_dir, '..', 'LongCat-Video')): check by hand; run_demo_avatar_multi_audio_to_video.py:161 from_pretrained(os.path.join(checkpoint_dir, '..', 'LongCat-Video')): check by hand; run_demo_avatar_multi_audio_to_video.py:162 from_pretrained(checkpoint_dir): check by hand; run_demo_avatar_multi_audio_to_video.py:169 from_pretrained(wav2vec_path): check by hand; run_demo_avatar_single_audio_to_video.py:102 from_pretrained(os.path.join(checkpoint_dir, '..', 'LongCat-Video')): check by hand
 
-<!-- vet-row: | [LongCat Video RunPod](https://console.runpod.io/hub/aivideoguy/LongCat-Video-RunPod) | [aivideoguy/longcat-video-runpod](aivideoguy/longcat-video-runpod/VETTED.md) | v1.0.1 (`609f51b`) | broken: the pinned build fails: ERROR: ResolutionImpossible: for help visit <url> | - | - | 2026-12-11 | -->
+<!-- vet-row: | [LongCat Video RunPod](https://console.runpod.io/hub/aivideoguy/LongCat-Video-RunPod) | [aivideoguy/longcat-video-runpod](aivideoguy/longcat-video-runpod/VETTED.md) | v1.0.1 (`609f51b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->

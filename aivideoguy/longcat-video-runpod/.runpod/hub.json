@@ -5,6 +5,7 @@
   "category": "video",
   "iconUrl": "https://raw.githubusercontent.com/yepicaiaaron/LongCat-Video-RunPod/main/assets/longcat-video_logo.svg",
   "config": {
+    "minCudaVersion": "12.8",
     "runtime": "GPU",
     "containerDiskInGb": 50,
     "presets": [
