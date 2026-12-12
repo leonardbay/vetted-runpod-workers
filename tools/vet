@@ -137,6 +137,8 @@ added_files() {
 dockerfile=$(dockerfile_of "$folder")
 [ -f "$dockerfile" ] || die "$folder has no Dockerfile"
 hub=$folder/.runpod/hub.json tests=$folder/.runpod/tests.json
+[ -e "$hub" ] || [ ! -f "$folder/hub.json" ] || hub=$folder/hub.json
+[ -e "$tests" ] || [ ! -f "$folder/tests.json" ] || tests=$folder/tests.json
 notes=()
 [ -z "$tag_unusable" ] || notes+=("lanGPU can't build this release from its tag $tag; this folder is the commit RunPod built, and lanGPU's Hub Get builds it only with this folder set as the listing's source (lanGPU: $(printf %s "$tag_unusable" | public))")
 
@@ -569,7 +571,7 @@ fi
 changed_other=
 if [ -n "$merge" ]; then
   changed_other=$({ git diff --name-only "$merge" -- "$folder"; git ls-files --others --exclude-standard -- "$folder"; } | sed "s#^$folder/##" |
-    grep -vxE 'UPSTREAM|VETTED.md|requirements\.lock(\.in)?|\.dockerignore|\.runpod/(hub|tests)\.json|(\.runpod/)?Dockerfile(\.dockerignore)?' || true)
+    grep -vxE 'UPSTREAM|VETTED.md|requirements\.lock(\.in)?|\.dockerignore|(\.runpod/)?(hub|tests)\.json|(\.runpod/)?Dockerfile(\.dockerignore)?' || true)
 fi
 dockerfile_rel=${dockerfile#"$folder"/}
 if git cat-file -e "$squash:$dockerfile_rel" 2>/dev/null; then
@@ -693,7 +695,7 @@ done
 docker buildx prune --builder "$BUILDER" -f --max-used-space "${VET_BUILD_CACHE_GB:-300}gb" >/dev/null 2>&1 || true
 
 git add -A "$folder" README.md
-for f in UPSTREAM VETTED.md requirements.lock requirements.lock.in .dockerignore .runpod/tests.json; do [ ! -e "$folder/$f" ] || git add -f "$folder/$f"; done
+for f in UPSTREAM VETTED.md requirements.lock requirements.lock.in .dockerignore .runpod/tests.json tests.json; do [ ! -e "$folder/$f" ] || git add -f "$folder/$f"; done
 git commit -q -m "Vet $owner/$repo $tag: $status" && log "committed $(git rev-parse --short HEAD)"
 log "run record: $run_dir/record.md"
 case $status in "local OK, RunPod pending: cap") log "RunPod cap reached: tell the coordinator" ;; esac
