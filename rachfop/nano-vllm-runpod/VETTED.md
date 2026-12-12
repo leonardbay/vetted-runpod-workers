@@ -13,6 +13,8 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 - `builder/requirements.txt`: transformers 4.57.1, the last release before this one, instead of any version from
   4.51.0. Transformers 5 gives `rope_scaling` as a dict, which nano-vLLM's cached `get_rope` can't take (the worker
   stopped at start with "TypeError: unhashable type: 'dict'").
+- `nanovllm/layers/attention.py`: `HAS_TRITON` is a Triton `constexpr`. Triton 3.3, which PyTorch 2.7.1 needs, no longer lets a
+  kernel read a plain global ("Cannot access global variable HAS_TRITON from within @jit'ed function").
 - `nanovllm/config.py` and `nanovllm/model_validator.py`: the model is read at `MODEL_REVISION` when it is set, so a
   model named by `MODEL_NAME` can be pinned; without it, `main` as before.
 - `nanovllm/engine/model_runner.py`: when lanGPU sets `LANGPU_VRAM_MIB` (the endpoint's GPU pool), the KV cache is

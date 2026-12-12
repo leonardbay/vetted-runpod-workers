@@ -8,7 +8,7 @@ try:
     import triton
     import triton.language as tl
 
-    HAS_TRITON = True
+    HAS_TRITON = tl.constexpr(True)
 except ImportError:
     HAS_TRITON = False
 
