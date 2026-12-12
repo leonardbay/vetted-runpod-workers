@@ -4,7 +4,7 @@
       "name": "seedvr2_3b_image_smoke",
       "input": {
         "model": "3b",
-        "image_url": "https://raw.githubusercontent.com/prilojject/runpod-seedvr2-upscale/main/examples/images/tiny_pd.png",
+        "image_url": "https://raw.githubusercontent.com/prilojject/runpod-seedvr2-upscale/79d4f6b905260cb831613416d54570218db08fa2/examples/images/tiny_pd.png",
         "res_h": 512,
         "res_w": 768,
         "seed": 666,

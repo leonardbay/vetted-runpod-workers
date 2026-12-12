@@ -474,11 +474,14 @@ def _get_runner(mod: ModuleType, model: str, sp_size: int):
         if hasattr(runner, "dit"):
             runner.dit.requires_grad_(False).eval()
             props = torch.cuda.get_device_properties(0) if torch.cuda.is_available() else None
+            total = props.total_memory if props is not None else None
+            if total is not None and os.environ.get("LANGPU_VRAM_MIB"):
+                total = min(total, int(os.environ["LANGPU_VRAM_MIB"]) * 1024 ** 2)
             # Official keeps fp32 weights + bf16 autocast. On <=24GB that
             # barely fits next to the VAE; use bf16 weights on those cards.
-            if props is not None and props.total_memory <= 30 * (1024 ** 3):
+            if total is not None and total <= 30 * (1024 ** 3):
                 runner.dit = runner.dit.to(dtype=torch.bfloat16)
-                log.info("cast DiT weights to bfloat16 for %.1f GiB card", props.total_memory / 1024 ** 3)
+                log.info("cast DiT weights to bfloat16 for %.1f GiB card", total / 1024 ** 3)
             runner.dit.to("cpu")
         if hasattr(runner, "vae"):
             runner.vae.requires_grad_(False).eval()
