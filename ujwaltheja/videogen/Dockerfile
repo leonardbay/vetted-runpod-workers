@@ -13,7 +13,7 @@ ENV HF_HOME=/opt/hf \
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade-strategy only-if-needed -r requirements.txt \
-    && python -c "from huggingface_hub import snapshot_download; snapshot_download('Wan-AI/Wan2.2-TI2V-5B-Diffusers')"
+    && python -c "import pathlib; from huggingface_hub import snapshot_download; p = snapshot_download('Wan-AI/Wan2.2-TI2V-5B-Diffusers', revision='b8fff7315c768468a5333511427288870b2e9635'); r = pathlib.Path(p).parents[1] / 'refs'; r.mkdir(exist_ok=True); (r / 'main').write_text('b8fff7315c768468a5333511427288870b2e9635')"
 
 COPY prompt_build.py handler.py ./
 
