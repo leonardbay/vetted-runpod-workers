@@ -23,3 +23,6 @@ checkpoints/
 *.safetensors
 *.bin
 *.tar.gz
+UPSTREAM
+VETTED.md
+!requirements.lock
