@@ -1,0 +1,12 @@
+# Core dependencies from nano-vllm
+transformers>=4.51.0
+xxhash
+
+# Runpod serverless framework
+runpod>=1.7.13
+
+# Additional dependencies for production
+numpy>=1.21.0
+accelerate>=0.20.0
+safetensors>=0.3.0
+huggingface-hub>=0.16.0
