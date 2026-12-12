@@ -30,15 +30,15 @@ Upstream licence: Apache-2.0, kept as brought in (LICENSE); the worker's code st
 | PyTorch | 2.9.1 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (9.0) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1771044562 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/matthewdrulias/sglang-stream:8916498` `sha256:1d1613a25c5eb3cb3247b394beaf645aae460d0b8c7f4038b782bc79bb406aff`: 11.0 GB as zstd layers, 36.5GB unpacked with its layers | tools/vet |
+| image | `vetted/matthewdrulias/sglang-stream:8916498` `sha256:9d88ba4aa27c954a4d7303312fd0056bb395a82a2b4ea50eb2505129f9c2727c`: 11.0 GB as zstd layers, 36.5GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-Endpoint: pool AMPERE_24, 100 GB container disk, workers 0 to 1, idle 5 s, 600 s to start.
+Endpoint: pool AMPERE_24, 100 GB container disk, workers 0 to 1, idle 5 s, 1200 s to start, 1200 s per job.
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| chat_test | TIMED_OUT | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.2 s | 300.3 s | 17.7 GB | execution timeout of 300000 ms |
+| chat_test | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.3 s | 601 s | 18.6 GB | Failed to start SGLang server |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -54,11 +54,11 @@ Each changed file that can hold a comment says so at its top and points here; fo
 - `.runpod/hub.json`
 - `.runpod/tests.json`
 
-Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
 - model downloads without a revision (pin them where the code allows): python/sglang/bench_offline_throughput.py:457 snapshot_download(); python/sglang/bench_serving.py:1001 hf_hub_download(); python/sglang/bench_serving.py:773 snapshot_download(); python/sglang/cli/utils.py:60 hf_hub_download(); python/sglang/cli/utils.py:75 hf_hub_download(); python/sglang/multimodal_gen/runtime/utils/hf_diffusers_utils.py:224 snapshot_download(); python/sglang/multimodal_gen/runtime/utils/hf_diffusers_utils.py:636 snapshot_download(); python/sglang/multimodal_gen/runtime/utils/hf_diffusers_utils.py:490 hf_hub_download()
-- the local run of chat_test ended TIMED_OUT; the worker's log ends: data: {"line":"ERROR: No supported GPU(s) detected to run this container","source":"container","ts":"2026-12-12T01:04:38.572206157Z"} 
+- the local run of chat_test ended FAILED; the worker's log ends: data: {"line":"ERROR: No supported GPU(s) detected to run this container","source":"container","ts":"2026-12-12T01:16:39.642252906Z"} data: {"line":"{\"requestId\": \"b370a1d6-b3ad-4b31-bf1c-e7784f657be8\", \"message\": \"Handler output: {'error': 'Failed to start SGLang server'}\", \"level\": \"DEBUG\"}","source":"container","ts":"2026-12-12T01:26:41.152099025Z"} data: {"line":"{\"requestId\": \"
 
 <!-- vet-row: | [SGLang StreamingLLM](https://console.runpod.io/hub/matthewdrulias/sglang-stream) | [matthewdrulias/sglang-stream](matthewdrulias/sglang-stream/VETTED.md) | v0.1.6 (`8916498`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-11 | -->
