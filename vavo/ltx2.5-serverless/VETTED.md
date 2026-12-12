@@ -1,6 +1,6 @@
 # vavo/LTX2.5-serverless: vetted
 
-Status: not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod pending: one pass at the end)
+Status: not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod not run: RunPod runs ended on 2026-12-12)
 
 RunPod Hub listing LTX 2.5 ComfyUI Worker (`cmsubvu0u000007jv05829v4r`), release v5.8.7 = [26a9e5b](https://github.com/vavo/LTX2.5-serverless/commit/26a9e5b7b88db76d66c0480ce561f7e98d6a1b81) of 2026-08-15T13:24:00Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -33,7 +33,7 @@ needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: too big for the local GPUs, one pass at the end
+not run: too big for the local GPUs; RunPod runs ended on 2026-12-12
 
 ## Files changed from upstream
 
@@ -49,4 +49,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [LTX 2.5 ComfyUI Worker](https://console.runpod.io/hub/vavo/LTX2.5-serverless) | [vavo/ltx2.5-serverless](vavo/ltx2.5-serverless/VETTED.md) | v5.8.7 (`26a9e5b`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod pending: one pass at the end) | - | pending: too big for the local GPUs, one pass at the end | 2026-12-12 | -->
+<!-- vet-row: | [LTX 2.5 ComfyUI Worker](https://console.runpod.io/hub/vavo/LTX2.5-serverless) | [vavo/ltx2.5-serverless](vavo/ltx2.5-serverless/VETTED.md) | v5.8.7 (`26a9e5b`) | not runnable locally: needs 1× 180 GB GPUs (BLACKWELL_180), more than the local GPUs have (built and pinned; RunPod not run: RunPod runs ended on 2026-12-12) | - | not run: too big for the local GPUs; RunPod runs ended on 2026-12-12 | 2026-12-12 | -->
