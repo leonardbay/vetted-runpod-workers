@@ -34,6 +34,7 @@ class SGlangEngine:
         # Dictionary of all possible options and their corresponding env var names
         options = {
             "MODEL_PATH": "--model-path",
+            "MODEL_REVISION": "--revision",
             "TOKENIZER_PATH": "--tokenizer-path",
             "TOKENIZER_MODE": "--tokenizer-mode",
             "LOAD_FORMAT": "--load-format",

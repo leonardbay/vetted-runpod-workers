@@ -3,4 +3,3 @@ pandas
 pyarrow
 runpod~=1.7.0
 pydantic-settings
-vllm==0.8.4

@@ -1,9 +1,5 @@
-FROM lmsysorg/sglang:v0.4.6.post4-cu124
+FROM lmsysorg/sglang:v1.0.0
 
-# Install uv package manager
-RUN curl -Ls https://astral.sh/uv/install.sh | sh \
-    && ln -s /root/.local/bin/uv /usr/local/bin/uv
-ENV PATH="/root/.local/bin:${PATH}"
 
 # Set working directory to the one already used by the base image
 WORKDIR /sgl-workspace
@@ -11,7 +7,7 @@ WORKDIR /sgl-workspace
 # install dependencies
 COPY requirements.txt ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv pip install --system -r requirements.txt
+    uv pip install --python "$(command -v python3)" -r requirements.txt
 
 # copy source files
 COPY handler.py engine.py utils.py download_model.py test_input.json ./
