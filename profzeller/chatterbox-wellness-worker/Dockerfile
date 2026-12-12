@@ -15,6 +15,8 @@ RUN apt-get update && apt-get install -y \
     libsndfile1 \
     && rm -rf /var/lib/apt/lists/*
 
+RUN pip install --no-cache-dir torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+
 WORKDIR /app
 
 # Install Chatterbox TTS without deps to avoid PyTorch version conflicts
@@ -44,7 +46,8 @@ RUN pip install --no-cache-dir runpod
 COPY handler.py /app/handler.py
 
 # Pre-download model during build
-RUN python -c "from chatterbox.tts import ChatterboxTTS; print('Downloading Chatterbox model...'); model = ChatterboxTTS.from_pretrained(device='cpu'); print('Model downloaded successfully')"
+RUN python -c "from huggingface_hub import snapshot_download; snapshot_download('ResembleAI/chatterbox', revision='5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18', local_dir='/models/chatterbox', allow_patterns=['ve.safetensors', 't3_cfg.safetensors', 's3gen.safetensors', 'tokenizer.json', 'conds.pt'])" \
+    && python -c "from chatterbox.tts import ChatterboxTTS; ChatterboxTTS.from_local('/models/chatterbox', 'cpu'); print('Model loaded successfully')"
 
 # Start handler
 CMD ["python", "-u", "/app/handler.py"]

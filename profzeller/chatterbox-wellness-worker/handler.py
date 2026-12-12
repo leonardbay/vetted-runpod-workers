@@ -35,7 +35,7 @@ def load_model():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"[Handler] Using device: {device}")
 
-    tts_model = ChatterboxTTS.from_pretrained(device=device)
+    tts_model = ChatterboxTTS.from_local("/models/chatterbox", device)
 
     print("[Handler] Model loaded successfully")
     return tts_model
