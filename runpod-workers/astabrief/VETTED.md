@@ -16,8 +16,6 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 - On lanGPU, `GPU_MEMORY_UTILIZATION` (a share of the whole card) is rescaled to the endpoint's pool by lanGPU itself
   since 2026-12-11; this folder's own rescaling in `handler.py` was dropped then. Before that, on lanGPU's larger
   cards the release claimed 84.4 GiB of a 96 GB card and 27.5 GiB of a 32 GB card against its 24 GB pool.
-- The worker downloads its model when it starts, so its RunPod run waits until lanGPU allows for that in a first
-  start (its first RunPod try, 2026-12-11, was given up before RunPod started it).
 - On lanGPU, a local run failed once (2026-12-11 18:19 ET) when another vLLM worker was starting on the same card
   at the same time: vLLM's memory profile counts any drop in the card's free memory while it profiles as its own, and
   found "Available KV cache memory: -3.94 GiB". Run with no other worker starting on that card (18:39 ET), it completed
