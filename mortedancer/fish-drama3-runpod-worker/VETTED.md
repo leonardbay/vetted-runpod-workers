@@ -1,6 +1,6 @@
 # mortedancer/fish-drama3-runpod-worker: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: local OK, RunPod pending: cap
 
 RunPod Hub listing Fish Audio Drama 3 TTS (fish-speech api_server) (`cmwzjs5iz000007jy5iw9dy30`), release v0.1.5 = [9b08dd6](https://github.com/mortedancer/fish-drama3-runpod-worker/commit/9b08dd64ac8f585cc0737b9bc41f9942d35ebefd) of 2026-11-30T23:06:21Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -43,7 +43,7 @@ Endpoint: pool ADA_48_PRO, 30 GB container disk, workers 0 to 1, idle 5 s, 3600 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+pending: cap
 
 ## Files changed from upstream
 
@@ -58,4 +58,4 @@ Added by vetted-runpod-workers (MIT): `fish-speech-cu128.lock`, `requirements.lo
 
 None.
 
-<!-- vet-row: | [Fish Audio Drama 3 TTS (fish-speech api_server)](https://console.runpod.io/hub/mortedancer/fish-drama3-runpod-worker) | [mortedancer/fish-drama3-runpod-worker](mortedancer/fish-drama3-runpod-worker/VETTED.md) | v0.1.5 (`9b08dd6`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Fish Audio Drama 3 TTS (fish-speech api_server)](https://console.runpod.io/hub/mortedancer/fish-drama3-runpod-worker) | [mortedancer/fish-drama3-runpod-worker](mortedancer/fish-drama3-runpod-worker/VETTED.md) | v0.1.5 (`9b08dd6`) | local OK, RunPod pending: cap | COMPLETED 2/2 | pending: cap | 2026-12-12 | -->
