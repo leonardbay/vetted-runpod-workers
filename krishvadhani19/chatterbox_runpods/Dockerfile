@@ -1,4 +1,4 @@
-FROM runpod/base:0.6.3-cuda12.1.0  
+FROM runpod/base:0.6.3-cuda12.1.0@sha256:99e41b27f77f0a6d1c0f14553d45f24fb2006dae2eaa7484416924204d2f2b0b  
   
 # Set python3.11 as the default python (matches Chatterbox's tested environment)  
 RUN ln -sf $(which python3.11) /usr/local/bin/python && \  

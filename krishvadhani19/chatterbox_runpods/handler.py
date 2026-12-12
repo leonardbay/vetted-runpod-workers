@@ -6,6 +6,7 @@ import torchaudio as ta
 import base64
 import io
 from chatterbox.tts import ChatterboxTTS
+from huggingface_hub import snapshot_download
 
 if torch.cuda.is_available():
     device = "cuda"
@@ -17,7 +18,14 @@ else:
 print(f"Using device: {device}")
 
 
-model = ChatterboxTTS.from_pretrained(device=device)
+model = ChatterboxTTS.from_local(
+    snapshot_download(
+        "ResembleAI/chatterbox",
+        revision="1b475dffa71fb191cb6d5901215eb6f55635a9b6",
+        allow_patterns=["ve.safetensors", "t3_cfg.safetensors", "s3gen.safetensors", "tokenizer.json", "conds.pt"],
+    ),
+    device=device,
+)
 
 
 def handler(job):
