@@ -1,6 +1,6 @@
 # ViniciosLugli/runpod-serverless: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing llama.cpp inference (`cmpqeplg9000007l2ghdi45wn`), release v0.1.7 = [cb40492](https://github.com/ViniciosLugli/runpod-serverless/commit/cb40492c29ca833cc4c918ed3e5df506669ac137) of 2026-05-29T07:01:07Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -40,7 +40,7 @@ Endpoint: pool AMPERE_16, 32 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -54,4 +54,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - 2 Pythons in the image: /usr/bin/python3.11, /usr/bin/python3.12
 
-<!-- vet-row: | [llama.cpp inference](https://console.runpod.io/hub/ViniciosLugli/runpod-serverless) | [vinicioslugli/runpod-serverless](vinicioslugli/runpod-serverless/VETTED.md) | v0.1.7 (`cb40492`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [llama.cpp inference](https://console.runpod.io/hub/ViniciosLugli/runpod-serverless) | [vinicioslugli/runpod-serverless](vinicioslugli/runpod-serverless/VETTED.md) | v0.1.7 (`cb40492`) | fixed | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->
