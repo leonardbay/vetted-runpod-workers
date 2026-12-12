@@ -6,6 +6,17 @@
                 "action": "health"
             },
             "timeout": 600000
+        },
+        {
+            "name": "text_to_image",
+            "input": {
+                "workflow": "QwenImage21-Turbo-T2I-Wildcards.json",
+                "prompt": "a red apple on a wooden table, soft daylight",
+                "seed": 42,
+                "image_size": "1024x1024",
+                "enhance": false
+            },
+            "timeout": 2700000
         }
     ],
     "config": {

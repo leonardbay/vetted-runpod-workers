@@ -10,7 +10,7 @@
 # Build (from repo root):
 #   docker build -t huchukato/comfyui-runpod-serverless:qwen21 .
 
-FROM huchukato/comfyui-base:cu130
+FROM huchukato/comfyui-base:cu130@sha256:0a1d9ee3c4697af7fa13ca10c9ccbfe332fd58cd473d37187a72b5957224dea8
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Custom nodes — image-edit stack only (no VHS / TensorRT)
@@ -22,19 +22,19 @@ ENV GIT_TERMINAL_PROMPT=0
 RUN echo "nodes bust: ${NODES_BUST}" && dl() { \
     local user="$1" repo="$2" branch="${3:-main}" dir="$4"; \
     echo "Cloning $user/$repo ($branch) -> $dir"; \
-    git clone --depth 1 --branch "$branch" "https://github.com/$user/$repo.git" "/opt/comfyui-baked/custom_nodes/$dir"; \
+    d="/opt/comfyui-baked/custom_nodes/$dir"; git init -q "$d" && git -C "$d" fetch -q --depth 1 "https://github.com/$user/$repo.git" "$branch" && git -C "$d" checkout -q FETCH_HEAD; \
   } && \
     cd /opt/comfyui-baked/custom_nodes && \
-    dl rgthree rgthree-comfy main rgthree-comfy && \
-    dl huchukato ComfyUI-QwenVL-Mod main ComfyUI-QwenVL-Mod && \
-    dl huchukato ComfyUI-TagForge v2.3.0 ComfyUI-TagForge && \
-    dl pixaroma ComfyUI-Pixaroma main ComfyUI-Pixaroma && \
-    dl kijai ComfyUI-KJNodes main ComfyUI-KJNodes && \
-    dl yolain ComfyUI-Easy-Use main ComfyUI-Easy-Use && \
-    dl ltdrdata ComfyUI-Impact-Pack Main ComfyUI-Impact-Pack && \
-    dl ltdrdata ComfyUI-Impact-Subpack main ComfyUI-Impact-Subpack && \
-    dl huchukato ComfyUI-HuggingFace main ComfyUI-HuggingFace && \
-    dl lbouaraba comfyui-krea2edit main comfyui-krea2edit
+    dl rgthree rgthree-comfy bc48c6aaeca87bedbc14245d89f9bc6be37a630e rgthree-comfy && \
+    dl huchukato ComfyUI-QwenVL-Mod c038bcbebf2a9213a57fcff0555c18dca85e7079 ComfyUI-QwenVL-Mod && \
+    dl huchukato ComfyUI-TagForge 3fde4bd32512fc9a0db3f3ef2ec188f5338796bd ComfyUI-TagForge && \
+    dl pixaroma ComfyUI-Pixaroma c1116e86a712ec53ef47a00cb11532b667e53b37 ComfyUI-Pixaroma && \
+    dl kijai ComfyUI-KJNodes 2a64f592a9b27166642527dd42f759bc73431286 ComfyUI-KJNodes && \
+    dl yolain ComfyUI-Easy-Use f141539dfea4e69ac742967d5380cf97d60c007d ComfyUI-Easy-Use && \
+    dl ltdrdata ComfyUI-Impact-Pack 618033852f012a988344275e34322b25541979d0 ComfyUI-Impact-Pack && \
+    dl ltdrdata ComfyUI-Impact-Subpack b4bf952cde06df01eb3deff27d6dc6a9fc9d464a ComfyUI-Impact-Subpack && \
+    dl huchukato ComfyUI-HuggingFace a918e110d6e7fcb2d3d337f80eb563bec72d47c6 ComfyUI-HuggingFace && \
+    dl lbouaraba comfyui-krea2edit 13ef60f20828949becada815d3cbc371eb5ccaab comfyui-krea2edit
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -55,6 +55,7 @@ RUN bash -c 'cd /opt/comfyui-baked/custom_nodes && for node_dir in */; do \
 # extra_model_paths.yaml written by the entrypoint)
 # ──────────────────────────────────────────────────────────────────────────────
 RUN mkdir -p /opt/comfyui-baked/models/{vae,vae_approx,diffusion_models,unet,text_encoders,clip_projections,loras,checkpoints,LLM,clip,clip_vision,ultralytics/bbox,sams}
+RUN mkdir -p /runpod-volume
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -69,6 +70,7 @@ RUN chmod +x /opt/serverless/entrypoint.sh /opt/serverless/populate-volume.sh
 
 ENV COMFYUI_DIR="/workspace/runpod-slim/ComfyUI" \
     WORKFLOWS_DIR="/opt/workflows" \
+    FORGEHUB_BRANCH="1e00a25e218b9ace71b0246895edaabbfe990fb3" \
     JOB_TIMEOUT_S="1800" \
     VENV_SUFFIX="cu130"
 
