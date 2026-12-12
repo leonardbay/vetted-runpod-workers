@@ -1,6 +1,6 @@
 # manyuanrong/comfyui: vetted
 
-Status: broken: the local run of tests.json failed
+Status: local OK, RunPod pending: cap
 
 RunPod Hub listing Kera2 (`cmjldjia3000002l43nwq499e`), release 1.2.4 = [1d98e67](https://github.com/manyuanrong/comfyui/commit/1d98e67afa71426aa37e5b22629dfa4d333a0081) of 2026-07-09T03:05:21Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -36,7 +36,7 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | PyTorch | 2.13.0+cu130 (CUDA 13.0) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 13.0 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.6) and torch's CUDA build (13.0) |
 | build time | SOURCE_DATE_EPOCH 1783566321 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/manyuanrong/comfyui:1d98e67` `sha256:a710d784b9df9f68a070e6ec6fde7e6358a373a486981791afbb94adadfbe2b1`: 5.2 GB as zstd layers, 15.6GB unpacked with its layers | tools/vet |
+| image | `vetted/manyuanrong/comfyui:1d98e67` `sha256:bb52435e19a67d89100bae60b35212e807c2d906f014f2cfa19a20f5e602975e`: 5.3 GB as zstd layers, 15.8GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -44,11 +44,11 @@ Endpoint: pool ADA_24, 50 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| krea2_turbo_basic | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 80.5 s | 6.6 s | 2.2 GB | Job processing failed |
+| krea2_turbo_basic | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 78.9 s | 13.5 s | 19.6 GB | {"images": [{"filename": "Kera2_00001_.png", "type": "base64", "data": "<png 1024x1024, 1202 KB>"}]} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: cap
 
 ## Files changed from upstream
 
@@ -61,6 +61,6 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 ## Open points
 
-- the local run of krea2_turbo_basic ended FAILED; the worker's log ends: data: {"line":"worker-comfyui - Job completed with errors/warnings: ['Workflow execution error: Node Type: CLIPTextEncode, Node ID: 5, Message: Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.\\n']","source":"container","ts":"2026-12-12T09:31:20.163375262Z"} data: {"line":"{\"requestId\": \"66bee866-50cf-42d9-978a-5614a761257f\", \"message\": \"
+None.
 
-<!-- vet-row: | [Kera2](https://console.runpod.io/hub/manyuanrong/comfyui) | [manyuanrong/comfyui](manyuanrong/comfyui/VETTED.md) | 1.2.4 (`1d98e67`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 | -->
+<!-- vet-row: | [Kera2](https://console.runpod.io/hub/manyuanrong/comfyui) | [manyuanrong/comfyui](manyuanrong/comfyui/VETTED.md) | 1.2.4 (`1d98e67`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 | -->
