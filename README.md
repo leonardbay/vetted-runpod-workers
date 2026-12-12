@@ -266,4 +266,5 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [Flux_kontext_Runpod_hub](https://console.runpod.io/hub/wlsdml1114/Flux-tontext_Runpod_hub) | [wlsdml1114/flux-tontext_runpod_hub](wlsdml1114/flux-tontext_runpod_hub/VETTED.md) | flux-kontext_v1.0.4 (`7003306`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [Wan2.2 with LoRA](https://console.runpod.io/hub/wlsdml1114/generate_video) | [wlsdml1114/generate_video](wlsdml1114/generate_video/VETTED.md) | generate_video_ksampler_v1.1 (`a924770`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 |
 | [InfiniteTalk_Runpod_hub](https://console.runpod.io/hub/wlsdml1114/Infinitetalk_Runpod_hub) | [wlsdml1114/infinitetalk_runpod_hub](wlsdml1114/infinitetalk_runpod_hub/VETTED.md) | skyreelsV3_v0.7_blackwell (`a287fc1`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 |
+| [Qwen_image_edit](https://console.runpod.io/hub/wlsdml1114/qwen_image_edit) | [wlsdml1114/qwen_image_edit](wlsdml1114/qwen_image_edit/VETTED.md) | qwen_image_edit_2511_v1.1 (`d1ae8b7`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 |
 <!-- status:end -->
