@@ -1,6 +1,6 @@
 # runpod-workers/astabrief: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing AstaBrief 8B (`cmurfvhfp000002jn0lmw4z14`), release launch-20261007-4 = [f1ed202](https://github.com/runpod-workers/astabrief/commit/f1ed20217039d2d66f3896fb417e795f24ddf16f) of 2026-10-07T14:31:15Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -43,7 +43,11 @@ Endpoint: pool ADA_24, 60 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| smoke_chat | COMPLETED | RunPod ADA_24 | 0 s | 498.6 s |  | [{"created": 1797093314, "ec_transfer_params": null, "id": "chatcmpl-9c0bfc1fe64cdae3", "kv_transfer_params": null, "metrics": null, "model": "allenai/AstaBrief_8B", "object": "chat.completion", "prompt_logprobs": null, "prompt_text": null, "prompt_token_ids": null, "service_tier": null, "system_fingerprint": "vllm-0.29.0-5b1431ff", "choices": [{"finish_reason": "length", "index": 0, "logprobs": null, "routed_experts": null, "stop_reason": null, "token_ids": null, "message": {"annotations": null, "audio": null, "function_call": null, "reasoning": null, "refusal": null, "role": "assistant", "content": "<think>\n\nOkay, the user wants me to reply with just the word \"ready.\" Let me check the  |
 
 ## Files changed from upstream
 
@@ -57,4 +61,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [AstaBrief 8B](https://console.runpod.io/hub/runpod-workers/astabrief) | [runpod-workers/astabrief](runpod-workers/astabrief/VETTED.md) | launch-20261007-4 (`f1ed202`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
