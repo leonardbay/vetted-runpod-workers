@@ -27,6 +27,12 @@ Upstream licence: none (no licence file in the repository); see "Workers without
   - The eleven custom nodes are fetched at their commits of the release time instead of their branch heads.
   - Workflows sync from `huchukato/ForgeHub` at `b366b2389a52` (its `main` at the release) through
     `FORGEHUB_BRANCH`, instead of `main`.
+- The custom nodes' requirements install without the lock's constraints (`env -u PIP_CONSTRAINT`). The lock records
+  the release's final state, in which a later node's `cuda-python` has moved `cuda-bindings` from 13.0.3 to 13.5.1.
+  Under that constraint, the earlier install of ComfyUI-Easy-Use's `accelerate` couldn't keep the base image's torch
+  2.10.0+cu130, which needs `cuda-bindings` 13.0.3, and replaced it with torch 2.15.0 for CUDA 13.2. Without the
+  constraints the steps run as the release runs them: torch stays 2.10.0+cu130 and the later step puts `cuda-bindings`
+  13.5.1 back.
 - The test's one output, `…-audio.webm`, is the video with its audio track muxed in (VP9 768×512, 121 frames, and
   Vorbis audio, read with ffprobe).
 - The worker downloads its models when it starts, so its RunPod run waits until lanGPU allows for that in a first
