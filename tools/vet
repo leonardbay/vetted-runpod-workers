@@ -333,6 +333,8 @@ count=$(jqc -r '.marks.count // .config.gpuCount // 1' < "$run_dir/listing.json"
 excluded=$(jqc -c '.marks.excluded // []' < "$run_dir/listing.json")
 init_s=600
 [ ! -f "$tests" ] || init_s=$(jqc -r '[600, (([.tests[]?.timeout // 0] | max // 0) / 1000 | ceil)] | max' < "$tests")
+job_ms=300000
+[ ! -f "$tests" ] || job_ms=$(jqc -r '[300000, ([.tests[]?.timeout // 0] | max // 0)] | max' < "$tests")
 touch "$run_dir/gpus.tsv"
 
 note_gpus() {
@@ -447,10 +449,10 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
   test_env='{}'
   [ ! -f "$tests" ] || test_env=$(cat "$tests" | jqc -c '[.config.env[]? | select(.value != null and .value != "") | {(.key): (.value | tostring)}] | add // {}')
   jqc -n -c --arg name "$ep_name" --arg image "$pull_ref" --argjson disk "$disk" --argjson env "$env_json" --argjson tenv "$test_env" \
-    --arg pool "$pool" --argjson count "$count" --argjson excl "$excluded" --arg floor "$floor" --argjson init "$init_s" \
+    --arg pool "$pool" --argjson count "$count" --argjson excl "$excluded" --arg floor "$floor" --argjson init "$init_s" --argjson jobms "$job_ms" \
     '{name: $name, image: $image, disk: $disk, env: ($env + $tenv),
       gpu: ({pools: [$pool], count: $count, excludedTypes: $excl} + (if $floor != "" then {minCudaVersion: $floor, allowedCudaVersions: []} else {} end)),
-      workers: {min: 0, max: 1, idleTimeout: 5, initTimeout: $init}}' > "$run_dir/endpoint-body.json"
+      workers: {min: 0, max: 1, idleTimeout: 5, initTimeout: $init}, timeout: $jobms}' > "$run_dir/endpoint-body.json"
   if [ -n "$endpoint_id" ]; then
     api PATCH "/v2/serverless/$endpoint_id" "$run_dir/endpoint-body.json"
   else
@@ -637,7 +639,7 @@ row="| [$title](https://console.runpod.io/hub/$owner/$repo) | [$folder]($folder/
   [ -n "$image_digest" ] && printf '| image | `%s` `%s`: %s GB as zstd layers, %s unpacked with its layers | tools/vet |\n' "$(image_name "$folder"):$short" "$image_digest" "$(awk "BEGIN{printf \"%.1f\", ${image_bytes:-0}/1e9}")" "${image_disk:-?}"
   printf '\n## Local run (lanGPU, policy.cloud never)\n\n'
   if [ ${#local_rows[@]} -gt 0 ]; then
-    printf 'Endpoint: pool %s, %s GB container disk, workers 0 to 1, idle 5 s, %s s to start.\n\n' "$pool" "$disk" "$init_s"
+    printf 'Endpoint: pool %s, %s GB container disk, workers 0 to 1, idle 5 s, %s s to start, %s s per job.\n\n' "$pool" "$disk" "$init_s" "$((job_ms / 1000))"
     printf '| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |\n|---|---|---|---|---|---|---|\n'
     printf '%s\n' "${local_rows[@]}"
   else
