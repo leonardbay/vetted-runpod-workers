@@ -1,0 +1,342 @@
+{
+  "1": {
+    "inputs": {
+      "unet_name": "qwen_image_edit_2511_bf16.safetensors",
+      "weight_dtype": "fp8_e4m3fn"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Cargar Modelo de Difusión"
+    }
+  },
+  "2": {
+    "inputs": {
+      "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+      "strength_model": 1,
+      "model": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "CargadorLoRAModeloSolo"
+    }
+  },
+  "3": {
+    "inputs": {
+      "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+      "type": "qwen_image",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Cargar CLIP"
+    }
+  },
+  "4": {
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Cargar VAE"
+    }
+  },
+  "5": {
+    "inputs": {
+      "image": "hf_20260322_001740_75b1e027-a26d-4665-9890-7e29f4c7be22 (1).jpeg"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "UPLOAD REFERENCE IMAGE"
+    }
+  },
+  "6": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Escalar Imagen a Total de Pixeles"
+    }
+  },
+  "7": {
+    "inputs": {
+      "unet_name": "z_image_turbo_bf16.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "BASE MODEL"
+    }
+  },
+  "8": {
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "lumina2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "CLIP MODEL"
+    }
+  },
+  "9": {
+    "inputs": {
+      "prompt": "",
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "_meta": {
+      "title": "NEGATIVE"
+    }
+  },
+  "10": {
+    "inputs": {
+      "prompt": [
+        "23",
+        0
+      ],
+      "clip": [
+        "3",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ],
+      "image1": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "TextEncodeQwenImageEditPlus",
+    "_meta": {
+      "title": "POSITIVE"
+    }
+  },
+  "11": {
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Cargar VAE"
+    }
+  },
+  "12": {
+    "inputs": {
+      "pixels": [
+        "22",
+        0
+      ],
+      "vae": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAE Codificar"
+    }
+  },
+  "13": {
+    "inputs": {
+      "text": "a photo of a person, high quality, sharp focus, photorealistic",
+      "clip": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Codificar Texto CLIP (Prompt)"
+    }
+  },
+  "14": {
+    "inputs": {
+      "shift": 3,
+      "model": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingAuraFlow",
+    "_meta": {
+      "title": "ModelSamplingAuraFlow"
+    }
+  },
+  "15": {
+    "inputs": {
+      "conditioning": [
+        "13",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Acondicionamiento Cero"
+    }
+  },
+  "16": {
+    "inputs": {
+      "filename_prefix": "loras/ComfyUI",
+      "images": [
+        "19",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Guardar Imagen"
+    }
+  },
+  "17": {
+    "inputs": {
+      "image": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Obtener Tamaño de Imagen"
+    }
+  },
+  "18": {
+    "inputs": {
+      "width": [
+        "17",
+        0
+      ],
+      "height": [
+        "17",
+        1
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Imagen Latente Vacía"
+    }
+  },
+  "19": {
+    "inputs": {
+      "samples": [
+        "20",
+        0
+      ],
+      "vae": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decodificación VAE"
+    }
+  },
+  "20": {
+    "inputs": {
+      "seed": 1471,
+      "steps": 6,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 0.28,
+      "model": [
+        "14",
+        0
+      ],
+      "positive": [
+        "13",
+        0
+      ],
+      "negative": [
+        "15",
+        0
+      ],
+      "latent_image": [
+        "12",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "21": {
+    "inputs": {
+      "seed": 510054257138055,
+      "steps": 6,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "beta",
+      "denoise": 1,
+      "model": [
+        "2",
+        0
+      ],
+      "positive": [
+        "10",
+        0
+      ],
+      "negative": [
+        "9",
+        0
+      ],
+      "latent_image": [
+        "18",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "22": {
+    "inputs": {
+      "samples": [
+        "21",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decodificación VAE"
+    }
+  },
+  "23": {
+    "inputs": {
+      "prepend_text": "",
+      "multiline_text": "1. hyper-realistic extreme close-up portrait of a woman, pure frontal angle, face centered in frame, neutral expression, mouth closed, eyes open looking directly into lens. Studio key light from front-left at 45 degrees, clean catchlights in both eyes. Seamless white background. No clothing visible, frame ends at collarbone. Do not alter facial features, skin tone, eye color, hair color, or hair texture.\n2. hyper-realistic close-up portrait of a woman, pure left side profile, face fully in frame from forehead to chin, ear visible. Soft diffused light from front, no harsh shadows. White background. Frame crops at shoulder. Expression is neutral, mouth closed. Do not alter facial features, skin tone, or hair.\n3. hyper-realistic close-up portrait of a woman, pure right side profile, face fully in frame, ear visible, jaw and chin line clear. Even diffused window light from the front. White background. Frame crops at shoulder. Neutral expression. Do not alter any physical characteristics.\n4. hyper-realistic close-up portrait of a woman, three-quarter left angle, nose breaking the cheek line, both eyes visible. Soft natural light, no fill shadows. White background. Frame crops at upper chest. Neutral expression, relaxed jaw. Preserve all facial features exactly.\n5. hyper-realistic close-up portrait of a woman, three-quarter right angle, nose breaking the cheek line, both eyes visible. Soft natural light with gentle wrap. White background. Frame crops at upper chest. Neutral expression. Do not change any facial features, skin tone, or hair.\n6. hyper-realistic extreme close-up of the face of a woman, frame includes only forehead to chin, slight right angle. Macro-level detail on skin, pores, eyelashes, and brow hairs. Flat soft studio light. White background. Expression is calm and neutral. Preserve all physical features exactly.\n7. hyper-realistic close-up of the eyes, nose bridge, and cheekbones of a woman, from directly in front. Soft directional light from above. White background. Eyes open, gaze into camera, no expression. Do not alter any physical features.\n8. hyper-realistic close-up portrait of a woman, slightly upward facing, chin lifted, looking directly into lens. Soft light from above and front. White background. Frame ends at collarbone. Expression is neutral and composed. Preserve all facial features.\n9. hyper-realistic close-up portrait of a woman, head slightly bowed, looking downward with eyes raised to meet the lens. Soft ambient light from above. White background. Frame ends at upper chest. Expression is neutral. Do not alter any physical features.\n10. hyper-realistic close-up portrait of a woman, head tilted approximately 15 degrees to the right, frontal angle. Soft even light. White background. Frame ends at collarbone. Neutral expression, relaxed mouth. Preserve all facial features exactly.\n11. hyper-realistic close-up portrait of a woman, head tilted approximately 15 degrees to the left, frontal angle. Soft even light. White background. Frame ends at collarbone. Neutral expression. Do not change any physical characteristics.\n12. hyper-realistic close-up portrait of a woman, slight upward Dutch tilt, front-facing, slight smile without teeth. Natural diffused light. White background. Frame crops below clavicle. Preserve all facial features, skin tone, and hair exactly.\n13. hyper-realistic close-up portrait of a woman, frontal angle, genuine open laugh — mouth open, teeth visible, eyes crinkled. Soft natural light. Seamless white background. Frame ends at shoulders. Do not alter facial features, skin tone, or hair.\n14. hyper-realistic close-up portrait of a woman, three-quarter left angle, subtle closed-mouth smile, eyes warm and direct. Soft natural window light. White background. Frame ends at upper chest. Preserve all physical features exactly.\n15. hyper-realistic close-up portrait of a woman, front-facing, serious and focused expression — brows slightly lowered, mouth neutral, jaw slightly set. Hard directional light from left. White background. Do not alter any facial features.\n16. hyper-realistic close-up portrait of a woman, frontal angle, expression of mild surprise — brows raised, eyes widened, mouth slightly open. Soft even light. White background. Preserve all facial features exactly.\n17. hyper-realistic close-up portrait of a woman, slight three-quarter angle, seductive expression — lips slightly parted, eyes half-lidded and direct into camera, soft confidence. Natural diffused light. White background. Do not change any physical features.\n18. hyper-realistic close-up portrait of a woman, frontal angle, playful expression — one brow slightly raised, hint of a smirk, eyes alive and engaged with the camera. Natural even light. White background. Preserve all physical characteristics.\n19. hyper-realistic close-up portrait of a woman, slight downward gaze, contemplative and introspective expression, brows softly relaxed, mouth gently closed. Warm natural light from side. White background. Do not alter any facial features.\n20. hyper-realistic close-up portrait of a woman, direct frontal gaze, cold and composed expression — blank, intense, emotionally controlled. Hard flat studio light. White background. Preserve all facial features, skin, and hair exactly.\n21. hyper-realistic portrait of a woman, low-angle worm's-eye view — camera positioned below chin level looking upward, face and underside of jaw prominent, strong upward perspective. Soft natural light. Seamless white background. Neutral expression. Do not alter any physical features.\n22. hyper-realistic portrait of a woman, high-angle bird's-eye view — camera above head level looking down at face, top of head visible, perspective distortion natural. Soft overhead light. White background. Neutral expression. Preserve all facial features.\n23. hyper-realistic close-up portrait of a woman photographed from behind and to the left, head turned back over the left shoulder so the face is naturally visible in three-quarter angle. Natural rim light from the right. White background. Neutral expression. Do not alter any physical features.\n24. hyper-realistic close-up portrait of a woman, camera positioned far right and facing left — nearly behind the right ear — head turned enough so left eye and nose are visible. Soft natural light. White background. Neutral expression. Preserve all physical characteristics.\n25. hyper-realistic portrait of a woman, over-the-shoulder rear view, head not turned — only the back of the head and hair visible, no face shown. Natural side rim light. White background. Relaxed standing posture. Do not alter any physical features.\n26. hyper-realistic extreme close-up of the lower half of a woman's face only — nose, lips, chin, jaw. Slight angle. Soft directional light. White background. Neutral expression, mouth softly closed. Preserve skin tone and facial features exactly.\n27. hyper-realistic extreme close-up of the upper half of a woman's face only — forehead, brows, eyes. Frontal angle. Soft even light. White background. Neutral expression, eyes open, gaze into camera. Do not alter any physical features.\n28. hyper-realistic close-up portrait of a woman, head in slight backward tilt, neck elongated and exposed, looking upward slightly. Soft natural backlight. White background. Expression is calm and open. Preserve all facial and physical characteristics.\n29. hyper-realistic close-up portrait of a woman at extreme three-quarter angle pushing toward near-profile, only one eye and partial nose visible from front, other eye hidden. Flat soft light. White background. Neutral expression. Do not alter any physical features.\n30. hyper-realistic medium close-up portrait of a woman from directly in front, shoulders and upper chest visible, both eyes level with the lens. Rembrandt light from left creating a small triangle under the right eye. White background. Neutral expression. Preserve all physical characteristics exactly.\n31. hyper-realistic close-up portrait of a woman, frontal angle, neutral expression. Photography taken outdoors in soft overcast natural light — sky acting as a giant softbox, no shadows, even color rendering. Background is blurred open sky and soft foliage, bokeh. Do not alter any facial features, skin tone, or hair.\n32. hyper-realistic close-up portrait of a woman, three-quarter angle, neutral expression. Indoor location, shot near a large window, strong natural window light from left creating soft directional shadows and warm skin tones. Background is a blurred interior — warm neutral tones, bokeh. Preserve all physical characteristics.\n33. hyper-realistic close-up portrait of a woman, frontal angle, neutral expression. Shot in golden hour light from directly to the right — warm orange tones on skin, strong directional sun. Background is blurred warm outdoor scenery. Do not alter any physical features or characteristics.\n34. hyper-realistic close-up portrait of a woman, slight three-quarter angle, neutral expression. Shot under cool blue shade — no direct sun, ambient cool daylight. Skin tones accurate under cool ambient. Background blurred urban shade. Preserve all physical characteristics exactly.\n35. hyper-realistic close-up portrait of a woman, frontal angle, neutral expression. Professional studio three-point lighting — soft key light from front-left, fill light from right, hair light from above-behind. Clean mid-gray seamless background. Do not alter any physical features.\n36. hyper-realistic full-length portrait of a woman, frontal view, natural standing posture, arms relaxed at sides. Soft even natural light. Seamless white background. The woman is wearing a plain white fitted t-shirt and simple blue denim jeans — minimal, generic, non-distinctive clothing. Expression is neutral. Do not alter any facial features, skin tone, or hair.\n37. hyper-realistic full-length portrait of a woman, three-quarter angle, relaxed standing posture. Natural directional light. White background. Plain white fitted t-shirt and simple blue denim jeans. Natural smile. Preserve all physical characteristics exactly.\n38. hyper-realistic full-length portrait of a woman from a pure right-side profile, full body visible from head to feet. Soft natural side light. White background. Plain white t-shirt and simple blue denim jeans. Neutral expression. Do not alter any physical features.\n39. hyper-realistic half-length portrait of a woman (frame crops at waist), frontal angle, arms relaxed. Soft natural light. White background. Plain white t-shirt only visible. Neutral expression. Preserve all physical characteristics.\n40. hyper-realistic half-length portrait of a woman, three-quarter angle, relaxed posture. Natural window light. White background. Plain white fitted t-shirt. Genuine relaxed smile. Do not alter any facial features, skin tone, or hair.",
+      "append_text": "",
+      "start_index": 0,
+      "max_rows": 1000
+    },
+    "class_type": "CR Prompt List",
+    "_meta": {
+      "title": "PROMPT BATCH LIST"
+    }
+  }
+}

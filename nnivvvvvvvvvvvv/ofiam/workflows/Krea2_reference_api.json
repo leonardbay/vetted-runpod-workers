@@ -1,0 +1,356 @@
+{
+  "15": {
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "lora_1": {
+        "on": false,
+        "lora": "realism_engine_krea2_v2 (1).safetensors",
+        "strength": 1
+      },
+      "lora_2": {
+        "on": false,
+        "lora": "ahisa_zimage_lora_v1.safetensors",
+        "strength": 1.05
+      },
+      "lora_3": {
+        "on": false,
+        "lora": "krea2_darkbrush.safetensors",
+        "strength": 1
+      },
+      "lora_4": {
+        "on": false,
+        "lora": "KNPV4.1_pre.safetensors",
+        "strength": 1
+      },
+      "lora_5": {
+        "on": false,
+        "lora": "KNPV4.1_pre.safetensors",
+        "strength": 1
+      },
+      "lora_6": {
+        "on": false,
+        "lora": "krea2filterbypass3.safetensors",
+        "strength": 1
+      },
+      "lora_7": {
+        "on": true,
+        "lora": "realism_engine_krea2_v2 (1).safetensors",
+        "strength": 1
+      },
+      "lora_8": {
+        "on": false,
+        "lora": "Krea2_Penis_Bulge_V1_(Degenerator123).safetensors",
+        "strength": 1
+      },
+      "lora_9": {
+        "on": false,
+        "lora": "lauragalan_krea_lora_v1.safetensors",
+        "strength": 1
+      },
+      "lora_10": {
+        "on": false,
+        "lora": "camila_krea_lora_v1.safetensors",
+        "strength": 0.8999999999999999
+      },
+      "lora_11": {
+        "on": false,
+        "lora": "ludmila_krea_lora_v1 (1).safetensors",
+        "strength": 1
+      },
+      "lora_12": {
+        "on": false,
+        "lora": "aliciawong_krea_lora_v1.safetensors",
+        "strength": 1
+      },
+      "lora_13": {
+        "on": false,
+        "lora": "martavirgin_krea_lora_v1.safetensors",
+        "strength": 1
+      },
+      "lora_14": {
+        "on": false,
+        "lora": "naomilora_krea_lora_v1.safetensors",
+        "strength": 1
+      },
+      "lora_15": {
+        "on": false,
+        "lora": "ahisa_krea_lora_v1.safetensors",
+        "strength": 1
+      },
+      "lora_16": {
+        "on": true,
+        "lora": "rosario_krea_lora_v1.safetensors",
+        "strength": 1
+      },
+      "lora_17": {
+        "on": false,
+        "lora": "natalia_krea_lora_v1.safetensors",
+        "strength": 1
+      },
+      "lora_18": {
+        "on": false,
+        "lora": "martavirgin_krea_lora_v1.safetensors",
+        "strength": 1
+      },
+      "lora_19": {
+        "on": false,
+        "lora": "Krea2_Penis_Bulge_V1_(Degenerator123).safetensors",
+        "strength": 1
+      },
+      "lora_20": {
+        "on": false,
+        "lora": "V1.safetensors",
+        "strength": 1
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "59:66",
+        0
+      ],
+      "clip": [
+        "59:65",
+        0
+      ]
+    },
+    "class_type": "Power Lora Loader (rgthree)",
+    "_meta": {
+      "title": "Power Lora Loader (rgthree)"
+    }
+  },
+  "24": {
+    "inputs": {
+      "rgthree_comparer": {
+        "images": [
+          {
+            "name": "A",
+            "selected": true,
+            "url": "/api/view?filename=rgthree.compare._temp_ooaso_00055_.png&type=temp&subfolder=&rand=0.18277609076320678"
+          },
+          {
+            "name": "B",
+            "selected": true,
+            "url": "/api/view?filename=rgthree.compare._temp_ooaso_00056_.png&type=temp&subfolder=&rand=0.38192444470132736"
+          }
+        ]
+      },
+      "image_a": [
+        "59:62",
+        0
+      ],
+      "image_b": [
+        "59:74",
+        0
+      ]
+    },
+    "class_type": "Image Comparer (rgthree)",
+    "_meta": {
+      "title": "Preview Image (Face Detailer Image vs. RAW Image)"
+    }
+  },
+  "77": {
+    "inputs": {
+      "value_strength": 1,
+      "patch_txtfusion_refiners": false,
+      "block_start": 0,
+      "block_end": 27,
+      "block_stride": 1,
+      "model": [
+        "15",
+        0
+      ],
+      "clip": [
+        "15",
+        1
+      ]
+    },
+    "class_type": "ApplyKrea2NegPiP",
+    "_meta": {
+      "title": "Apply Krea2 NegPiP"
+    }
+  },
+  "81": {
+    "inputs": {
+      "filename_prefix": "2026-08-20/Krea2",
+      "images": [
+        "59:62",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Guardar Imagen"
+    }
+  },
+  "84": {
+    "inputs": {
+      "image": "9 (1).jpg"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Img2Img Source Image"
+    }
+  },
+  "59:65": {
+    "inputs": {
+      "clip_name": "qwen3vl_4b_bf16.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Cargar CLIP"
+    }
+  },
+  "59:67": {
+    "inputs": {
+      "vae_name": "krea2RealVae_v10.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Cargar VAE"
+    }
+  },
+  "59:68": {
+    "inputs": {
+      "width": 1080,
+      "height": 1920,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Imagen Latente Vacía"
+    }
+  },
+  "59:62": {
+    "inputs": {
+      "samples": [
+        "59:69",
+        0
+      ],
+      "vae": [
+        "59:67",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decodificación VAE"
+    }
+  },
+  "59:74": {
+    "inputs": {
+      "samples": [
+        "59:69",
+        0
+      ],
+      "vae": [
+        "59:67",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Decodificación VAE"
+    }
+  },
+  "59:66": {
+    "inputs": {
+      "unet_name": "krea2_turbo_fp8_scaled.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Cargar Modelo de Difusión"
+    }
+  },
+  "59:69": {
+    "inputs": {
+      "seed": 489198188849,
+      "steps": 8,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 0.45,
+      "model": [
+        "77",
+        0
+      ],
+      "positive": [
+        "59:64",
+        0
+      ],
+      "negative": [
+        "59:70",
+        0
+      ],
+      "latent_image": [
+        "59:76",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "59:70": {
+    "inputs": {
+      "text": "Fat, heavy, plus size, overweight, blurry, low resolution, pixelated, low quality, poor quality, JPEG artifacts, noise, grain, compression, chromatic aberration, out of focus, plastic skin, penis, dirt in the image, medium tits, small tits,visible freckles,white spots in the hair,",
+      "clip": [
+        "77",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Negative Prompt"
+    }
+  },
+  "59:64": {
+    "inputs": {
+      "text": "",
+      "clip": [
+        "77",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Positive Prompt"
+    }
+  },
+  "59:75": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "width": 1080,
+      "height": 1920,
+      "crop": "center",
+      "image": [
+        "84",
+        0
+      ]
+    },
+    "class_type": "ImageScale",
+    "_meta": {
+      "title": "Img2Img Resize"
+    }
+  },
+  "59:76": {
+    "inputs": {
+      "pixels": [
+        "59:75",
+        0
+      ],
+      "vae": [
+        "59:67",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Img2Img VAE Encode"
+    }
+  }
+}

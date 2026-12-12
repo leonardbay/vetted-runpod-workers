@@ -1,0 +1,12 @@
+.git
+.env
+*.key
+*.pem
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+models
+loras
+__pycache__
+

@@ -1,0 +1,11 @@
+.env
+*.key
+*.pem
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+models/
+loras/
+__pycache__/
+PUBLICAR_EN_GITHUB.bat
