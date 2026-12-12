@@ -1,6 +1,7 @@
 """Model compatibility checker and validator for nano-vLLM."""
 
 import logging
+import os
 from typing import Dict, List, Optional, Tuple
 from transformers import AutoConfig
 
@@ -54,7 +55,7 @@ def check_model_compatibility(model_name: str) -> Dict[str, any]:
     """
     try:
         # Get model config
-        config = AutoConfig.from_pretrained(model_name, trust_remote_code=True)
+        config = AutoConfig.from_pretrained(model_name, revision=os.getenv("MODEL_REVISION") or None, trust_remote_code=True)
         model_type = getattr(config, "model_type", None)
         
         if model_type is None:

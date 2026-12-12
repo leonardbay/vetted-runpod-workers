@@ -1,0 +1,23 @@
+{
+  "tests": [
+    {
+      "name": "qwen3_1_7b_completion",
+      "input": {
+        "prompt": "The capital of France is",
+        "max_tokens": 32,
+        "temperature": 0.6
+      },
+      "timeout": 900000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "env": [
+      {"key": "MODEL_NAME", "value": "Qwen/Qwen3-1.7B"},
+      {"key": "MODEL_REVISION", "value": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"},
+      {"key": "MAX_MODEL_LEN", "value": "8192"},
+      {"key": "GPU_MEMORY_UTILIZATION", "value": "0.8"}
+    ]
+  }
+}

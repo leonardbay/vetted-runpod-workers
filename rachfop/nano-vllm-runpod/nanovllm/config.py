@@ -41,7 +41,7 @@ class Config:
         if os.path.isdir(model):
             return model
         local_dir_root = os.getenv("MODEL_LOCAL_DIR") or os.getenv("MODEL_CACHE_DIR")
-        snapshot_kwargs = {}
+        snapshot_kwargs = {"revision": os.getenv("MODEL_REVISION") or None}
         if local_dir_root:
             local_dir = os.path.join(local_dir_root, model.replace("/", "_"))
             os.makedirs(local_dir, exist_ok=True)

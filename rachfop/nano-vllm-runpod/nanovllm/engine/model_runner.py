@@ -1,3 +1,4 @@
+import os
 import pickle
 from multiprocessing.shared_memory import SharedMemory
 from multiprocessing.synchronize import Event
@@ -115,6 +116,9 @@ class ModelRunner:
         hf_config = config.hf_config
         free, total = torch.cuda.mem_get_info()
         used = total - free
+        if os.environ.get("LANGPU_VRAM_MIB"):
+            total = min(total, int(os.environ["LANGPU_VRAM_MIB"]) * 1024**2)
+            used = torch.cuda.memory_reserved()
         peak = torch.cuda.memory_stats()["allocated_bytes.all.peak"]
         current = torch.cuda.memory_stats()["allocated_bytes.all.current"]
         num_kv_heads = hf_config.num_key_value_heads // self.world_size
