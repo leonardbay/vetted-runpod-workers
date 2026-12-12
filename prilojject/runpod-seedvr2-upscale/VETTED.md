@@ -1,6 +1,6 @@
 # prilojject/runpod-seedvr2-upscale: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing SeedVR2 Upscale (`cmwt3pcwm000007lfhuqpgv8r`), release v1.0.4 = [79d4f6b](https://github.com/prilojject/runpod-seedvr2-upscale/commit/79d4f6b905260cb831613416d54570218db08fa2) of 2026-11-23T16:58:35Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -37,7 +37,7 @@ Endpoint: pool LANGPU_16, 80 GB container disk, workers 0 to 1, idle 5 s, 1200 s
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: RunPod runs ended on 2026-12-12; the local run passed
 
 ## Files changed from upstream
 
@@ -53,4 +53,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [SeedVR2 Upscale](https://console.runpod.io/hub/prilojject/runpod-seedvr2-upscale) | [prilojject/runpod-seedvr2-upscale](prilojject/runpod-seedvr2-upscale/VETTED.md) | v1.0.4 (`79d4f6b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [SeedVR2 Upscale](https://console.runpod.io/hub/prilojject/runpod-seedvr2-upscale) | [prilojject/runpod-seedvr2-upscale](prilojject/runpod-seedvr2-upscale/VETTED.md) | v1.0.4 (`79d4f6b`) | fixed | COMPLETED 1/1 | not run: RunPod runs ended on 2026-12-12; the local run passed | 2026-12-12 | -->
