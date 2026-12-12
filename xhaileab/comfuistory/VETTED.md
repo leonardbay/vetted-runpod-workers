@@ -1,6 +1,6 @@
 # xHaileab/comfuiStory: vetted
 
-Status: broken: the pinned build fails: ERROR: ResolutionImpossible: for help visit <url>
+Status: broken: the local run of tests.json failed
 
 RunPod Hub listing ComfyUI (Network Volume) (`cmhyix55v000002l7bqi295ll`), release V10 = [64c9967](https://github.com/xHaileab/comfuiStory/commit/64c99670b7d39f10d06f5bb1ed818bcad6d7231c) of 2025-11-14T21:13:24Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -32,12 +32,21 @@ Upstream licence: AGPL-3.0, kept as brought in (LICENSE); the worker's code stay
 |---|---|---|
 | base image | `nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04@sha256:8aef630a54bc5c5146ae5ce68e6af5caa3df0fb690bb91544175c91f307e4356` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
-| Python packages | requirements.lock: 127 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of V10 with only the base image and apt pinned, 2026-12-12 11:52:46 ET |
+| Python packages | requirements.lock: 156 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of V10 with only the base image and apt pinned, 2026-12-12 12:02:33 ET |
+| Python | 3.12.3 (/usr/bin/python3.12) | the image |
+| PyTorch | 2.11.0+cu128 (CUDA 12.8) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.6) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1763154804 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/xhaileab/comfuistory:64c9967` `sha256:e4b204a2b3a40f98021237be15a2bd123c83b236d72802ea68af0372366e8a98`: 17.0 GB as zstd layers, 52.1GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the pinned build fails: ERROR: ResolutionImpossible: for help visit <url>
+Endpoint: pool LANGPU_24, 10 GB container disk, workers 0 to 1, idle 5 s, 900 s to start, 900 s per job.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| minimal_start_test | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1.7 s | 25.8 s |  | ComfyUI server (127.0.0.1:8188) not reachable after multiple retries. |
+| lumina2_txt2img_from_volume | FAILED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 25.6 s | 25.8 s |  | ComfyUI server (127.0.0.1:8188) not reachable after multiple retries. |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -46,12 +55,15 @@ not run: the local run did not complete
 ## Files changed from upstream
 
 - `Dockerfile`
+- `.runpod/hub.json`
 - `.runpod/tests.json`
 
 Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-None.
+- the CUDA floor rises from 12.6, the lowest CUDA version the release allows, to 12.8
+- the local run of minimal_start_test ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"ce822373-f44d-4fe7-8dd6-f0de415ef473\", \"message\": \"run_job return: {'error': 'ComfyUI server (127.0.0.1:8188) not reachable after multiple retries.'}\", \"level\": \"DEBUG\"}","source":"container","ts":"2026-12-12T17:16:15.734710274Z"} data: {"line":"{\"requestId\": \"708158aa-5356-481d-a342-16cdccd31726\", \"message\": \"Handler output: {'error': 'ComfyUI serv
+- the local run of lumina2_txt2img_from_volume ended FAILED; the worker's log ends: data: {"line":"{\"requestId\": \"ce822373-f44d-4fe7-8dd6-f0de415ef473\", \"message\": \"run_job return: {'error': 'ComfyUI server (127.0.0.1:8188) not reachable after multiple retries.'}\", \"level\": \"DEBUG\"}","source":"container","ts":"2026-12-12T17:16:15.734710274Z"} data: {"line":"{\"requestId\": \"708158aa-5356-481d-a342-16cdccd31726\", \"message\": \"Handler output: {'error': 'ComfyUI serv
 
-<!-- vet-row: | [ComfyUI (Network Volume)](https://console.runpod.io/hub/xHaileab/comfuiStory) | [xhaileab/comfuistory](xhaileab/comfuistory/VETTED.md) | V10 (`64c9967`) | broken: the pinned build fails: ERROR: ResolutionImpossible: for help visit <url> | - | - | 2026-12-12 | -->
+<!-- vet-row: | [ComfyUI (Network Volume)](https://console.runpod.io/hub/xHaileab/comfuiStory) | [xhaileab/comfuistory](xhaileab/comfuistory/VETTED.md) | V10 (`64c9967`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 | -->
