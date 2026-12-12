@@ -52,12 +52,12 @@ RUN git clone https://github.com/lllyasviel/FramePack.git ${FRAMEPACK_DIR} \
 RUN python -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
 
-# Official install: torch from https://download.pytorch.org/whl/cu126.
+# Official install: torch from https://download.pytorch.org/whl/cu126; here cu128 for Blackwell (see VETTED.md).
 # The official Windows one-click package is CUDA 12.6 + PyTorch 2.6; pin 2.6.0.
 WORKDIR ${FRAMEPACK_DIR}
 RUN pip install --upgrade pip \
-    && pip install torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 \
-        --index-url https://download.pytorch.org/whl/cu126 \
+    && pip install torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 \
+        --index-url https://download.pytorch.org/whl/cu128 \
     && python -m pip freeze | grep -iE '^(torch|torchvision|torchaudio|triton|nvidia-[a-z0-9-]+)==' > /tmp/constraints.txt \
     && cat /tmp/constraints.txt
 

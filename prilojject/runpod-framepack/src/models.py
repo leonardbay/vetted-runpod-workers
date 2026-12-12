@@ -279,6 +279,26 @@ def _ensure_framepack_on_path() -> str:
     return root
 
 
+def _fit_free_memory_to_pool() -> None:
+    pool_mib = os.environ.get("LANGPU_VRAM_MIB")
+    if not pool_mib:
+        return
+    import torch
+    import diffusers_helper.memory as memory
+
+    card_free_gb = memory.get_cuda_free_memory_gb
+    if getattr(card_free_gb, "pool_mib", None) == pool_mib:
+        return
+    pool_gb = int(pool_mib) / 1024
+
+    def pool_free_gb(device=None):
+        active_gb = torch.cuda.memory_stats(device)["active_bytes.all.current"] / 1024**3
+        return min(card_free_gb(device), max(0.0, pool_gb - active_gb))
+
+    pool_free_gb.pool_mib = pool_mib
+    memory.get_cuda_free_memory_gb = pool_free_gb
+
+
 def load_models(cfg, token: str | None, progress: Progress | None = None) -> LoadedModels:
     """Load models the same way official demo_gradio_f1.py / demo_gradio.py do.
 
@@ -292,6 +312,7 @@ def load_models(cfg, token: str | None, progress: Progress | None = None) -> Loa
 
     _maybe_hf_login(token)
     _ensure_framepack_on_path()
+    _fit_free_memory_to_pool()
     if progress:
         progress({"stage": "loading_models", "variant": cfg.variant})
 
