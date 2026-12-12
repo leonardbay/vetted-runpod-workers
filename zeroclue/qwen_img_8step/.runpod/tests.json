@@ -178,8 +178,6 @@
         "value": "false"
       }
     ],
-    "allowedCudaVersions": [
-      "12.8"
-    ]
+    "minCudaVersion": "12.8"
   }
 }

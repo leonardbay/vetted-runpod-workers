@@ -1,6 +1,6 @@
 # ZeroClue/qwen_img_8step: vetted
 
-Status: broken: the pinned build fails: CalledProcessError: Command '['/comfyui/.venv/bin/python', '-m', 'uv', 'pip', 
+Status: broken: the local run of tests.json failed
 
 RunPod Hub listing Qwen Image 8-Step Generation (`cmijcwp4j000002l7hqfkcek3`), release v1.7.4 = [ce644fc](https://github.com/ZeroClue/qwen_img_8step/commit/ce644fc465938d064a87e2d82663772ff9c994d0) of 2026-04-24T12:33:43Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -29,11 +29,20 @@ Upstream licence: AGPL-3.0, kept as brought in (LICENSE LICENSE_COMPLIANCE.md); 
 | base image | `nvidia/cuda:12.8.0-cudnn-runtime-ubuntu24.04@sha256:c40d1065da90274969f9faa7fe1a7fcd1c374d5783482eec09ee5b516746088f` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
 | Python packages | requirements.lock: 204 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v1.7.4 with only the base image and apt pinned, 2026-12-12 12:57:17 ET |
+| Python | 3.12.3 (/usr/bin/python3.12) | the image |
+| PyTorch | 2.11.0+cu128 (CUDA 12.8) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.8) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1777034023 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/zeroclue/qwen_img_8step:ce644fc` `sha256:caa531221554c06615a716cf7ca1c9e3ceb58e495c4c6f20c6bb095384cd5632`: 18.2 GB as zstd layers, 56.2GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the pinned build fails: CalledProcessError: Command '['/comfyui/.venv/bin/python', '-m', 'uv', 'pip', 
+Endpoint: pool AMPERE_24, 50 GB container disk, workers 0 to 1, idle 5 s, 1800 s to start, 1800 s per job.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| health_check | COMPLETED | NVIDIA GeForce RTX 5090 | 266.1 s | 3 s |  | {"status": "healthy"} |
+| generate_image_8_steps | FAILED | NVIDIA GeForce RTX 5090 | 267.9 s | 15.5 s | 27.1 GB | out of GPU memory: the worker used 27.1 GiB, more than the 24 GB of its endpoint's gpu pool AMPERE_24, while other work needed the GPU |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -44,6 +53,7 @@ not run: the local run did not complete
 - `Dockerfile`
 - `.dockerignore`
 - `.runpod/Dockerfile`
+- `.runpod/hub.json`
 - `.runpod/tests.json`
 - `src/check-models-parallel.sh`
 - `src/check-models.sh`
@@ -53,6 +63,7 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 ## Open points
 
-None.
+- model downloads without a revision (pin them where the code allows): src/check-models.sh:3 hf download; src/check-models.sh:99 hf download; src/start.sh:16 hf download
+- the local run of generate_image_8_steps ended FAILED; the worker's log ends: 
 
-<!-- vet-row: | [Qwen Image 8-Step Generation](https://console.runpod.io/hub/ZeroClue/qwen_img_8step) | [zeroclue/qwen_img_8step](zeroclue/qwen_img_8step/VETTED.md) | v1.7.4 (`ce644fc`) | broken: the pinned build fails: CalledProcessError: Command '['/comfyui/.venv/bin/python', '-m', 'uv', 'pip',  | - | - | 2026-12-12 | -->
+<!-- vet-row: | [Qwen Image 8-Step Generation](https://console.runpod.io/hub/ZeroClue/qwen_img_8step) | [zeroclue/qwen_img_8step](zeroclue/qwen_img_8step/VETTED.md) | v1.7.4 (`ce644fc`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 | -->
