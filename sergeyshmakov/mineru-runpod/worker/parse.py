@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 # MinerU's heavy imports run lazily inside _run_mineru so the handler module
@@ -54,9 +55,14 @@ async def run_mineru(
     # so MinerU's own default governs otherwise. Passing it unconditionally
     # would override that default and would be meaningless on non-hybrid
     # backends — the schema already rejects that combination upstream.
-    extra: dict[str, str] = {}
+    extra: dict[str, object] = {}
     if effort is not None:
         extra["effort"] = effort
+    pool_mib = os.environ.get("LANGPU_VRAM_MIB")
+    if pool_mib:
+        import torch  # noqa: PLC0415
+        card_mib = torch.cuda.get_device_properties(0).total_memory / 2**20
+        extra["gpu_memory_utilization"] = round(0.5 * int(pool_mib) / card_mib, 4)
 
     # MinerU 3.1.x adds f_dump_model_output / f_dump_orig_pdf with default True
     # — both write extra artefacts (raw model output JSON, copy of input PDF)
