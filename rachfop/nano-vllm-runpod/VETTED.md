@@ -1,6 +1,6 @@
 # rachfop/nano-vllm-runpod: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing nano-vLLM Runpod Edition (`cmhy06ie9000002l52b0hcv0l`), release v0.4.15 = [309bd8f](https://github.com/rachfop/nano-vllm-runpod/commit/309bd8f6cb46692cb1289d34c20297d9f8ef79d7) of 2025-11-14T21:36:54Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -35,7 +35,7 @@ Upstream licence: MIT, kept as brought in (LICENSE); the worker's code stays und
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.1) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1763156214 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/rachfop/nano-vllm-runpod:309bd8f` `sha256:29c241e4162f578b4f0eeceb9cc8e33514d390c71e367fd499439ad3bded02d3`: 6.8 GB as zstd layers, 22.1GB unpacked with its layers | tools/vet |
+| image | `vetted/rachfop/nano-vllm-runpod:309bd8f` `sha256:e49fb4d952fef715eb8dea2624e79b617cfc2df21e1f213f5f02407643cabc88`: 6.8 GB as zstd layers, 22.1GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -43,11 +43,15 @@ Endpoint: pool ADA_24, 50 GB container disk, workers 0 to 1, idle 5 s, 900 s to 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| qwen3_1_7b_completion | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 37.6 s | 3.3 s | 4.9 GB | [{"finish_reason": "stop", "model": "Qwen/Qwen3-1.7B", "text": "{'text': ': I need to find the number of ways to arrange the letters of the word \"MATHS\" so that the letters M and S are not adjacent to', 'token_ids': [25, 358, 1184, 311, 1477, 279, 1372, 315, 5510,… (322 chars)"}] |
+| qwen3_1_7b_completion | COMPLETED | NVIDIA GeForce RTX 5090 | 68.1 s | 1.5 s | 14.4 GB | [{"finish_reason": "stop", "model": "Qwen/Qwen3-1.7B", "text": "{'text': 'yzar (Pemphigus) is a drug that is used to treat pemphigus vulgaris. It is a monoclonal antibody that', 'token_ids': [18348, 277, 320, 47, 336, 759, 343, 355, 8, 374, 264, 5506, 429, 374, 14… (300 chars)"}] |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| qwen3_1_7b_completion | COMPLETED | RunPod ADA_24 | 0 s | 205 s |  | [{"finish_reason": "stop", "model": "Qwen/Qwen3-1.7B", "text": "{'text': \": the number of times the algorithm runs in the loop, and the sum of the loop's elements, which is the same as the number of times the algorithm\", 'token_ids': [25, 279, 1372, 315, 3039, 279… (342 chars)"}] |
 
 ## Files changed from upstream
 
@@ -67,4 +71,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 - model downloads without a revision (pin them where the code allows): nanovllm/config.py:29 from_pretrained(self.model_path): check by hand; nanovllm/engine/llm_engine.py:32 from_pretrained(config.tokenizer_source): check by hand
 
-<!-- vet-row: | [nano-vLLM Runpod Edition](https://console.runpod.io/hub/rachfop/nano-vllm-runpod) | [rachfop/nano-vllm-runpod](rachfop/nano-vllm-runpod/VETTED.md) | v0.4.15 (`309bd8f`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [nano-vLLM Runpod Edition](https://console.runpod.io/hub/rachfop/nano-vllm-runpod) | [rachfop/nano-vllm-runpod](rachfop/nano-vllm-runpod/VETTED.md) | v0.4.15 (`309bd8f`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
