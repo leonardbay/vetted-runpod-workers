@@ -1,6 +1,6 @@
 # runpod-workers/worker-holo4: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing Holo4-35B-A3B (`cmup4sf1t000002jm34lc20mw`), release launch-20261009 = [f489ba7](https://github.com/runpod-workers/worker-holo4/commit/f489ba7a0997e8a59d80c96f7d8af1acaa275f0b) of 2026-10-09T20:19:53Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -37,7 +37,11 @@ Endpoint: pool ADA_48_PRO, 101 GB container disk, workers 0 to 1, idle 5 s, 600 
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| smoke_chat | COMPLETED | RunPod ADA_48_PRO | 0 s | 368.9 s |  | [{"created": 1797093757, "ec_transfer_params": null, "id": "chatcmpl-8a7cb43ca7ec4932", "kv_transfer_params": null, "metrics": null, "model": "Hcompany/Holo4-35B-A3B", "object": "chat.completion", "prompt_logprobs": null, "prompt_text": null, "prompt_token_ids": null, "service_tier": null, "system_fingerprint": "vllm-0.29.0-15bf6c9d", "choices": [{"finish_reason": "length", "index": 0, "logprobs": null, "routed_experts": null, "stop_reason": null, "token_ids": null, "message": {"annotations": null, "audio": null, "function_call": null, "reasoning": null, "refusal": null, "role": "assistant", "content": "Here's a thinking process:\n\n1.  **Analyze User Input:** The user explicitly instructs:  |
 
 ## Files changed from upstream
 
@@ -51,4 +55,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [Holo4-35B-A3B](https://console.runpod.io/hub/runpod-workers/worker-holo4) | [runpod-workers/worker-holo4](runpod-workers/worker-holo4/VETTED.md) | launch-20261009 (`f489ba7`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
