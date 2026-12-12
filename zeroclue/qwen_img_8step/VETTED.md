@@ -13,9 +13,9 @@ Upstream licence: AGPL-3.0, kept as brought in (LICENSE LICENSE_COMPLIANCE.md); 
 - `src/check-models.sh` (and `src/check-models-parallel.sh`): the Qwen-Image files and the Lightning LoRA are downloaded
   at fixed revisions of `Comfy-Org/Qwen-Image_ComfyUI` and `lightx2v/Qwen-Image-Lightning` instead of `main`.
 - `src/start.sh`: when lanGPU sets `LANGPU_VRAM_MIB` (the endpoint's GPU pool), ComfyUI starts with `--reserve-vram`
-  for the rest of the card plus 3 GB, so it offloads as on a card the size of the pool (with the reserve alone, its
-  dynamic VRAM loading went to 27.1 GiB on a 24 GB pool). Without `LANGPU_VRAM_MIB`, as on RunPod,
-  nothing changes.
+  for the rest of the card plus 3 GB. Its dynamic VRAM loading doesn't keep to that reserve: on a 24 GB pool on a 32 GB
+  RTX 5090 the test went to 27.1 GiB with the plain reserve, and stopped when other work needed the GPU; with the
+  extra 3 GB it went to 29.9 GiB and completed. Without `LANGPU_VRAM_MIB`, as on RunPod, nothing changes.
 - `.runpod/tests.json`: the release's only test is a health check. The repository's own `test_input.json` (an 8-step
   Qwen-Image workflow at 1328×1328, the same as the author's `tests_.json`) is added as a real test.
 - `Dockerfile` and `.runpod/Dockerfile`: `comfy install` runs without the lock as constraint. It resolves ComfyUI's
