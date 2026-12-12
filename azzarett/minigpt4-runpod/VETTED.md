@@ -1,6 +1,6 @@
 # azzarett/MiniGPT4-RunPod: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: local OK, RunPod pending: cap
 
 RunPod Hub listing MiniGPT4 RunPod (`cmj70bbzf000002kzhhip3nvh`), release v2.0.1 = [b5055ac](https://github.com/azzarett/MiniGPT4-RunPod/commit/b5055ac11476e047fc59cd73b7dd18897f0251be) of 2025-12-17T11:09:36Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -54,7 +54,7 @@ Endpoint: pool ADA_24, 100 GB container disk, workers 0 to 1, idle 5 s.
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start. No endpoint or twin is kept (RunPod's worker quota, 2026-12-11); Make available and the RunPod run come in one pass at the end.
+pending: cap
 
 ## Files changed from upstream
 
@@ -69,4 +69,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [MiniGPT4 RunPod](https://console.runpod.io/hub/azzarett/MiniGPT4-RunPod) | [azzarett/minigpt4-runpod](azzarett/minigpt4-runpod/VETTED.md) | v2.0.1 (`b5055ac`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [MiniGPT4 RunPod](https://console.runpod.io/hub/azzarett/MiniGPT4-RunPod) | [azzarett/minigpt4-runpod](azzarett/minigpt4-runpod/VETTED.md) | v2.0.1 (`b5055ac`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 | -->
