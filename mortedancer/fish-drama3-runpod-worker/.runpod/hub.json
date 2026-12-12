@@ -9,12 +9,7 @@
     "containerDiskInGb": 30,
     "gpuCount": 1,
     "gpuIds": "ADA_48_PRO,-NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
-    "allowedCudaVersions": [
-      "13.2",
-      "13.1",
-      "13.0",
-      "12.9"
-    ],
+    "minCudaVersion": "12.9",
     "presets": [
       {
         "name": "Network volume (default)",
