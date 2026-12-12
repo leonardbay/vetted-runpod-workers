@@ -1,6 +1,6 @@
 # wlsdml1114/Flux-krea_Runpod_hub: vetted
 
-Status: local OK, RunPod pending: waiting for lanGPU to count RunPod's image pull in a first start (X40)
+Status: fixed
 
 RunPod Hub listing Flux Krea, Z-image (`cmfbnfmwv000002kz9j5r5w8d`), release zimage_v0.3 = [5e0066c](https://github.com/wlsdml1114/Flux-krea_Runpod_hub/commit/5e0066c5b3c8c2c27da530ebf70933a9651f01df) of 2026-02-16T20:11:00Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -28,7 +28,7 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | PyTorch | 2.7.0+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.8) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1771272660 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/wlsdml1114/flux-krea_runpod_hub:5e0066c` `sha256:124e729588be1d9207598972d91cc622f0eaca9337de6f6e9d53b271ec94a325`: 37.9 GB as zstd layers, 82.8GB unpacked with its layers | tools/vet |
+| image | `vetted/wlsdml1114/flux-krea_runpod_hub:5e0066c` `sha256:24e0d7d9ae01f617c70d907d8bddba0be17b3959783c2ccb99054a5e19c56964`: 37.9 GB as zstd layers, 82.8GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -36,11 +36,15 @@ Endpoint: pool ADA_24, 30 GB container disk, workers 0 to 1, idle 5 s, 600 s to 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| z_image_text_to_image | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 11.1 s | 5.9 s | 19.9 GB | {"image": "<png 512x512, 442 KB>"} |
+| z_image_text_to_image | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 11.3 s | 7 s | 20.6 GB | {"image": "<png 512x512, 442 KB>"} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: waiting for lanGPU to count RunPod's image pull in a first start (X40)
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| z_image_text_to_image | COMPLETED | RunPod ADA_24 | 0 s | 319.6 s |  | {"image": "<png 512x512, 437 KB>"} |
 
 ## Files changed from upstream
 
@@ -53,4 +57,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [Flux Krea, Z-image](https://console.runpod.io/hub/wlsdml1114/Flux-krea_Runpod_hub) | [wlsdml1114/flux-krea_runpod_hub](wlsdml1114/flux-krea_runpod_hub/VETTED.md) | zimage_v0.3 (`5e0066c`) | local OK, RunPod pending: waiting for lanGPU to count RunPod's image pull in a first start (X40) | COMPLETED 1/1 | pending: waiting for lanGPU to count RunPod's image pull in a first start (X40) | 2026-12-12 | -->
+<!-- vet-row: | [Flux Krea, Z-image](https://console.runpod.io/hub/wlsdml1114/Flux-krea_Runpod_hub) | [wlsdml1114/flux-krea_runpod_hub](wlsdml1114/flux-krea_runpod_hub/VETTED.md) | zimage_v0.3 (`5e0066c`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
