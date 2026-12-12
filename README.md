@@ -209,6 +209,7 @@ repository.
 - [runpod-workers/worker-vllm-omni](https://github.com/runpod-workers/worker-vllm-omni) (`runpod-workers/worker-vllm-omni`)
 - [samirmirani/flux-schnell-runpod](https://github.com/samirmirani/flux-schnell-runpod) (`samirmirani/flux-schnell-runpod`)
 - [Sharkoon1/code-complexity-llm-performance](https://github.com/Sharkoon1/code-complexity-llm-performance) (`sharkoon1/code-complexity-llm-performance`)
+- [SvenBrnn/runpod-worker-ollama](https://github.com/SvenBrnn/runpod-worker-ollama) (`svenbrnn/runpod-worker-ollama`)
 <!-- nolicense:end -->
 
 ## Workers not included
@@ -328,5 +329,6 @@ have fixed the problem, please open an issue on this repository: we'd be happy t
 | [vLLM](https://console.runpod.io/hub/runpod-workers/worker-vllm) | [runpod-workers/worker-vllm](runpod-workers/worker-vllm/VETTED.md) | v2.32.2 (`61e9ee7`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 |
 | [Juno: A vLLM Handler](https://console.runpod.io/hub/sayhijuno/juno-handler) | [sayhijuno/juno-handler](sayhijuno/juno-handler/VETTED.md) | 1.0.0 (`b1b2eee`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 | [LM-CC](https://console.runpod.io/hub/Sharkoon1/code-complexity-llm-performance) | [sharkoon1/code-complexity-llm-performance](sharkoon1/code-complexity-llm-performance/VETTED.md) | v0.1.20 (`e957f39`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
+| [OmniParser](https://console.runpod.io/hub/stoefln/OmniParser) | [stoefln/omniparser](stoefln/omniparser/VETTED.md) | runpod-v0.1.3 (`90a72ed`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 |
 | [llama.cpp inference](https://console.runpod.io/hub/sullivanmatt/inference-worker) | [sullivanmatt/inference-worker](sullivanmatt/inference-worker/VETTED.md) | server-cuda12-b8967 (`0fc5b3b`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 |
 <!-- status:end -->
