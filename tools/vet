@@ -15,6 +15,7 @@ editing the folder: it continues from what is already there.
   --runpod-only          the RunPod step of a "local OK, RunPod pending" folder, from its registry tag: no build, no
                          local run; VETTED.md keeps its pins and local results
   --local-pending WHY    build and pin, but leave the local run and the RunPod step for later; the registry tag stays
+  --runpod-not-run WHY   leave out the RunPod step for good: RunPod "not run: WHY"; the registry tag goes
   --freeze-from IMAGE    lock the Python versions this image holds, instead of a probe build of the release
   --apt-snapshot TS      the moment apt reads its snapshot archive at (YYYYMMDDTHHMMSSZ); default: VET_APT_SNAPSHOT,
                          else --freeze-from's build time, else now
@@ -30,12 +31,13 @@ EOF
 
 [ $# -ge 1 ] || usage
 listing=$1; shift
-no_runpod= runpod_pending= not_included= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only= runpod_only= local_pending=
+no_runpod= runpod_pending= not_included= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only= runpod_only= local_pending= runpod_not_run=
 while [ $# -gt 0 ]; do
   case $1 in
     --no-runpod) no_runpod=1 ;;
     --runpod-only) runpod_only=1 ;;
     --local-pending) local_pending=$2; shift ;;
+    --runpod-not-run) runpod_not_run=$2; shift ;;
     --runpod-pending) runpod_pending=$2; shift ;;
     --pins-only) pins_only=1 ;;
     --freeze-from) freeze_from=$2; shift ;;
@@ -84,32 +86,41 @@ private() {
 }
 
 capped_marker=$VET_STATE/runpod-capped
-twin_lock=$VET_STATE/twin-lock
-twin_queue=$VET_STATE/twin-queue
-take_twin_lock() {
-  local oldest t said=
-  mkdir -p "$twin_queue"
-  twin_ticket=$twin_queue/$(date +%s%N).$$
-  : > "$twin_ticket"
-  trap 'rm -f "$twin_ticket" "$API_BODY" "$VET_STATE/active/$$"' EXIT
+declare -A lock_ticket=() lock_held=()
+release_locks() {
+  local n
+  for n in "${!lock_ticket[@]}"; do
+    [ -z "${lock_held[$n]:-}" ] || rmdir "$VET_STATE/$n-lock" 2>/dev/null || true
+    rm -f "${lock_ticket[$n]}"
+  done
+  rm -f "$API_BODY" "$VET_STATE/active/$$"
+}
+take_lock() {
+  local name=$1 queue=$VET_STATE/$1-queue oldest t said= ticket
+  mkdir -p "$queue"
+  ticket=$queue/$(date +%s%N).$$
+  : > "$ticket"
+  lock_ticket[$name]=$ticket
+  trap release_locks EXIT
   trap 'exit 143' TERM INT
   while :; do
     oldest=
-    for t in $(ls "$twin_queue" | sort); do
+    for t in $(ls "$queue" | sort); do
       if kill -0 "${t##*.}" 2>/dev/null; then oldest=$t; break; fi
-      rm -f "$twin_queue/$t"
+      rm -f "$queue/$t"
     done
-    [ "$oldest" = "${twin_ticket##*/}" ] && mkdir "$twin_lock" 2>/dev/null && break
-    [ -n "$said" ] || log "waiting for the twin lock, any agent's RunPod step goes first in queue order ($(ls "$twin_queue" | wc -l) queued in $twin_queue)"
+    [ "$oldest" = "${ticket##*/}" ] && mkdir "$VET_STATE/$name-lock" 2>/dev/null && break
+    [ -n "$said" ] || log "waiting for the $name lock, any agent's turn comes in queue order ($(ls "$queue" | wc -l) queued in $queue)"
     said=1
     sleep 10
   done
-  trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$twin_ticket" "$API_BODY" "$VET_STATE/active/$$"' EXIT
+  lock_held[$name]=1
 }
-release_twin_lock() {
-  rmdir "$twin_lock" 2>/dev/null || true
-  rm -f "$twin_ticket"
-  trap 'rm -f "$API_BODY" "$VET_STATE/active/$$"' EXIT
+release_lock() {
+  local name=$1
+  [ -z "${lock_held[$name]:-}" ] || rmdir "$VET_STATE/$name-lock" 2>/dev/null || true
+  rm -f "${lock_ticket[$name]:-}"
+  unset "lock_held[$name]" "lock_ticket[$name]"
 }
 stop() { [ "$stop_after" = "$1" ] && { log "stopping after $1 as asked"; exit 0; } || true; }
 
@@ -552,7 +563,7 @@ if [ -z "$build_failed" ] && [ -z "$not_local" ]; then
   [ ! -f "$tests" ] || test_env=$(cat "$tests" | jqc -c '[.config.env[]? | select(.value != null and .value != "") | {(.key): (.value | tostring)}] | add // {}')
   jqc -n -c --arg name "$ep_name" --arg image "$pull_ref" --argjson disk "$disk" --argjson env "$env_json" --argjson tenv "$test_env" \
     --arg pool "$pool" --argjson count "$count" --argjson excl "$excluded" --arg floor "$floor" --argjson init "$init_s" --argjson jobms "$job_ms" \
-    '{name: $name, image: $image, disk: $disk, env: ($env + $tenv),
+    '{name: $name, image: $image, disk: $disk, env: ($env + $tenv + {RUNPOD_MIN_DISK_PERCENT: "1"}),
       gpu: ({pools: [$pool], count: $count, excludedTypes: $excl} + (if $floor != "" then {minCudaVersion: $floor, allowedCudaVersions: []} else {} end)),
       workers: {min: 0, max: 1, idleTimeout: 5, initTimeout: $init}, timeout: $jobms}' > "$run_dir/endpoint-body.json"
   if [ -n "$endpoint_id" ]; then
@@ -608,6 +619,8 @@ runpod_state= runpod_detail= runpod_rows=() runpod_pool=$pool
 if [ -n "$local_ok" ]; then
   if [ -n "$no_runpod" ]; then
     runpod_state="skipped (--no-runpod)"
+  elif [ -n "$runpod_not_run" ]; then
+    runpod_state="not run: $runpod_not_run"
   elif [ -n "$runpod_pending" ]; then
     runpod_state="pending: $runpod_pending"
   elif [ -f "$capped_marker" ]; then
@@ -615,6 +628,7 @@ if [ -n "$local_ok" ]; then
   else
     deadline=$(( $(date +%s) + ${VET_PREPARE_DEADLINE_MIN:-300} * 60 ))
     while :; do
+      take_lock push
       api POST "/v2/serverless/$endpoint_id/runpod/prepare"
       cp "$API_BODY" "$run_dir/prepare-start.json"
       prepare_code=$API_CODE st=
@@ -632,6 +646,7 @@ if [ -n "$local_ok" ]; then
       else
         quota=$(grep -i 'workers quota' "$API_BODY" || true)
       fi
+      release_lock push
       [ -n "$quota" ] && [ "$(date +%s)" -lt "$deadline" ] || break
       log "RunPod's workers quota is full; Make available again in 5 min"
       sleep 300
@@ -641,9 +656,9 @@ if [ -n "$local_ok" ]; then
         twin_pool=$(jqc -r '.task.steps[]? | select(.id == "twin") | .detail // ""' < "$run_dir/prepare-final.json" | sed -n 's/.* on \([A-Z0-9_]*\)$/\1/p')
         runpod_pool=${twin_pool:-$pool}
         printf '\n### RunPod\n\n| Test | Job | Worker | Pool | Status | Delay | Execution | Cost |\n|---|---|---|---|---|---|---|---|\n' >> "$run_dir/record-rows.md"
-        take_twin_lock
+        take_lock twin
         run_tests force runpod
-        release_twin_lock
+        release_lock twin
         all=1 capped= cost_files=()
         for i in "${!JOB_IDS[@]}"; do
           f=$run_dir/job-${JOB_IDS[$i]}.json
@@ -723,6 +738,7 @@ log "status: $status"
   printf '# %s, %s\n\n' "$folder" "$(et)"
   printf -- '- listing `%s`, %s = `%s`\n- status: %s\n' "$listing" "$tag" "$commit" "$status"
   printf -- '- endpoint `%s` (`%s`), image `%s` `%s`\n' "$ep_name" "${endpoint_id:--}" "$pull_ref" "${image_digest:--}"
+  [ -z "$endpoint_id" ] || printf -- '- endpoint env `RUNPOD_MIN_DISK_PERCENT=1` (lanGPU endpoint only, not in the folder): the SDK'"'"'s disk check reads the free space of the shared Data disk, which other builds shrink mid-run\n'
   printf -- '- RunPod: %s%s\n' "${runpod_state:--}" "${runpod_detail:+; $runpod_detail}"
   [ ! -f "$run_dir/prepare-final.json" ] || jqc -r '.task | "- Make available \(.state): " + ([.steps[]? | "\(.id) \(.state)\(if .detail then " (\(.detail))" else "" end)"] | join("; "))' < "$run_dir/prepare-final.json"
   cat "$run_dir/record-rows.md" 2>/dev/null || true

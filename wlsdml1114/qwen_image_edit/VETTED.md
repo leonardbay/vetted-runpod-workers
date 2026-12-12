@@ -1,6 +1,6 @@
 # wlsdml1114/qwen_image_edit: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing Qwen_image_edit (`cmhb1n180000002jm8vhndmph`), release qwen_image_edit_2511_v1.1 = [d1ae8b7](https://github.com/wlsdml1114/qwen_image_edit/commit/d1ae8b705c71963d5effc95bf961c52a41c56e4e) of 2026-01-28T10:07:01Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -42,7 +42,11 @@ Endpoint: pool ADA_24, 180 GB container disk, workers 0 to 1, idle 5 s, 900 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| edit_example_image | COMPLETED | RunPod ADA_24 | 0 s | 64.8 s |  | {"image": "<png 1400x744, 1186 KB>"} |
 
 ## Files changed from upstream
 
@@ -55,4 +59,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [Qwen_image_edit](https://console.runpod.io/hub/wlsdml1114/qwen_image_edit) | [wlsdml1114/qwen_image_edit](wlsdml1114/qwen_image_edit/VETTED.md) | qwen_image_edit_2511_v1.1 (`d1ae8b7`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [Qwen_image_edit](https://console.runpod.io/hub/wlsdml1114/qwen_image_edit) | [wlsdml1114/qwen_image_edit](wlsdml1114/qwen_image_edit/VETTED.md) | qwen_image_edit_2511_v1.1 (`d1ae8b7`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->

@@ -1,6 +1,12 @@
 # Use specific version of nvidia cuda image
-FROM wlsdml1114/engui_genai-base_ada_flash:1.1 as runtime
+FROM wlsdml1114/engui_genai-base_ada_flash:1.1@sha256:9b159c024cfaf1c1ed1935b31ced0500ca2ee6345de6c206ef17a7b73365c2a0 as runtime
 
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /usr/bin/python ] || { echo "vetted: /usr/bin/python is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /usr/bin/python -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /usr/bin/python -m pip install --no-cache-dir --no-deps --require-hashes -r /vetted/requirements.lock; \
+    else uv pip install --python /usr/bin/python --break-system-packages --no-deps --require-hashes --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
 RUN pip install -U "huggingface_hub[hf_transfer]"
 RUN pip install runpod websocket-client
 
@@ -16,7 +22,7 @@ RUN cd /ComfyUI/custom_nodes && \
     pip install -r requirements.txt
     
 RUN cd /ComfyUI/custom_nodes && \
-    git clone https://github.com/Fannovel16/ComfyUI-Frame-Interpolation.git && git -C ComfyUI-Frame-Interpolation checkout b1fd5a433a972cf9f7f672b2fe950cbb06c4e629
+    git clone https://github.com/Fannovel16/ComfyUI-Frame-Interpolation.git && git -C ComfyUI-Frame-Interpolation checkout a969c01dbccd9e5510641be04eb51fe93f6bfc3d
 
 RUN cd /ComfyUI/custom_nodes/ComfyUI-Frame-Interpolation && \
     python install.py
