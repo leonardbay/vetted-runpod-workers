@@ -1,6 +1,6 @@
 # huchukato/runpod-ltx-25: vetted
 
-Status: broken: the local run of tests.json failed
+Status: local OK, RunPod pending: it downloads its models at start
 
 RunPod Hub listing LTX 2.5 - Video & Audio Generation (`cmvujg5sc000007jsgn1a369h`), release v1.0.14 = [0d2d776](https://github.com/huchukato/runpod-ltx-25/commit/0d2d7767756e8e80fb5d73747d38f51db47aad9b) of 2026-12-11T00:33:08Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -42,7 +42,7 @@ Upstream licence: none (no licence file in the repository); see "Workers without
 | PyTorch | 2.15.0 (CUDA 13.2) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 13.2 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (13.2) |
 | build time | SOURCE_DATE_EPOCH 1796949188 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/huchukato/runpod-ltx-25:0d2d776` `sha256:41544fa1b2650f7b69b5864e1ad09c1008140ec721a67c9b8a02f2d304f09b9a`: 11.1 GB as zstd layers, 31.7GB unpacked with its layers | tools/vet |
+| image | `vetted/huchukato/runpod-ltx-25:0d2d776` `sha256:081435703c92c446e3d4ff294ac33994bf743356931dc11c645f45dd22c23a65`: 11.1 GB as zstd layers, 31.7GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -51,11 +51,11 @@ Endpoint: pool ADA_24, 30 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
 | health_check | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 1 s | 0 s |  | {"status": "ok", "comfyui": "booting", "comfyui_error": null, "volume_mounted": true, "workflows": []} |
-| text_to_video_short | TIMED_OUT | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 0 s | 300.1 s | 12.8 GB | execution timeout of 300000 ms |
+| text_to_video_short | COMPLETED | NVIDIA RTX PRO 6000 Blackwell Workstation Edition | 0 s | 390.2 s | 39.5 GB | {"outputs": [{"filename": "job_be464760_00001-audio.webm", "b64": "<webm, 214 KB>"}], "texts": {"Final prompt (QwenVL)": "a red apple on a wooden table, soft daylight", "Prompt (expanded + QwenVL)": "a red apple on a wooden table, soft daylight\n\na red apple on a wooden table, soft daylight", "Wildcard expanded": "a red apple on a wooden table, soft daylight"}} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-not run: the local run did not complete
+pending: it downloads its models at start
 
 ## Files changed from upstream
 
@@ -70,6 +70,5 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 ## Open points
 
 - model downloads without a revision (pin them where the code allows): populate-volume.sh:87 hf download
-- the local run of text_to_video_short ended TIMED_OUT; the worker's log ends: data: {"line":"{\"requestId\": \"8976db89-995d-4d6a-9fd7-ecff84b160ab\", \"message\": \"Handler output: {'status': 'ok', 'comfyui': 'booting', 'comfyui_error': None, 'workflows': [], 'volume_mounted': True}\", \"level\": \"DEBUG\"}","source":"container","ts":"2026-12-12T05:18:10.593572596Z"} data: {"line":"{\"requestId\": \"8976db89-995d-4d6a-9fd7-ecff84b160ab\", \"message\": \"run_job return: {'o
 
-<!-- vet-row: | [LTX 2.5 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-ltx-25) | [huchukato/runpod-ltx-25](huchukato/runpod-ltx-25/VETTED.md) | v1.0.14 (`0d2d776`) | broken: the local run of tests.json failed | FAILED | - | 2026-12-12 | -->
+<!-- vet-row: | [LTX 2.5 - Video & Audio Generation](https://console.runpod.io/hub/huchukato/runpod-ltx-25) | [huchukato/runpod-ltx-25](huchukato/runpod-ltx-25/VETTED.md) | v1.0.14 (`0d2d776`) | local OK, RunPod pending: it downloads its models at start | COMPLETED 2/2 | pending: it downloads its models at start | 2026-12-12 | -->
