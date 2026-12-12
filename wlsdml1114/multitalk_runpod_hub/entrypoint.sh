@@ -18,15 +18,15 @@ if [ ! -f "$INSTALL_FLAG" ]; then
     echo ">>> Downloading models... This may take a while."
     cd /MultiTalk
 
-    hf download Wan-AI/Wan2.1-I2V-14B-480P --local-dir ./weights/Wan2.1-I2V-14B-480P
-    hf download TencentGameMate/chinese-wav2vec2-base --local-dir ./weights/chinese-wav2vec2-base
-    hf download TencentGameMate/chinese-wav2vec2-base model.safetensors --revision refs/pr/1 --local-dir ./weights/chinese-wav2vec2-base
-    hf download hexgrad/Kokoro-82M --local-dir ./weights/Kokoro-82M
-    hf download MeiGen-AI/MeiGen-MultiTalk --local-dir ./weights/MeiGen-MultiTalk
+    hf download Wan-AI/Wan2.1-I2V-14B-480P --revision 6b73f84e66371cdfe870c72acd6826e1d61cf279 --local-dir ./weights/Wan2.1-I2V-14B-480P
+    hf download TencentGameMate/chinese-wav2vec2-base --revision 3991242c806928916fff4a8c0e4f76acf661b743 --local-dir ./weights/chinese-wav2vec2-base
+    hf download TencentGameMate/chinese-wav2vec2-base model.safetensors --revision 5f7a6cfdfc5440ec78748f79a9dd66f077c2b463 --local-dir ./weights/chinese-wav2vec2-base
+    hf download hexgrad/Kokoro-82M --revision f3ff3571791e39611d31c381e3a41a3af07b4987 --local-dir ./weights/Kokoro-82M
+    hf download MeiGen-AI/MeiGen-MultiTalk --revision b3ccbea2f68c89fafb277b9bd907905fff7a9337 --local-dir ./weights/MeiGen-MultiTalk
     
     mv ./weights/Wan2.1-I2V-14B-480P/diffusion_pytorch_model.safetensors.index.json ./weights/Wan2.1-I2V-14B-480P/diffusion_pytorch_model.safetensors.index.json_old
-    wget -q https://huggingface.co/vrgamedevgirl84/Wan14BT2VFusioniX/resolve/main/FusionX_LoRa/Wan2.1_I2V_14B_FusionX_LoRA.safetensors -O ./weights/Wan2.1_I2V_14B_FusionX_LoRA.safetensors
-    wget -q https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan21_T2V_14B_lightx2v_cfg_step_distill_lora_rank32.safetensors -O ./weights/Wan21_T2V_14B_lightx2v_cfg_step_distill_lora_rank32.safetensors
+    wget -q https://huggingface.co/vrgamedevgirl84/Wan14BT2VFusioniX/resolve/32ae8dc9a8352038442d80831988cc3bfae5bc20/FusionX_LoRa/Wan2.1_I2V_14B_FusionX_LoRA.safetensors -O ./weights/Wan2.1_I2V_14B_FusionX_LoRA.safetensors
+    wget -q https://huggingface.co/Kijai/WanVideo_comfy/resolve/4b8e6bf48bae147727657f8c524f82934b59ef30/Wan21_T2V_14B_lightx2v_cfg_step_distill_lora_rank32.safetensors -O ./weights/Wan21_T2V_14B_lightx2v_cfg_step_distill_lora_rank32.safetensors
 
     # 2. 파일 이름 변경 및 심볼릭 링크 생성
     echo ">>> Setting up symbolic links for models..."

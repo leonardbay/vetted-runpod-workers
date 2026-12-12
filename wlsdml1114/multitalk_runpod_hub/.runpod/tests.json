@@ -1,15 +1,15 @@
 {
     "tests": [
       {
-        "name": "test_case_name",
+        "name": "talking_example_image_audio",
         "input": {
             "prompt": "A person is talking.",
-            "image_path": "./examples/image.png",
+            "image_path": "/examples/image.jpg",
             "audio_paths": {
-                "person1": "./examples/audio.mp3"
+                "person1": "/examples/audio.mp3"
             }
         },
-        "timeout": 10000
+        "timeout": 1800000
       }
     ],
     "config": {
@@ -20,4 +20,3 @@
       ]
     }
   }
-  
