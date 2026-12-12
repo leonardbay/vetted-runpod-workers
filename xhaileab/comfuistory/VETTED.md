@@ -20,10 +20,11 @@ Upstream licence: AGPL-3.0, kept as brought in (LICENSE); the worker's code stay
   kernels. `comfy install` runs without the lock's constraints (`env -u PIP_CONSTRAINT -u UV_CONSTRAINT`): it installs
   from PyTorch's `cu126` index only, which doesn't carry the locked `setuptools`, so under the lock it can't resolve
   (`ResolutionImpossible`, 2026-12-12). The PyTorch step after it puts the locked versions back.
-- `Dockerfile`: comfy-cli 1.5.3, the release current at this worker's release, in place of whatever is newest. With
-  today's comfy-cli (1.31.0) `comfy install` puts ComfyUI's requirements into a venv of its own (`/comfyui/.venv`),
-  while the worker starts ComfyUI with `/opt/venv`'s Python, so ComfyUI stopped at start with "No module named
-  'safetensors'" (2026-12-12).
+- `Dockerfile`: `comfy install` runs with `VIRTUAL_ENV=/opt/venv`, the worker's own venv. Today's comfy-cli
+  (1.31.0, the lock's) otherwise puts ComfyUI's requirements into a venv of its own (`/comfyui/.venv`), while the
+  worker starts ComfyUI with `/opt/venv`'s Python, so ComfyUI stopped at start with "No module named 'safetensors'"
+  (2026-12-12). comfy-cli 1.5.3, the release current at this worker's release, installs into the running Python, but
+  it no longer finds ComfyUI 0.3.68 among GitHub's releases.
 - Pins: ComfyUI 0.3.68 and uv 0.9.9, the releases current at this worker's release (2025-11-14), in place of
   `latest`.
 - The RunPod step isn't run: the worker needs a network volume with the user's models, and lanGPU's RunPod twin has
