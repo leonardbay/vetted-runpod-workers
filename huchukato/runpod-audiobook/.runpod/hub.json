@@ -1,0 +1,17 @@
+{
+  "title": "Audiobook TTS - Qwen3-TTS 1.7B",
+  "description": "Audiobook-grade text-to-speech worker powered by Qwen3-TTS-12Hz-1.7B (Apache-2.0, 10 languages). Voice clone from a 3-second sample or URL, voice design from a text description, sentence-boundary chunking for natural prosody, loudness-normalized mp3 output. Weights baked into the image: no network volume, ~40s cold start.",
+  "type": "serverless",
+  "category": "audio",
+  "iconUrl": "https://raw.githubusercontent.com/huchukato/runpod-audiobook/master/media/icon.png",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 30,
+    "gpuCount": 1,
+    "gpuIds": "ADA_24",
+    "minCudaVersion": "12.8",
+    "env": []
+  },
+  "version": "v0.1.1",
+  "changelog": "## v0.1.1\n\n- Text normalization: digits spelled out via num2words (it/en/es/fr/de/pt/ru) — fixes foreign-accent pronunciation of numbers\n\n## v0.1.0\n\n- Initial release: Qwen3-TTS-12Hz-1.7B-Base (voice clone) + 1.7B-VoiceDesign (voice from text description)\n- Preset voices cloned from HF reference samples with optional transcripts (ICL mode); design_instruct renders a reusable reference clip (ref_b64)\n- Sentence-boundary chunking, per-voice clone-prompt cache, mp3 64k mono output normalized to -19 LUFS\n- torch cu128: runs on Ampere, Ada, Hopper and Blackwell (sm_120) GPUs"
+}

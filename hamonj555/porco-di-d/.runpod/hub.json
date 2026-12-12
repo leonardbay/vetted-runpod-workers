@@ -1,0 +1,31 @@
+{
+  "title": "Mocky Standard Effects",
+  "description": "GPU-accelerated video effects for Mocky app including zoom, glitch, VHS and meme fusion",
+  "type": "serverless",
+  "category": "video",
+  "iconUrl": "https://example.com/mocky-icon.png",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 20,
+    "gpuCount": 1,
+    "gpuIds": "NVIDIA GeForce RTX 4090,RTX A4000",
+    "minCudaVersion": "11.8",
+    "env": [
+      {
+        "key": "EFFECT_TYPE",
+        "input": {
+          "name": "Effect Type",
+          "type": "string",
+          "description": "Type of video effect to apply",
+          "options": [
+            {"label": "Cinematic Zoom", "value": "cinematic_zoom"},
+            {"label": "Glitch Transition", "value": "glitch_transition"},
+            {"label": "VHS Effect", "value": "vhs_effect"},
+            {"label": "Meme Fusion", "value": "meme_fusion"}
+          ],
+          "default": "cinematic_zoom"
+        }
+      }
+    ]
+  }
+}

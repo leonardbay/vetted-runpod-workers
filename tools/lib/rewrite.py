@@ -21,6 +21,8 @@ def instructions(lines):
         start, body = i, lines[i].rstrip("\n")
         while body.rstrip().endswith("\\") and i + 1 < len(lines):
             i += 1
+            if lines[i].strip().startswith("#"):
+                continue
             body = body.rstrip()[:-1] + " " + lines[i].rstrip("\n")
         kw = body.lstrip("\ufeff").split(None, 1)[0].upper()
         for tag in HEREDOC_RE.findall(body) if kw in ("RUN", "COPY", "ADD") else []:
@@ -126,7 +128,9 @@ def cmd_pin(path):
 
 
 def apt_snapshot_line(ts):
-    return ("RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources; do "
+    return ("RUN { [ -s /etc/ssl/certs/ca-certificates.crt ] || ! command -v apt-get >/dev/null || "
+            "{ apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*; }; } && "
+            "for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources; do "
             "[ ! -f \"$f\" ] || sed -i -E "
             "'s#https?://(archive|security)\\.ubuntu\\.com/ubuntu/?#http://snapshot.ubuntu.com/ubuntu/%s/#; "
             "s#https?://(deb|security)\\.debian\\.org/debian-security/?#http://snapshot.debian.org/archive/debian-security/%s/#; "

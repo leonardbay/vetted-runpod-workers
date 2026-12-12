@@ -38,6 +38,9 @@ if source:
     out.append("# from %s" % source)
 for s in skipped:
     out.append("# not locked, installed from source by the Dockerfile: %s" % s)
+for d in sorted(ref["dists"], key=lambda d: d["key"]):
+    if re.fullmatch(r"torch|torchvision|torchaudio|nvidia-.*|cuda-.*", d["key"]):
+        out.append("# release build: %s==%s" % (d["key"], d["version"]))
 for url in sorted(indexes):
     out.append("--extra-index-url %s" % url)
 out += pins
