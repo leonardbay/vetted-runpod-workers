@@ -1,6 +1,6 @@
 # marendra/sealionvllm: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: fixed
 
 RunPod Hub listing SEA-LION Gemma 4 vLLM (`cmt89e8ay000007k46kkvbxqi`), release v1.0.5 = [e15919a](https://github.com/marendra/sealionvllm/commit/e15919a0c4356dd1638119df8b05879c3e773ef3) of 2026-08-25T08:53:25Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -43,7 +43,12 @@ Endpoint: pool ADA_24, 150 GB container disk, workers 0 to 1, idle 5 s, 600 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
+
+| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| basic_inference_test | COMPLETED | RunPod ADA_24 | 0 s | 356.6 s |  | [{"created": 1797088023, "ec_transfer_params": null, "id": "cmpl-becc075764ce3cf9", "kv_transfer_params": null, "metrics": null, "model": "aisingapore/Gemma-SEA-LION-v4.5-E2B-IT", "object": "text_completion", "service_tier": null, "system_fingerprint": "vllm-0.29.0-57613468", "choices": [{"finish_reason": "stop", "index": 0, "logprobs": null, "prompt_logprobs": null, "prompt_token_ids": null, "routed_experts": null, "stop_reason": 106, "text": "", "token_ids": null}], "usage": {"completion_tokens": 1, "completion_tokens_details": null, "prompt_tokens": 8, "prompt_tokens_details": null, "total_tokens": 9}}] |
+| openai_messages_test | COMPLETED | RunPod ADA_24 | 0 s | 2 s |  | [{"created": 1797088033, "ec_transfer_params": null, "id": "chatcmpl-b447874d5eb1e883", "kv_transfer_params": null, "metrics": null, "model": "aisingapore/Gemma-SEA-LION-v4.5-E2B-IT", "object": "chat.completion", "prompt_logprobs": null, "prompt_text": null, "prompt_token_ids": null, "service_tier": null, "system_fingerprint": "vllm-0.29.0-57613468", "choices": [{"finish_reason": "stop", "index": 0, "logprobs": null, "routed_experts": null, "stop_reason": 106, "token_ids": null, "message": {"annotations": null, "audio": null, "content": "A neural network is a computational model inspired by the human brain that learns to recognize patterns from data.", "function_call": null, "reasoning": nul |
 
 ## Files changed from upstream
 
@@ -57,4 +62,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [SEA-LION Gemma 4 vLLM](https://console.runpod.io/hub/marendra/sealionvllm) | [marendra/sealionvllm](marendra/sealionvllm/VETTED.md) | v1.0.5 (`e15919a`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 2/2 | pending: it downloads its model at start | 2026-12-11 | -->
+<!-- vet-row: | [SEA-LION Gemma 4 vLLM](https://console.runpod.io/hub/marendra/sealionvllm) | [marendra/sealionvllm](marendra/sealionvllm/VETTED.md) | v1.0.5 (`e15919a`) | fixed | COMPLETED 2/2 | COMPLETED 2/2 | 2026-12-12 | -->
