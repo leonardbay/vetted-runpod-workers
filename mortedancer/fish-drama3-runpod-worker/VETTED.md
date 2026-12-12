@@ -1,6 +1,6 @@
 # mortedancer/fish-drama3-runpod-worker: vetted
 
-Status: fixed
+Status: works as-is
 
 RunPod Hub listing Fish Audio Drama 3 TTS (fish-speech api_server) (`cmwzjs5iz000007jy5iw9dy30`), release v0.1.5 = [9b08dd6](https://github.com/mortedancer/fish-drama3-runpod-worker/commit/9b08dd64ac8f585cc0737b9bc41f9942d35ebefd) of 2026-11-30T23:06:21Z, brought in with `git subtree add --squash`. Vetted 2026-12-11.
 
@@ -52,4 +52,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Fish Audio Drama 3 TTS (fish-speech api_server)](https://console.runpod.io/hub/mortedancer/fish-drama3-runpod-worker) | [mortedancer/fish-drama3-runpod-worker](mortedancer/fish-drama3-runpod-worker/VETTED.md) | v0.1.5 (`9b08dd6`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 | -->
+<!-- vet-row: | [Fish Audio Drama 3 TTS (fish-speech api_server)](https://console.runpod.io/hub/mortedancer/fish-drama3-runpod-worker) | [mortedancer/fish-drama3-runpod-worker](mortedancer/fish-drama3-runpod-worker/VETTED.md) | v0.1.5 (`9b08dd6`) | works as-is | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-11 | -->
