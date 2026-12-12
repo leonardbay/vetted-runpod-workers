@@ -25,7 +25,7 @@ Upstream licence: MIT, kept as brought in (LICENSE LICENSE.upstream NOTICE); the
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.1) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1795453115 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/prilojject/runpod-seedvr2-upscale:79d4f6b` `sha256:813dd14dcdde165769d5d4733b0fe38b46099680fa7fe0e6d72c51204de3dcdd`: 10.7 GB as zstd layers, 34.9GB unpacked with its layers | tools/vet |
+| image | `vetted/prilojject/runpod-seedvr2-upscale:79d4f6b` `sha256:443c95a59beee68d88dec5a9eabc94a0fe7305f207f9dd30fde2f1ddb5b769e1`: 10.7 GB as zstd layers, 34.9GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -33,7 +33,7 @@ Endpoint: pool LANGPU_16, 80 GB container disk, workers 0 to 1, idle 5 s, 1200 s
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| seedvr2_3b_image_smoke | COMPLETED | NVIDIA GeForce RTX 5090 | 55.1 s | 405 s | 18.6 GB | {"worker_version": "1.0.0", "run_name": "hub-test-seedvr2", "status": "completed", "elapsed_seconds": 405.0, "config": {"image_url": "<url>", "video_url": "", "dataset_url": "", "model": "3b", "model_revision": "37255ff8cccfb01071b87f635a5948ca8d53117c", "res_h": 512, "res_w": 768, "scale": null, "seed": 666, "out_fps": null, "sp_size": 1, "sample_steps": 1, "hf_repo_id": "", "hf_private": true, "upload_url": "", "upload_to_bucket": true, "run_name": "hub-test-seedvr2", "dry_run": false, "preset": "default", "infer_timeout_seconds": 0, "res_from_input": true, "dt |
+| seedvr2_3b_image_smoke | COMPLETED | NVIDIA GeForce RTX 5090 | 23.3 s | 393.6 s | 16 GB | {"worker_version": "1.0.0", "run_name": "hub-test-seedvr2", "status": "completed", "elapsed_seconds": 393.6, "config": {"image_url": "<url>", "video_url": "", "dataset_url": "", "model": "3b", "model_revision": "37255ff8cccfb01071b87f635a5948ca8d53117c", "res_h": 512, "res_w": 768, "scale": null, "seed": 666, "out_fps": null, "sp_size": 1, "sample_steps": 1, "hf_repo_id": "", "hf_private": true, "upload_url": "", "upload_to_bucket": true, "run_name": "hub-test-seedvr2", "dry_run": false, "preset": "default", "infer_timeout_seconds": 0, "res_from_input": true, "dt |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
