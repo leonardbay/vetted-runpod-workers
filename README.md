@@ -105,7 +105,9 @@ tools/vet <listing-id>
    and in the commit message) and the worker's row below, the run record to `VET_RUNS`, and commits;
 8. deletes the endpoint with its RunPod twin, the registry tag and the local image, unless the folder is in
    `VET_KEEP`; when the RunPod step is pending or Make available failed, the registry tag stays, so the RunPod step
-   can be done later. Earlier builds of the same listing left dangling in the image store go too (their build time
+   can be done later with `--runpod-only` (Make available from that tag, the RunPod jobs and this clean-up; it builds
+   and runs nothing locally, and changes only the status, the RunPod section, new open points and the row in
+   `VETTED.md`). Earlier builds of the same listing left dangling in the image store go too (their build time
    is the upstream commit's, which identifies them).
 
 When a step needs a hand (a build that fails, a model revision to pin, a PyTorch that can't run on Blackwell), fix the
