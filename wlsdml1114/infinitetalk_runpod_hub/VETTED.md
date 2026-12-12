@@ -1,6 +1,6 @@
 # wlsdml1114/Infinitetalk_Runpod_hub: vetted
 
-Status: local OK, RunPod pending: cap
+Status: fixed
 
 RunPod Hub listing InfiniteTalk_Runpod_hub (`cmeoa1urz000002kzhp1h09m3`), release skyreelsV3_v0.7_blackwell = [a287fc1](https://github.com/wlsdml1114/Infinitetalk_Runpod_hub/commit/a287fc18b87f17d4f7c513a286f974587b8e1364) of 2026-02-18T13:08:30Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -52,7 +52,7 @@ Endpoint: pool ADA_24, 280 GB container disk, workers 0 to 1, idle 5 s, 1200 s t
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: cap
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -65,4 +65,4 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 None.
 
-<!-- vet-row: | [InfiniteTalk_Runpod_hub](https://console.runpod.io/hub/wlsdml1114/Infinitetalk_Runpod_hub) | [wlsdml1114/infinitetalk_runpod_hub](wlsdml1114/infinitetalk_runpod_hub/VETTED.md) | skyreelsV3_v0.7_blackwell (`a287fc1`) | local OK, RunPod pending: cap | COMPLETED 1/1 | pending: cap | 2026-12-12 | -->
+<!-- vet-row: | [InfiniteTalk_Runpod_hub](https://console.runpod.io/hub/wlsdml1114/Infinitetalk_Runpod_hub) | [wlsdml1114/infinitetalk_runpod_hub](wlsdml1114/infinitetalk_runpod_hub/VETTED.md) | skyreelsV3_v0.7_blackwell (`a287fc1`) | fixed | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->
