@@ -69,6 +69,7 @@ Added by vetted-runpod-workers (MIT): `.dockerignore`, `requirements.lock`, `req
 
 ## Open points
 
-- model downloads without a revision (pin them where the code allows): nanovllm/config.py:29 from_pretrained(self.model_path): check by hand; nanovllm/engine/llm_engine.py:32 from_pretrained(config.tokenizer_source): check by hand
+- checked by hand: `nanovllm/config.py` and `nanovllm/engine/llm_engine.py` load the model and tokenizer from the folder
+  `snapshot_download` fetched, at `MODEL_REVISION` when it is set (the test sets it).
 
 <!-- vet-row: | [nano-vLLM Runpod Edition](https://console.runpod.io/hub/rachfop/nano-vllm-runpod) | [rachfop/nano-vllm-runpod](rachfop/nano-vllm-runpod/VETTED.md) | v0.4.15 (`309bd8f`) | fixed | COMPLETED 1/1 | COMPLETED 1/1 | 2026-12-12 | -->
