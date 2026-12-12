@@ -1,6 +1,6 @@
 # mguinhos/runpod-worker-fish-speech: vetted
 
-Status: broken: the listed release doesn't build: ERROR: failed to build: failed to solve: process "/bin/sh -c for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources; do [ ! -f \"$f\" ] || sed -i -E 's#https?://(archive|security)\\.ubun
+Status: broken: the worker keeps exiting at start (5 exits within 2 min of starting)
 
 RunPod Hub listing Runpod Worker Fish Speech (`cmmmuu7vf000007jv5lc719kl`), release v0.0.4 = [115a1b6](https://github.com/mguinhos/runpod-worker-fish-speech/commit/115a1b6dbb9ad97e5f77f007aedc5696b3c19c19) of 2026-03-12T04:24:15Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -21,11 +21,20 @@ Upstream licence: MIT, kept as brought in (LICENSE.md); the worker's code stays 
 |---|---|---|
 | base image | `fishaudio/fish-speech:server-cuda@sha256:b5d72a2f39aa3e08c897140c5f381171d2aac57779cb3ef416a0324b445772a0` | the tag the release names, resolved to its digest |
 | apt (Ubuntu) | snapshot.ubuntu.com 20261211T161600Z | the archive as it was then |
+| Python packages | requirements.lock: 81 packages with sha256 hashes, installed with `--require-hashes`, the rest constrained | a probe build of v0.0.4 with only the base image and apt pinned, 2026-12-12 04:44:21 ET |
+| Python | 3.12.3 (/usr/bin/python3.12) | the image |
+| PyTorch | 2.8.0+cu126 (CUDA 12.6) | requirements.lock or the base image |
+| CUDA floor | minCudaVersion 12.9 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (12.9) and torch's CUDA build (12.6) |
 | build time | SOURCE_DATE_EPOCH 1773289455 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
+| image | `vetted/mguinhos/runpod-worker-fish-speech:115a1b6` `sha256:9faa24fe489f39226b9d1823b8d14e25c7ec0f0a6ee9e163ca3578d18efcdacc`: 17.0 GB as zstd layers, 41.3GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
-the listed release doesn't build: ERROR: failed to build: failed to solve: process "/bin/sh -c for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources; do [ ! -f \"$f\" ] || sed -i -E 's#https?://(archive|security)\\.ubun
+Endpoint: pool ADA_24, 32 GB container disk, workers 0 to 1, idle 5 s, 600 s to start, 600 s per job.
+
+| Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
+|---|---|---|---|---|---|---|
+| validation_text_input | CANCELLED | a GPU of pool ADA_24 | 0 s | 0 s |  |  |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
@@ -34,11 +43,15 @@ not run: the local run did not complete
 ## Files changed from upstream
 
 - `Dockerfile`
+- `.runpod/hub.json`
+- `.runpod/tests.json`
 
-Added by vetted-runpod-workers (MIT): `UPSTREAM`, `VETTED.md`.
+Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in`, `UPSTREAM`, `VETTED.md`.
 
 ## Open points
 
-None.
+- torch 2.8.0+cu126 is built for CUDA 12.6: Blackwell GPUs (sm_120) need a CUDA 12.8+ build
+- the CUDA floor rises from 12.6, the lowest CUDA version the release allows, to 12.9
+- the worker kept exiting within 2 min of starting; the last one's log ends: data: {"line":"torch.AcceleratorError: CUDA error: no kernel image is available for execution on the device","source":"container","ts":"2026-12-12T09:56:53.321292733Z"} data: {"line":"CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.","source":"container","ts":"2026-12-12T09:56:53.321294025Z"} data: {"line":"ERROR:    Applicatio
 
-<!-- vet-row: | [Runpod Worker Fish Speech](https://console.runpod.io/hub/mguinhos/runpod-worker-fish-speech) | [mguinhos/runpod-worker-fish-speech](mguinhos/runpod-worker-fish-speech/VETTED.md) | v0.0.4 (`115a1b6`) | broken: the listed release doesn't build: ERROR: failed to build: failed to solve: process "/bin/sh -c for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list.d/debian.sources; do [ ! -f \"$f\" ] || sed -i -E 's#https?://(archive|security)\\.ubun | - | - | 2026-12-12 | -->
+<!-- vet-row: | [Runpod Worker Fish Speech](https://console.runpod.io/hub/mguinhos/runpod-worker-fish-speech) | [mguinhos/runpod-worker-fish-speech](mguinhos/runpod-worker-fish-speech/VETTED.md) | v0.0.4 (`115a1b6`) | broken: the worker keeps exiting at start (5 exits within 2 min of starting) | FAILED | - | 2026-12-12 | -->

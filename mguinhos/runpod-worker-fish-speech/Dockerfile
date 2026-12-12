@@ -11,6 +11,12 @@ RUN apt-get update && apt-get install -y curl python3-venv && \
     /app/.venv/bin/python3 -m ensurepip --upgrade && \
     /app/.venv/bin/python3 -m pip install --no-cache-dir runpod && \
     curl -LsSf https://hf.co/cli/install.sh | bash
+COPY requirements.lock /vetted/requirements.lock
+RUN [ -x /app/.venv/bin/python ] || { echo "vetted: /app/.venv/bin/python is not installed at this point; move the vetted lines below the step that installs it" >&2; exit 1; } && \
+    if /app/.venv/bin/python -m pip --version >/dev/null 2>&1; then PIP_BREAK_SYSTEM_PACKAGES=1 /app/.venv/bin/python -m pip install --no-cache-dir --no-deps --require-hashes --force-reinstall -r /vetted/requirements.lock; \
+    else uv pip install --python /app/.venv/bin/python --break-system-packages --no-deps --require-hashes --no-config --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match --force-reinstall -r /vetted/requirements.lock; fi && \
+    sed -nE 's/^([A-Za-z0-9_.-]+==[^ ;\\]+).*/\1/p' /vetted/requirements.lock > /vetted/constraints.txt
+ENV PIP_CONSTRAINT=/vetted/constraints.txt UV_CONSTRAINT=/vetted/constraints.txt
     
 # 2. Add the HF CLI binary to your PATH
 ENV PATH="/root/.local/bin:${PATH}"

@@ -21,10 +21,6 @@
   "config": {
     "gpuTypeId": "NVIDIA A40",
     "gpuCount": 1,
-    "allowedCudaVersions": [
-      "12.6",
-      "12.7",
-      "12.8"
-    ]
+    "minCudaVersion": "12.9"
   }
 }
