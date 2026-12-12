@@ -1,12 +1,17 @@
 {
     "tests": [
         {
-            "name": "validation_text_input",
+            "name": "chat_messages",
             "input": {
-                "text": "What is Runpod?",
-                "language": "en"
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": "Say hello!"
+                    }
+                ],
+                "max_tokens": 256
             },
-            "timeout": 10000
+            "timeout": 600000
         }
     ],
     "config": {
@@ -16,6 +21,10 @@
             {
                 "key": "MODEL_NAME",
                 "value": "unsloth/Qwen3-4B"
+            },
+            {
+                "key": "GPU_MEMORY_UTILIZATION",
+                "value": "0.9"
             }
         ],
         "allowedCudaVersions": [
