@@ -1,0 +1,45 @@
+{
+  "tests": [
+    {
+      "name": "generate-minimal-image",
+      "input": {
+        "workflow": {
+          "1": {
+            "inputs": {
+              "width": 64,
+              "height": 64,
+              "batch_size": 1,
+              "color": 0
+            },
+            "class_type": "EmptyImage",
+            "_meta": {
+              "title": "OFMIA test image"
+            }
+          },
+          "2": {
+            "inputs": {
+              "filename_prefix": "OFMIA_test",
+              "images": ["1", 0]
+            },
+            "class_type": "SaveImage",
+            "_meta": {
+              "title": "OFMIA test output"
+            }
+          }
+        }
+      },
+      "timeout": 600000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "env": [
+      {
+        "key": "OFMIA_STRICT_ASSETS",
+        "value": "false"
+      }
+    ],
+    "allowedCudaVersions": ["12.8"]
+  }
+}

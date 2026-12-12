@@ -1,0 +1,19 @@
+{
+  "required": [
+    "diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+    "text_encoders/qwen3vl_4b_bf16.safetensors",
+    "vae/krea2RealVae_v10.safetensors",
+    "vae/qwen_image_vae.safetensors"
+  ],
+  "private_loras": [
+    "rosario_krea_lora_v1.safetensors",
+    "camila_krea_lora_v1.safetensors",
+    "ahisa_krea_lora_v1.safetensors",
+    "aliciawong_krea_lora_v1.safetensors",
+    "martavirgin_krea_lora_v1.safetensors",
+    "lauragalan_krea_lora_v1.safetensors",
+    "naomilora_krea_lora_v1.safetensors",
+    "ludmila_krea_lora_v1 (1).safetensors"
+  ]
+}
+
