@@ -1,0 +1,17 @@
+# Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why.
+*
+!Dockerfile
+!requirements.resolved.txt
+!constraints.txt
+!app.py
+!model_storage.py
+!handler.py
+!models.json
+!bake_model.py
+!smoke_test.py
+!LICENSE
+!examples/
+!examples/*.json
+UPSTREAM
+VETTED.md
+!requirements.lock

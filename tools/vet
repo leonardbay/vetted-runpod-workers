@@ -19,13 +19,15 @@ editing the folder: it continues from what is already there.
   --no-cleanup           keep the endpoint and images of a worker not in VET_KEEP
   --pins-only            the code changes in the folder only pin things (status "works as-is", not "fixed")
   --stop-after STAGE     add, pin, lock, build or local
+  --not-included WHY     the time box is over: if this run ends broken, take the worker out with tools/not-included
+                         (WHY is the plain sentence for README's "Workers not included")
 EOF
   exit 2
 }
 
 [ $# -ge 1 ] || usage
 listing=$1; shift
-no_runpod= runpod_pending= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only=
+no_runpod= runpod_pending= not_included= freeze_from= snapshot= pool_override= no_cleanup= stop_after= pins_only=
 while [ $# -gt 0 ]; do
   case $1 in
     --no-runpod) no_runpod=1 ;;
@@ -36,13 +38,20 @@ while [ $# -gt 0 ]; do
     --pool) pool_override=$2; shift ;;
     --no-cleanup) no_cleanup=1 ;;
     --stop-after) stop_after=$2; shift ;;
+    --not-included) not_included=$2; shift ;;
     *) usage ;;
   esac
   shift
 done
 [[ $listing =~ ^[a-z0-9]{20,30}$ ]] || die "a listing id looks like cm9lyjrtw000008l287aodn4t"
 
+[ ! -e "$VET_STATE/pause" ] || die "$VET_STATE/pause exists: vetting is paused; start again when it is gone"
 setup
+mkdir -p "$VET_STATE/active"
+echo "$listing" > "$VET_STATE/active/$$"
+trap 'rm -f "$API_BODY" "$VET_STATE/active/$$"' EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
 cd "$ROOT"
 run_dir=$VET_RUNS/$listing/$(date -u +%Y%m%dT%H%M%SZ)
 run_in=/runs/${run_dir#"$VET_RUNS"/}
@@ -65,7 +74,7 @@ take_twin_lock() {
     log "another RunPod step of this worktree holds a twin; waiting ($twin_lock)"
     sleep 30
   done
-  trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$API_BODY"' EXIT
+  trap 'rmdir "$twin_lock" 2>/dev/null; rm -f "$API_BODY" "$VET_STATE/active/$$"' EXIT
   trap 'exit 143' TERM INT
 }
 stop() { [ "$stop_after" = "$1" ] && { log "stopping after $1 as asked"; exit 0; } || true; }
@@ -667,6 +676,10 @@ row="| [$title](https://console.runpod.io/hub/$owner/$repo) | [$folder]($folder/
   printf '\n<!-- vet-row: %s -->\n' "$row"
 } > "$run_dir/VETTED.md"
 cp "$run_dir/VETTED.md" "$vetted"
+if [ -f "$ROOT/not-included.tsv" ] && [[ $status != broken:* ]] && awk -F'\t' -v f="$folder" '$1 == f { n++ } END { exit !n }' "$ROOT/not-included.tsv"; then
+  awk -F'\t' -v f="$folder" '$1 != f' "$ROOT/not-included.tsv" > "$ROOT/not-included.tsv.new" && mv "$ROOT/not-included.tsv.new" "$ROOT/not-included.tsv"
+  log "$folder no longer ends broken: its line in not-included.tsv is gone"
+fi
 "$TOOLS/status" >/dev/null
 
 # --- clean up a worker not in VET_KEEP
@@ -695,7 +708,11 @@ done
 docker buildx prune --builder "$BUILDER" -f --max-used-space "${VET_BUILD_CACHE_GB:-300}gb" >/dev/null 2>&1 || true
 
 git add -A "$folder" README.md
+[ ! -f "$ROOT/not-included.tsv" ] || git add not-included.tsv
 for f in UPSTREAM VETTED.md requirements.lock requirements.lock.in .dockerignore .runpod/tests.json tests.json; do [ ! -e "$folder/$f" ] || git add -f "$folder/$f"; done
 git commit -q -m "Vet $owner/$repo $tag: $status" && log "committed $(git rev-parse --short HEAD)"
+if [ -n "$not_included" ] && [[ $status == broken:* ]]; then
+  "$TOOLS/not-included" "$folder" "$not_included"
+fi
 log "run record: $run_dir/record.md"
 case $status in "local OK, RunPod pending: cap") log "RunPod cap reached: tell the coordinator" ;; esac
