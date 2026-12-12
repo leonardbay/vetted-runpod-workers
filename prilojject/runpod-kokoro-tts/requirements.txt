@@ -1,3 +1,4 @@
+# Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why.
 # torch is installed first in the Dockerfile from the CUDA 12.8 wheel index; pinned here so pip keeps it.
 torch==2.7.1
 kokoro==0.9.4

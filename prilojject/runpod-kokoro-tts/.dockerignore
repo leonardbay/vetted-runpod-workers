@@ -1,3 +1,4 @@
+# Changed by vetted-runpod-workers: see VETTED.md in this folder for what and why.
 .git
 .github
 **/__pycache__
@@ -16,3 +17,6 @@ scripts
 .env
 *.env
 REPORT_ru.md
+UPSTREAM
+VETTED.md
+!requirements.lock
