@@ -1,6 +1,6 @@
 # prilojject/runpod-kokoro-tts: vetted
 
-Status: fixed
+Status: local OK, RunPod pending: cap
 
 RunPod Hub listing Kokoro TTS (OpenAI-compatible) (`cmws871v4000007l3hx4yhm9v`), release v1.0.2 = [032c869](https://github.com/prilojject/runpod-kokoro-tts/commit/032c869d21f97ec3288bf1d956f898c65c37c7d3) of 2026-11-22T20:03:39Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -21,7 +21,7 @@ Upstream licence: Apache-2.0, kept as brought in (LICENSE NOTICE); the worker's 
 | PyTorch | 2.7.1+cu128 (CUDA 12.8) | requirements.lock or the base image |
 | CUDA floor | minCudaVersion 12.8 in .runpod/hub.json and tests.json | the highest of the image's NVIDIA_REQUIRE_CUDA (-) and torch's CUDA build (12.8) |
 | build time | SOURCE_DATE_EPOCH 1795377819 (the upstream commit's time), layer timestamps rewritten to it | UPSTREAM |
-| image | `vetted/prilojject/runpod-kokoro-tts:032c869` `sha256:f41a6c42dd9dcd400457b0069361ee73b1a7b5ba5e5a357d84e61ae7d27931d7`: 3.9 GB as zstd layers, 11.9GB unpacked with its layers | tools/vet |
+| image | `vetted/prilojject/runpod-kokoro-tts:032c869` `sha256:606218d994b78afa2d29df09619e034e14b299a6807fda65accef7cc11e17a08`: 3.9 GB as zstd layers, 11.9GB unpacked with its layers | tools/vet |
 
 ## Local run (lanGPU, policy.cloud never)
 
@@ -29,21 +29,14 @@ Endpoint: pool AMPERE_16, 15 GB container disk, workers 0 to 1, idle 5 s, 600 s 
 
 | Test | Status | GPU | Delay | Execution | Peak VRAM | Output |
 |---|---|---|---|---|---|---|
-| speech_mp3_default_voice | COMPLETED | NVIDIA GeForce RTX 5090 | 34.6 s | 0.1 s |  | {"model": "kokoro", "voice": "af_heart", "lang_code": "a", "speed": 1.0, "format": "mp3", "content_type": "audio/mpeg", "sample_rate": 24000, "duration_seconds": 2.35, "bytes": 13104, "inference_seconds": 0.06, "device": "cuda", "audio_base64": "<mp3, 12 KB>"} |
-| speech_wav_openai_alias_speed | COMPLETED | NVIDIA GeForce RTX 5090 | 33.8 s | 0 s |  | {"model": "kokoro", "voice": "af_alloy", "lang_code": "a", "speed": 1.2, "format": "wav", "content_type": "audio/wav", "sample_rate": 24000, "duration_seconds": 3.325, "bytes": 159644, "inference_seconds": 0.036, "device": "cuda", "audio_base64": "<wav, 155 KB>"} |
-| openai_route_blend | COMPLETED | NVIDIA GeForce RTX 5090 | 33 s | 0 s |  | {"model": "kokoro", "voice": "af_bella(2)+af_sky(1)", "lang_code": "a", "speed": 1.0, "format": "mp3", "content_type": "audio/mpeg", "sample_rate": 24000, "duration_seconds": 2.025, "bytes": 9840, "inference_seconds": 0.044, "device": "cuda", "audio_base64": "<mp3, 9 KB>"} |
-| list_voices | COMPLETED | NVIDIA GeForce RTX 5090 | 32.3 s | 0 s |  | {"object": "list", "default": "af_heart", "data": [{"id": "af_heart", "language": "American English", "lang_code": "a", "gender": "female", "available": true}, "… 54 items"]} |
+| speech_mp3_default_voice | COMPLETED | NVIDIA GeForce RTX 5090 | 34.8 s | 0.1 s |  | {"model": "kokoro", "voice": "af_heart", "lang_code": "a", "speed": 1.0, "format": "mp3", "content_type": "audio/mpeg", "sample_rate": 24000, "duration_seconds": 2.35, "bytes": 13080, "inference_seconds": 0.057, "device": "cuda", "audio_base64": "<mp3, 12 KB>"} |
+| speech_wav_openai_alias_speed | COMPLETED | NVIDIA GeForce RTX 5090 | 34.1 s | 0 s |  | {"model": "kokoro", "voice": "af_alloy", "lang_code": "a", "speed": 1.2, "format": "wav", "content_type": "audio/wav", "sample_rate": 24000, "duration_seconds": 3.325, "bytes": 159644, "inference_seconds": 0.033, "device": "cuda", "audio_base64": "<wav, 155 KB>"} |
+| openai_route_blend | COMPLETED | NVIDIA GeForce RTX 5090 | 33.4 s | 0 s |  | {"model": "kokoro", "voice": "af_bella(2)+af_sky(1)", "lang_code": "a", "speed": 1.0, "format": "mp3", "content_type": "audio/mpeg", "sample_rate": 24000, "duration_seconds": 2.025, "bytes": 9912, "inference_seconds": 0.042, "device": "cuda", "audio_base64": "<mp3, 9 KB>"} |
+| list_voices | COMPLETED | NVIDIA GeForce RTX 5090 | 32.7 s | 0 s |  | {"object": "list", "default": "af_heart", "data": [{"id": "af_heart", "language": "American English", "lang_code": "a", "gender": "female", "available": true}, "… 54 items"]} |
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-lanGPU counts the start of a RunPod job (worker start, image pull, model load) in its execution time.
-
-| Test | Status | Pool | Delay | Execution | Peak VRAM | Output |
-|---|---|---|---|---|---|---|
-| speech_mp3_default_voice | FAILED | RunPod AMPERE_16 | 0 s | 620.2 s |  | RunPod didn't start the job within its TTL of 609821 ms; RunPod never started it (still IN_QUEUE), so the remote job was cancelled and <cost> charged: the GPU's price for the 10m20s it waited plus the 10s idle timeout, our estimate of what a worker cold-starting for it may bill; a cold start still  |
-| speech_wav_openai_alias_speed | COMPLETED | RunPod AMPERE_16 | 0 s | 11 s |  | {"bytes": 159644, "content_type": "audio/wav", "device": "cuda", "duration_seconds": 3.325, "format": "wav", "inference_seconds": 0.245, "lang_code": "a", "model": "kokoro", "sample_rate": 24000, "speed": 1.2, "voice": "af_alloy", "audio_base64": "<wav, 155 KB>"} |
-| openai_route_blend | COMPLETED | RunPod AMPERE_16 | 0 s | 10.9 s |  | {"bytes": 9792, "content_type": "audio/mpeg", "device": "cuda", "duration_seconds": 2.025, "format": "mp3", "inference_seconds": 0.223, "lang_code": "a", "model": "kokoro", "sample_rate": 24000, "speed": 1, "voice": "af_bella(2)+af_sky(1)", "audio_base64": "<mp3, 9 KB>"} |
-| list_voices | COMPLETED | RunPod AMPERE_16 | 0 s | 42.8 s |  | {"default": "af_heart", "object": "list", "data": [{"available": true, "gender": "female", "id": "af_heart", "lang_code": "a", "language": "American English"}, "… 54 items"]} |
+pending: cap
 
 ## Files changed from upstream
 
@@ -61,4 +54,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [Kokoro TTS (OpenAI-compatible)](https://console.runpod.io/hub/prilojject/runpod-kokoro-tts) | [prilojject/runpod-kokoro-tts](prilojject/runpod-kokoro-tts/VETTED.md) | v1.0.2 (`032c869`) | fixed | COMPLETED 4/4 | FAILED | 2026-12-12 | -->
+<!-- vet-row: | [Kokoro TTS (OpenAI-compatible)](https://console.runpod.io/hub/prilojject/runpod-kokoro-tts) | [prilojject/runpod-kokoro-tts](prilojject/runpod-kokoro-tts/VETTED.md) | v1.0.2 (`032c869`) | local OK, RunPod pending: cap | COMPLETED 4/4 | pending: cap | 2026-12-12 | -->

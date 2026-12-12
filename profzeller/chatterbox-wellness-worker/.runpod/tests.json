@@ -1,0 +1,24 @@
+{
+  "tests": [
+    {
+      "name": "health_check",
+      "input": {
+        "health_check": true
+      },
+      "timeout": 60000
+    },
+    {
+      "name": "basic_tts",
+      "input": {
+        "text": "Hello."
+      },
+      "timeout": 120000
+    }
+  ],
+  "config": {
+    "gpuTypeId": "NVIDIA GeForce RTX 4090",
+    "gpuCount": 1,
+    "env": [],
+    "minCudaVersion": "12.8"
+  }
+}

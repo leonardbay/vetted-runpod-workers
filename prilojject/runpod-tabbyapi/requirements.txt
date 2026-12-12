@@ -1,0 +1,7 @@
+# Worker deps on top of TabbyAPI's official cu12 extra (torch 2.9.0+cu128,
+# exllamav3 1.6.7). Those packages are frozen as pip constraints in the image.
+# Do not upgrade torch after the TabbyAPI install.
+runpod==2.4.0
+hf_transfer==0.1.9
+huggingface_hub>=0.26.0
+requests>=2.31

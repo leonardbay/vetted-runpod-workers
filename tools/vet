@@ -215,7 +215,13 @@ build_error() {
 handler_python() {
   local named
   named=$(docker image inspect "$1" --format '{{json .Config.Entrypoint}} {{json .Config.Cmd}}' | grep -oE '"/[^" ]*/python[0-9.]*"' | tr -d '"' | tr '\n' ' ') || true
-  docker run --rm --network none --entrypoint sh "$1" -c 'for p in '"$named"' $(command -v python python3) /opt/conda/bin/python /opt/venv/bin/python /usr/local/bin/python3 /usr/bin/python3; do [ -x "$p" ] && "$p" -c "import importlib.util,sys;sys.exit(importlib.util.find_spec(\"runpod\") is None)" 2>/dev/null && { echo "$p"; exit 0; }; done; exit 1'
+  docker run --rm --network none --entrypoint sh "$1" -c 'pys="'"$named"' $(command -v python python3) /opt/conda/bin/python /opt/venv/bin/python /usr/local/bin/python3 /usr/bin/python3"
+check="import importlib.util,sys;sys.exit(importlib.util.find_spec(\"runpod\") is None)"
+for p in $pys; do [ -x "$p" ] && "$p" -c "$check" 2>/dev/null && { echo "$p"; exit 0; }; done
+for extra in $(find /opt /app /workspace /src -maxdepth 4 -path "*/runpod/__init__.py" 2>/dev/null | sed "s#/runpod/__init__.py##"); do
+  for p in $pys; do [ -x "$p" ] && PYTHONPATH="$extra${PYTHONPATH:+:$PYTHONPATH}" "$p" -c "$check" 2>/dev/null && { echo "$p"; exit 0; }; done
+done
+exit 1'
 }
 
 freeze() {

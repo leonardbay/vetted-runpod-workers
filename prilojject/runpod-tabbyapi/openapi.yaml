@@ -1,0 +1,140 @@
+openapi: 3.0.3
+info:
+  title: TabbyAPI EXL3 (OpenAI-compatible)
+  version: 1.0.0
+  description: >
+    Runpod Serverless job schema for a headless TabbyAPI / ExLlamaV3
+    OpenAI-compatible chat or completion. Worker and image are AGPL-3.0;
+    default turboderp/Qwen3-8B-exl3 4.0bpw weights are Apache-2.0.
+    usage on this TabbyAPI pin is timings, not prompt/completion token counts.
+  license:
+    name: AGPL-3.0 (worker and image); Apache-2.0 (default weights); MIT (ExLlamaV3)
+servers:
+  - url: https://api.runpod.ai/v2/{endpoint_id}
+    variables:
+      endpoint_id:
+        default: YOUR_ENDPOINT
+paths:
+  /run:
+    post:
+      summary: Queue a chat or completion job
+      operationId: runTabby
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobEnvelope'
+      responses:
+        '200':
+          description: Job accepted
+components:
+  schemas:
+    JobEnvelope:
+      type: object
+      required: [input]
+      properties:
+        input:
+          $ref: '#/components/schemas/TabbyInput'
+    TabbyInput:
+      type: object
+      description: >
+        Provide messages (chat) or prompt (completion). Do not send tokens here.
+      properties:
+        messages:
+          type: array
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+              content:
+                type: string
+        prompt:
+          description: Completion-style prompt (string or list of strings).
+        model_id:
+          type: string
+          default: turboderp/Qwen3-8B-exl3
+        revision:
+          type: string
+          default: 1fd66d10f8fbdf071a0ff35842a2d1bf0df94b45
+          description: Pinned branch or SHA. Do not use turboderp main.
+        max_tokens:
+          type: integer
+          default: 256
+        temperature:
+          type: number
+        top_p:
+          type: number
+        top_k:
+          type: integer
+        max_seq_len:
+          type: integer
+          default: 4096
+          description: Always set together with cache_size.
+        cache_size:
+          type: integer
+          default: 4096
+          description: KV cache token capacity. Must be a multiple of 256.
+        cache_mode:
+          type: string
+          default: Q8
+        stop:
+          description: Stop string or list of stop strings.
+        seed:
+          type: integer
+        stream:
+          type: boolean
+          default: false
+          description: >
+            TabbyAPI may stream internally; the job still returns one complete
+            OpenAI-style object.
+        enable_thinking:
+          type: boolean
+          default: false
+          description: >
+            Default false so short Qwen3 chats return message.content. True may
+            fill reasoning_content and leave content empty on a short max_tokens.
+        dry_run:
+          type: boolean
+          default: false
+        request_timeout:
+          type: integer
+          default: 600
+    TabbyOutput:
+      type: object
+      properties:
+        status:
+          type: string
+        worker_version:
+          type: string
+        id:
+          type: string
+        object:
+          type: string
+        model:
+          type: string
+        choices:
+          type: array
+          items:
+            type: object
+        usage:
+          type: object
+          description: >
+            On this TabbyAPI pin, usage is timings (prompt_time,
+            completion_time, total_time), not prompt_tokens / completion_tokens.
+        gpu:
+          type: object
+        config:
+          type: object
+        tabbyapi_sha:
+          type: string
+        warnings:
+          type: array
+          items:
+            type: string
+        elapsed_seconds:
+          type: number
+        refresh_worker:
+          type: boolean
+          description: Always false so the model stays in memory.
