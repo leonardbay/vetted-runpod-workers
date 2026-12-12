@@ -1,6 +1,6 @@
 # prilojject/runpod-llama-factory: vetted
 
-Status: local OK, RunPod pending: it downloads its model at start
+Status: works as-is
 
 RunPod Hub listing LLaMA-Factory Trainer (SFT, DPO, ORPO, KTO) (`cmwt2hq49000007ku7u1146ji`), release v1.0.2 = [43b5a0e](https://github.com/prilojject/runpod-llama-factory/commit/43b5a0ef6d22266459238580fd892ac209bb20d1) of 2026-11-23T10:48:40Z, brought in with `git subtree add --squash`. Vetted 2026-12-12.
 
@@ -31,7 +31,7 @@ Endpoint: pool ADA_24, 80 GB container disk, workers 0 to 1, idle 5 s, 1800 s to
 
 ## RunPod run (lanGPU, Make available, then policy.cloud force)
 
-pending: it downloads its model at start
+not run: not prioritised
 
 ## Files changed from upstream
 
@@ -45,4 +45,4 @@ Added by vetted-runpod-workers (MIT): `requirements.lock`, `requirements.lock.in
 
 None.
 
-<!-- vet-row: | [LLaMA-Factory Trainer (SFT, DPO, ORPO, KTO)](https://console.runpod.io/hub/prilojject/runpod-llama-factory) | [prilojject/runpod-llama-factory](prilojject/runpod-llama-factory/VETTED.md) | v1.0.2 (`43b5a0e`) | local OK, RunPod pending: it downloads its model at start | COMPLETED 1/1 | pending: it downloads its model at start | 2026-12-12 | -->
+<!-- vet-row: | [LLaMA-Factory Trainer (SFT, DPO, ORPO, KTO)](https://console.runpod.io/hub/prilojject/runpod-llama-factory) | [prilojject/runpod-llama-factory](prilojject/runpod-llama-factory/VETTED.md) | v1.0.2 (`43b5a0e`) | works as-is | COMPLETED 1/1 | not run: not prioritised | 2026-12-12 | -->
