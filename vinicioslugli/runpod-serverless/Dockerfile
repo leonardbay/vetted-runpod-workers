@@ -34,7 +34,7 @@ WORKDIR /work
 ADD ./src /work
 
 # Install runpod and its dependencies
-RUN pip install -r ./requirements.txt && chmod +x /work/start.sh
+RUN pip install --ignore-installed -r ./requirements.txt && chmod +x /work/start.sh
 
 # Set the entrypoint
 ENTRYPOINT ["/work/start.sh"]
